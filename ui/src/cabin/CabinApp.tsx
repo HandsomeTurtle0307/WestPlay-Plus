@@ -4,9 +4,7 @@ import { appleMusicPlayer, pauseAppleMusicWithGame } from './apps/music/pauseWit
 import { BRIGHTNESS_STEP, keybinds, stepped } from './apps/keybinds'
 import { oneAtATime } from './apps/oneAtATime'
 import { pauseQqMusicWithGame, qqMusicPlayer } from './apps/qqMusic/pauseWithGame'
-// CONTROL EXPERIMENT (temporary): KuGou Music kept out of the shell altogether — no player in the list, no
-// pause-with-the-game — to settle whether the onboarding's crashes have anything to do with it. The logs say it
-// never ran during any of them (0 lines), but the player's registration is the one thing that runs every time.
+import { pauseKugouMusicWithGame, kugouMusicPlayer } from './apps/kugouMusic/pauseWithGame'
 import { pauseSpotifyWithGame, spotifyPlayer } from './apps/spotify/pauseWithGame'
 import { pauseYouTubeWithGame, youtubePlayer } from './apps/youtube/pauseWithGame'
 import { pauseYouTubeMusicWithGame, youtubeMusicPlayer } from './apps/youtubeMusic/pauseWithGame'
@@ -43,7 +41,7 @@ const PLAYERS = [
   appleMusicPlayer,
   youtubeMusicPlayer,
   qqMusicPlayer,
-  // kugouMusicPlayer,  (control experiment)
+  kugouMusicPlayer,
   playerAppPlayer,
   safariPlayer,
 ]
@@ -58,7 +56,7 @@ export function CabinApp() {
   useEffect(() => pauseYouTubeWithGame(), [])
   useEffect(() => pauseSpotifyWithGame(), [])
   useEffect(() => pauseQqMusicWithGame(), [])
-  // useEffect(() => pauseKugouMusicWithGame(), [])  (control experiment)
+  useEffect(() => pauseKugouMusicWithGame(), [])
   useEffect(() => pauseAppleMusicWithGame(), [])
   useEffect(() => pauseYouTubeMusicWithGame(), [])
   useEffect(() => pausePlayerWithGame(), [])

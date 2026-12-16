@@ -144,24 +144,6 @@ fn qq_music_check(accounts: State<Accounts>) {
     accounts.0.qq_music.request(AccountAction::Check);
 }
 
-/// Opens KuGou Music's sign-in in a window on the desktop (the sign-in is a panel on its page).
-#[tauri::command]
-fn kugou_music_sign_in(accounts: State<Accounts>) {
-    accounts.0.kugou_music.request(AccountAction::SignIn);
-}
-
-/// Signs KuGou Music out.
-#[tauri::command]
-fn kugou_music_sign_out(accounts: State<Accounts>) {
-    accounts.0.kugou_music.request(AccountAction::SignOut);
-}
-
-/// Runs KuGou Music's web player (hidden), so the status says whether it's signed in.
-#[tauri::command]
-fn kugou_music_check(accounts: State<Accounts>) {
-    accounts.0.kugou_music.request(AccountAction::Check);
-}
-
 /// This branch's Releases page, where players check for a newer WestPlay Plus: this branch has no automatic
 /// updates of its own.
 const RELEASE_PAGE: &str = "https://github.com/HandsomeTurtle0307/WestPlay-Plus/releases";
@@ -175,21 +157,6 @@ fn open_release_page() {
 
 /// Where this run's `app.log` is (the About page): Documents\WestPlay\logs, or WestPlay's own data folder where
 /// Documents refused it; `None` if it couldn't be made.
-/// Pauses the maps' building while the onboarding goes through its pages, and lets it start once they're done:
-/// each page needs the memory and the processor (a build beside them took the companion's page down, measured
-/// 2026-12-11).
-#[tauri::command]
-fn set_map_builds(paused: bool) {
-    westplay_host::maps::PAUSED.store(paused, std::sync::atomic::Ordering::Relaxed);
-    westplay_host::log!("[maps] building {} until the setup is done", if paused { "paused" } else { "resumed" });
-}
-
-/// A line the companion's page writes to the log: what it was doing, when something crashes it.
-#[tauri::command]
-fn note(message: String) {
-    westplay_host::log!("[note] {message}");
-}
-
 #[tauri::command]
 fn app_log_place() -> Option<String> {
     westplay_host::log::place().map(|path| path.display().to_string())
@@ -255,12 +222,7 @@ fn main() {
             qq_music_sign_in,
             qq_music_sign_out,
             qq_music_check,
-            kugou_music_sign_in,
-            kugou_music_sign_out,
-            kugou_music_check,
             app_log_place,
-            note,
-            set_map_builds,
             open_release_page,
             customize::customize_list,
             customize::add_wallpapers,

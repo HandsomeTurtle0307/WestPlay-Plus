@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { type HostStatus, appleMusicCheck, qqMusicCheck, spotifyCheck, youtubeCheck } from './useHostStatus'
+import { type HostStatus, appleMusicCheck, kugouMusicCheck, qqMusicCheck, spotifyCheck, youtubeCheck } from './useHostStatus'
 
 /**
  * Whether each service is signed in, as the companion last knew: shown at once when it opens, kept up to date
@@ -78,26 +78,14 @@ export function useSignedIn(status: HostStatus | null): SignedIn {
   }
 }
 
-/** How far apart the checks are asked: each runs a browser of its own (`kugou_music.rs`, `qq_music.rs`…), and
- * four of them at once — as the companion opens, while the map may be building — is more than the machine can
- * hold (measured: the companion's own page crashed with STATUS_BREAKPOINT). */
-const STAGGER_MS = 2500
-
 /** As the companion opens: each service never known yet is run, hidden, to say. */
 export function useAskOnce(): void {
   useEffect(() => {
     const known = kept()
-    const asks: (() => Promise<void>)[] = []
-    if (known.youtube === null) asks.push(youtubeCheck)
-    if (known.spotify === null) asks.push(spotifyCheck)
-    if (known.appleMusic === null) asks.push(appleMusicCheck)
-    if (known.qqMusic === null) asks.push(qqMusicCheck)
-    // KuGou Music's is not among them: its page is heavy, and it's a browser of its own too. Whether it's
-    // signed in is said when the app itself is opened (its page tells the host then), and the Accounts page
-    // has its Sign In either way.
-    const timers = asks.map((ask, at) => setTimeout(() => ask().catch(() => {}), at * STAGGER_MS))
-    return () => {
-      for (const timer of timers) clearTimeout(timer)
-    }
+    if (known.youtube === null) youtubeCheck().catch(() => {})
+    if (known.spotify === null) spotifyCheck().catch(() => {})
+    if (known.appleMusic === null) appleMusicCheck().catch(() => {})
+    if (known.qqMusic === null) qqMusicCheck().catch(() => {})
+    if (known.kugouMusic === null) kugouMusicCheck().catch(() => {})
   }, [])
 }
