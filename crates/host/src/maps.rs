@@ -62,7 +62,16 @@ const RECHECK_MODS: Duration = Duration::from_secs(5 * 60);
 /// and a margin; a build takes more now: its peak private bytes 5.19 GB for the base map with every DLC, 7.15 GB for
 /// ProMods 2.84 (map_check, normal effort, 2026-11-11), Windows lending it the page file past what's free (the review
 /// of 2026-11-11, minor 34: the figures disagreed; raising this would keep a PC of 8 GB waiting: the owner's call).
-pub const MEMORY_NEEDED: u64 = 3_500_000_000;
+/// The memory a build must find free before it starts: its own peak, and room beside it for the two WebView2
+/// browsers (the cab's page and the companion's) and Windows. The peak was measured at 4.7 GB in the faster mode,
+/// and 3.5 GB — the build's own need — let a build start with the companion's page left 300 MB, which Windows
+/// then killed (`STATUS_BREAKPOINT`, 2026-12-11). A build that waits says so (`WaitingForMemory`).
+pub const MEMORY_NEEDED: u64 = 5_500_000_000;
+
+/// Whether builds wait: the onboarding pauses them until its last page (`set_map_builds`, `app/src/main.rs`), so
+/// its pages have the memory and the processor to themselves. Measured 2026-12-11: a build starting while the
+/// companion was still going through it took that page down (`STATUS_BREAKPOINT`, a laptop of 15.4 GB).
+pub static PAUSED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 // No build is stopped for the memory it takes (owner 2026-11-06: the biggest map mods need more than any share of a
 // PC WestPlay would set; Windows lends a build the disk). Prepare Maps Faster draws more blocks at once only while
@@ -945,6 +954,10 @@ fn carry_out(
     }
     if let Some(free) = memory_short(memory()) {
         states[next] = MapStatus::WaitingForMemory { needed: MEMORY_NEEDED, free };
+        return (update(&states), false);
+    }
+    // Paused (the onboarding's): nothing starts, and the page says it's still to come (it stays `Queued`).
+    if PAUSED.load(std::sync::atomic::Ordering::Relaxed) {
         return (update(&states), false);
     }
     let want = &wants[next];

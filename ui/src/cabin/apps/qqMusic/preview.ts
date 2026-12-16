@@ -13,6 +13,7 @@ const song = (id: string, title: string, artist: string, album: string, duration
   cover: null,
   duration,
   vip,
+  color: null,
 })
 
 const SONGS: QqMusicTrack[] = [
@@ -53,6 +54,8 @@ const answer = (question: QqMusicQuestion): QqMusicAnswer => {
         home: {
           shelves: [
             { title: '推荐歌单', items: PLAYLISTS },
+            // A row of songs the home plays straight from, as QQ Music's own hot chart gives it.
+            { title: '热歌榜', items: [], tracks: SONGS.slice(0, 5) },
             {
               title: '排行榜',
               items: [
@@ -83,9 +86,21 @@ const answer = (question: QqMusicQuestion): QqMusicAnswer => {
       return {
         id: 0,
         collection: {
-          item: PLAYLISTS[0],
+          item: question.ask === 'album' ? ALBUMS[0] : PLAYLISTS[0],
           description: '为开车挑的华语流行。',
           year: question.ask === 'album' ? 2003 : null,
+          tracks: SONGS,
+          more: false,
+        },
+      }
+    // A chart's page wears a playlist's shape: what it is, and its songs in its own order.
+    case 'chart':
+      return {
+        id: 0,
+        chart: {
+          item: { id: question.id, title: '飙升榜', subtitle: '', image: null, kind: 'chart' },
+          description: '',
+          year: null,
           tracks: SONGS,
           more: false,
         },

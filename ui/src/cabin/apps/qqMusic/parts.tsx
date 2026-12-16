@@ -102,11 +102,23 @@ export function Shelf({
   )
 }
 
-/** A song in a list: pressed, it plays (from where it is in the list). */
-export function TrackRow({ track, tracks, at }: { track: Track; tracks: Track[]; at: number }) {
+/** A song in a list: pressed, it plays (from where it is in the list). A chart's (`ranked`) show where they
+ * stand in gold, silver and bronze — its own way of saying what the top of it is. */
+export function TrackRow({
+  track,
+  tracks,
+  at,
+  ranked = false,
+}: {
+  track: Track
+  tracks: Track[]
+  at: number
+  ranked?: boolean
+}) {
+  const place = ranked && at < 3 ? ` qm-song-at-${at + 1}` : ''
   return (
     <button className="qm-song" onClick={() => playFrom(tracks, track)}>
-      <span className="qm-song-at">{at + 1}</span>
+      <span className={`qm-song-at${place}`}>{at + 1}</span>
       <span className="qm-song-words">
         <span className="qm-song-title">
           {track.title}

@@ -487,6 +487,7 @@ export const strings: Strings = {
     youtube: 'YouTube',
     youtubeMusic: 'YouTube Music',
     qqMusic: 'QQ 音乐',
+    kugouMusic: '酷狗音乐',
     player: 'Player',
     safari: 'Safari',
     podcasts: '播客',

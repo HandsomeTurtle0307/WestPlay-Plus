@@ -18,6 +18,8 @@ export const GLOW = {
   spotify: 'oklch(0.66 0.17 150)',
   /** QQ Music's own green, a touch towards cyan to be told apart from Spotify's. */
   qqMusic: 'oklch(0.68 0.15 175)',
+  /** KuGou Music's blue. */
+  kugouMusic: 'oklch(0.66 0.18 248)',
   weather: 'oklch(0.66 0.13 232)',
   dashboard: 'oklch(0.64 0.15 240)',
 }

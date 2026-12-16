@@ -96,6 +96,7 @@ const accounts = {
   spotify: false as boolean | null,
   appleMusic: false as boolean | null,
   qqMusic: false as boolean | null,
+  kugouMusic: false as boolean | null,
   signingIn: '',
 }
 
@@ -152,6 +153,8 @@ function status(): HostStatus {
     appleMusicSigningIn: accounts.signingIn === 'appleMusic',
     qqMusicSignedIn: accounts.qqMusic,
     qqMusicSigningIn: accounts.signingIn === 'qqMusic',
+    kugouMusicSignedIn: accounts.kugouMusic,
+    kugouMusicSigningIn: accounts.signingIn === 'kugouMusic',
     map,
     mapFolder: null,
     mapBuilt: map.state === 'ready' ? Math.floor(Date.now() / 1000) - 3 * 86_400 : null,

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Service, SignedIn } from '../accounts'
-import { QQ_MUSIC_STEP, type Note, type Words } from '../onboarding/words'
+import { KUGOU_MUSIC_STEP, QQ_MUSIC_STEP, type Note, type Words } from '../onboarding/words'
 import { Button, Checking, Group, Panel, Row } from '../room/parts'
 import { banner, useSignOut, useWords } from '../room/room'
 import { GLOW, useScreenAt } from '../room/screen'
@@ -11,6 +11,8 @@ import {
   appleMusicSignOut,
   qqMusicSignIn,
   qqMusicSignOut,
+  kugouMusicSignIn,
+  kugouMusicSignOut,
   spotifySignIn,
   spotifySignOut,
   youtubeSignIn,
@@ -69,9 +71,18 @@ const SERVICES: Record<
     // Its own step's words where a language has them (English until then: it's the newest service).
     words: (words) => words.qqMusic ?? QQ_MUSIC_STEP,
   },
+  kugouMusic: {
+    name: 'KuGou Music',
+    app: 'kugouMusic',
+    glow: GLOW.kugouMusic,
+    signIn: kugouMusicSignIn,
+    signOut: kugouMusicSignOut,
+    signingIn: (status) => status?.kugouMusicSigningIn ?? false,
+    words: (words) => words.kugouMusic ?? KUGOU_MUSIC_STEP,
+  },
 }
 
-const ORDER: Service[] = ['youtube', 'spotify', 'appleMusic', 'qqMusic']
+const ORDER: Service[] = ['youtube', 'spotify', 'appleMusic', 'qqMusic', 'kugouMusic']
 
 /**
  * The services WestPlay Plus plays from, each signed in (in its own window, on the desktop) or not. WestPlay Plus only

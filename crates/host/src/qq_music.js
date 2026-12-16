@@ -83,6 +83,52 @@
     return mid ? `https://y.gtimg.cn/music/photo_new/T002R300x300M000${mid}.jpg` : null
   }
 
+  // The colour a cover is mostly, for the cab's backdrop: read from the picture's own pixels (QQ Music's API
+  // gives no colour, as Apple Music's does), once a picture, and kept. None when the picture can't be read
+  // into a canvas of this page's (a CDN that gives no CORS header): the cab keeps its own.
+  const COLOURS = new Map()
+  const colourOf = (url) =>
+    new Promise((resolve) => {
+      if (!url) return resolve(null)
+      if (COLOURS.has(url)) return resolve(COLOURS.get(url))
+      const image = new Image()
+      image.crossOrigin = 'anonymous'
+      const settle = (colour) => {
+        COLOURS.set(url, colour)
+        resolve(colour)
+      }
+      image.onload = () => {
+        try {
+          const box = document.createElement('canvas')
+          const size = 12
+          box.width = size
+          box.height = size
+          const context = box.getContext('2d', { willReadFrequently: true })
+          context.drawImage(image, 0, 0, size, size)
+          const { data } = context.getImageData(0, 0, size, size)
+          let red = 0
+          let green = 0
+          let blue = 0
+          let counted = 0
+          // See-through pixels say nothing of the picture: the artwork's own corners, mostly.
+          for (let at = 0; at < data.length; at += 4) {
+            if (data[at + 3] < 200) continue
+            red += data[at]
+            green += data[at + 1]
+            blue += data[at + 2]
+            counted++
+          }
+          const hex = (one) => Math.round(one / counted).toString(16).padStart(2, '0')
+          settle(counted ? `#${hex(red)}${hex(green)}${hex(blue)}` : null)
+        } catch {
+          // A canvas the picture may not be read into (no CORS): its colour is not this page's to know.
+          settle(null)
+        }
+      }
+      image.onerror = () => settle(null)
+      image.src = url
+    })
+
   // A song of its lists (a search's, a playlist's, an album's, a chart's), as the cab shows it.
   const track = (song) => {
     if (!song) return null
@@ -99,6 +145,8 @@
       duration: Number(song.interval ?? song.duration ?? 0),
       // Its own list of what may not play without a subscription (shown, not hidden).
       vip: Boolean(song.pay?.pay_play || song.pay?.payplay || song.pay?.pay_down === 2),
+      // Read from the cover once it plays (`colourOf`): a row's own colour is the cab's to find.
+      color: null,
     }
   }
 
@@ -460,6 +508,18 @@
   // starts. Cleared as the next song is asked for.
   let trouble = ''
 
+  // The song's cover read for its colour, once: the cab tints Now Playing with it, and is told again when it
+  // comes (the song plays meanwhile — a picture read is not the song's wait).
+  const tint = (at) => {
+    const song = queue[at]
+    if (!song || song.color || !song.cover) return
+    colourOf(song.cover).then((colour) => {
+      if (!colour) return
+      song.color = colour
+      report()
+    })
+  }
+
   const playAt = async (at) => {
     index = at
     trouble = ''
@@ -488,6 +548,7 @@
     } catch {
       trouble = 'unplayable'
     }
+    tint(at)
     report()
   }
 
@@ -503,6 +564,7 @@
         cover: song.cover ?? null,
         duration: Number(song.duration) || 0,
         vip: Boolean(song.vip),
+        color: song.color ?? null,
       }))
     if (!list.length) return
     queue = list
@@ -648,6 +710,8 @@
             album: song_.album ?? '',
             cover: song_.cover ?? null,
             duration,
+            // Read from its cover once it plays (`tint`): none, the cab's own backdrop.
+            color: song_.color ?? null,
           },
           playing,
           loading: media.readyState < 3 && playing,

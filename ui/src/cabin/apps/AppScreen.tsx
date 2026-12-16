@@ -6,6 +6,7 @@ import { useLaunchStyle, whenTransitionEnds } from '../state/launch'
 import { CalendarApp } from './calendar/CalendarApp'
 import { useLanguage, useText } from '../state/text'
 import { isCopied, noteOpened, openedBefore, saveCopy, savedCopy } from './launchCopies'
+import { KugouMusicApp } from './kugouMusic/KugouMusicApp'
 import { MusicApp } from './music/MusicApp'
 import { PlayerApp } from './player/PlayerApp'
 import { QqMusicApp } from './qqMusic/QqMusicApp'
@@ -89,6 +90,8 @@ function AppContent({ app }: { app: AppId }) {
       return <YouTubeMusicApp />
     case 'qqMusic':
       return <QqMusicApp />
+    case 'kugouMusic':
+      return <KugouMusicApp />
     case 'settings':
       return <SettingsApp />
     case 'weather':

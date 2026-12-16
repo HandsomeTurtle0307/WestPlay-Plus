@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { TextField } from '../../keyboard/TextField'
 import { useKeyboard } from '../../keyboard/store'
 import { go } from '../../state/store'
+import { BackGlyph, NextGlyph, PauseGlyph, PlayGlyph } from './glyphs'
 import { NowPlaying } from './NowPlaying'
 import { Home, Library, Page } from './pages'
 import { clock } from './parts'
@@ -69,7 +70,7 @@ export function QqMusicApp() {
       <header className="qm-top">
         {top && (
           <button className="qm-back" aria-label={words.back} onClick={back}>
-            ‹
+            <BackGlyph size={18} />
           </button>
         )}
         {/* One row, as the cab's other players: the tabs while a tab is shown, what's open once a page is
@@ -152,7 +153,7 @@ export function QqMusicApp() {
               playOrPause()
             }}
           >
-            {playback.playing ? '❚❚' : '▶'}
+            {playback.playing ? <PauseGlyph size={14} /> : <PlayGlyph size={14} />}
           </span>
           <span
             className="qm-mini-next"
@@ -163,7 +164,7 @@ export function QqMusicApp() {
               next()
             }}
           >
-            ⏭
+          <NextGlyph size={14} />
           </span>
         </button>
       )}

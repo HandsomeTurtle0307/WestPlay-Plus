@@ -35,6 +35,7 @@ pub mod settings;
 mod signin;
 pub mod speakers;
 mod qq_music;
+mod kugou_music;
 mod spotify;
 pub mod startup;
 mod typing;
@@ -136,6 +137,10 @@ pub struct Status {
     /// open.
     pub qq_music_signed_in: Option<bool>,
     pub qq_music_signing_in: bool,
+    /// The same of KuGou Music: signed in or not (`None`: not known, KuGou not run yet), its sign-in window
+    /// open.
+    pub kugou_music_signed_in: Option<bool>,
+    pub kugou_music_signing_in: bool,
     /// The map of the profile played: ready, being built, waiting for the game to close...
     pub map: maps::MapStatus,
     /// The map the cab shows: its folder in WestPlay's maps, and when it was built (the companion's
@@ -147,14 +152,15 @@ pub struct Status {
     pub error: Option<String>,
 }
 
-/// The companion window's requests to sign YouTube, Spotify, Apple Music or QQ Music in or out (or to know
-/// whether it is), from any thread, for the host to carry out as the cab's apps would.
+/// The companion window's requests to sign YouTube, Spotify, Apple Music, QQ Music or KuGou Music in or out
+/// (or to know whether it is), from any thread, for the host to carry out as the cab's apps would.
 #[derive(Debug, Default)]
 pub struct AccountRequests {
     pub youtube: AccountRequest,
     pub spotify: AccountRequest,
     pub apple_music: AccountRequest,
     pub qq_music: AccountRequest,
+    pub kugou_music: AccountRequest,
 }
 
 /// One service's request, the latest not carried out yet.
@@ -457,6 +463,11 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
     let mut qq_music_playback: Option<String> = None;
     // Its sign-in window open (its page says when it closes, not when it opens: this is set as it's asked for).
     let mut qq_music_signing_in = false;
+    // KuGou Music's web player, the same way, and what it last said.
+    let mut kugou_music: Option<kugou_music::KuGouMusic> = None;
+    let mut kugou_music_state: Option<kugou_music::State> = None;
+    let mut kugou_music_playback: Option<String> = None;
+    let mut kugou_music_signing_in = false;
     // Apple Music's web player, the same way.
     let mut apple_music: Option<apple_music::AppleMusic> = None;
     let mut apple_music_state: Option<apple_music::State> = None;
@@ -638,6 +649,20 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 AccountAction::SignIn => qq_music::Command::SignIn,
                 AccountAction::SignOut => qq_music::Command::SignOut,
                 AccountAction::Check => qq_music::Command::Start,
+            });
+        }
+        if let Some(action) = config.accounts.kugou_music.take()
+            && let Some(player) = start_kugou_music(&mut kugou_music, &stage, &config)
+        {
+            if action == AccountAction::SignIn && !kugou_music_signing_in {
+                kugou_music_signing_in = true;
+                status.kugou_music_signing_in = true;
+                (config.on_status)(&status);
+            }
+            let _ = player.command(&match action {
+                AccountAction::SignIn => kugou_music::Command::SignIn,
+                AccountAction::SignOut => kugou_music::Command::SignOut,
+                AccountAction::Check => kugou_music::Command::Start,
             });
         }
 
@@ -976,6 +1001,12 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             let _ = webview.post_json(playback);
                         }
                     }
+                    if kugou_music.is_some() {
+                        let _ = webview.post_json(&kugou_music::state_message(kugou_music_state.as_ref()));
+                        if let Some(playback) = &kugou_music_playback {
+                            let _ = webview.post_json(playback);
+                        }
+                    }
                     if apple_music.is_some() {
                         let signing_in = apple_music_window_open || apple_music_confirming;
                         let message = apple_music::state_message(apple_music_state.as_ref(), signing_in);
@@ -1104,6 +1135,20 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             qq_music_playback = None;
                             let _ = webview.post_json(&qq_music::state_message(None));
                             let _ = webview.post_json(&qq_music::playback_message(None));
+                        }
+                    }
+                }
+                Some(PageMessage::KugouMusic { command }) => {
+                    if kugou_music.is_none() && matches!(command, kugou_music::Command::Pause | kugou_music::Command::Stop) {
+                        // Nothing to pause or put away: KuGou Music isn't running.
+                    } else if let Some(player) = start_kugou_music(&mut kugou_music, &stage, &config) {
+                        let _ = player.command(&command);
+                        // Put away: its page is gone, so nothing of it plays any more.
+                        if matches!(command, kugou_music::Command::Stop) {
+                            kugou_music_state = None;
+                            kugou_music_playback = None;
+                            let _ = webview.post_json(&kugou_music::state_message(None));
+                            let _ = webview.post_json(&kugou_music::playback_message(None));
                         }
                     }
                 }
@@ -1483,6 +1528,57 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 }
                 if state_changed {
                     let _ = webview.post_json(&qq_music::state_message(qq_music_state.as_ref()));
+                }
+            }
+        }
+
+        // What KuGou Music's page says (signed in, playing), for the page, and the answers read for it; its
+        // WebView failing closes it (the page opens it again).
+        if let Some(player) = &kugou_music {
+            if player.failed() || players_closing {
+                if players_closing {
+                    log!("[kugou music] closed with the game");
+                } else {
+                    log!("[kugou music] its browser failed: closed, the page opens it again");
+                }
+                if let Some(failed) = kugou_music.take() {
+                    failed.close(&stage);
+                }
+                kugou_music_state = None;
+                kugou_music_playback = None;
+                status.kugou_music_signed_in = None;
+                status.kugou_music_signing_in = false;
+                kugou_music_signing_in = false;
+                (config.on_status)(&status);
+                let _ = webview.post_json(&kugou_music::state_message(None));
+                let _ = webview.post_json(&kugou_music::playback_message(None));
+            } else {
+                // The answers read for it: its page can't ask its own API (no CORS, no JSONP), so the host
+                // does, in threads of its own — read here and handed on.
+                for answer in player.take_answers() {
+                    let _ = webview.post_json(&kugou_music::answer_message(&answer));
+                }
+                let mut state_changed = false;
+                for report in player.take_reports() {
+                    match report {
+                        kugou_music::Report::Ready => {}
+                        kugou_music::Report::State(state) => {
+                            if status.kugou_music_signed_in != Some(state.signed_in) {
+                                status.kugou_music_signed_in = Some(state.signed_in);
+                                (config.on_status)(&status);
+                            }
+                            kugou_music_state = Some(state);
+                            state_changed = true;
+                        }
+                        kugou_music::Report::Playback(playback) => {
+                            let message = kugou_music::playback_message(playback.as_deref());
+                            let _ = webview.post_json(&message);
+                            kugou_music_playback = Some(message);
+                        }
+                    }
+                }
+                if state_changed {
+                    let _ = webview.post_json(&kugou_music::state_message(kugou_music_state.as_ref()));
                 }
             }
         }
@@ -2450,6 +2546,24 @@ fn start_qq_music<'a>(
     qq_music.as_ref()
 }
 
+fn start_kugou_music<'a>(
+    kugou_music: &'a mut Option<kugou_music::KuGouMusic>,
+    stage: &Stage,
+    config: &Config,
+) -> Option<&'a kugou_music::KuGouMusic> {
+    if kugou_music.is_none() {
+        let user_data = config.data_dir.join("webview2-kugou-music");
+        match kugou_music::KuGouMusic::start(stage, config.width, config.height, &user_data) {
+            Ok(started) => {
+                log!("[kugou music] opened");
+                *kugou_music = Some(started)
+            }
+            Err(e) => startup::mark(&format!("host: KuGou Music couldn't start: {e}")),
+        }
+    }
+    kugou_music.as_ref()
+}
+
 fn build_pipeline(
     config: &Config,
     stage: &Stage,
@@ -2620,6 +2734,8 @@ enum PageMessage {
     Spotify { command: spotify::Command },
     /// A command for QQ Music's web player (`qqMusic`): its sign-in, its controls.
     QqMusic { command: qq_music::Command },
+    /// A command for KuGou Music's web player (`kugouMusic`): its sign-in, a question, its controls.
+    KugouMusic { command: kugou_music::Command },
     /// A command for Apple Music's web player (`appleMusic`): its sign-in, a question, its controls.
     AppleMusic { command: apple_music::Command },
     /// A command for YouTube Music's web player (`youtubeMusic`): its sign-in, a question, its controls.
@@ -3099,6 +3215,8 @@ mod tests {
                 "buildings": true,
                 "roads": true,
                 "language": null,
+                "frameRate": "fps60",
+                "effects": "full",
             })
         );
         settings.screen.truck_strip = crate::settings::TruckStrip::Off;

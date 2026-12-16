@@ -234,6 +234,12 @@ export type HostMessage =
   | { type: 'qqMusicPlayback'; playback: QqMusicPlayback | null }
   /** QQ Music's answer to one of the app's questions (its `id` at the top, as Apple Music's). */
   | ({ type: 'qqMusicAnswer' } & QqMusicAnswer)
+  /** KuGou Music's web player: whether it's signed in and playing (`null`: not running). */
+  | { type: 'kugouMusic'; signedIn: boolean | null; playing: boolean | null }
+  /** What KuGou Music plays; `null`: nothing. */
+  | { type: 'kugouMusicPlayback'; playback: KugouMusicPlayback | null }
+  /** KuGou Music's answer to one of the app's questions (its `id` at the top). */
+  | ({ type: 'kugouMusicAnswer' } & KugouMusicAnswer)
   /** Apple Music's web player: whether it's signed in and playing (`null`: not running), and whether its
    * sign-in window is open on the PC. */
   | {
@@ -369,6 +375,8 @@ export type PageMessage =
   | { type: 'spotify'; command: SpotifyCommand }
   /** A command for QQ Music's web player (`westplay_host::qq_music::Command`). */
   | { type: 'qqMusic'; command: QqMusicCommand }
+  /** A command for KuGou Music's web player (`westplay_host::kugou_music::Command`). */
+  | { type: 'kugouMusic'; command: KugouMusicCommand }
   /** A command for Apple Music's web player (`westplay_host::apple_music::Command`). */
   | { type: 'appleMusic'; command: AppleMusicCommand }
   /** A command for YouTube Music's web player (`westplay_host::youtube_music::Command`). */
@@ -577,6 +585,9 @@ export interface QqMusicTrack {
   duration: number
   /** A song its account may not play without a subscription (the cab says so). */
   vip: boolean
+  /** The colour its cover is mostly (`#rrggbb`), read from the picture by the page; none when it won't say
+   * (a CDN that gives the picture to no canvas of another origin's). */
+  color: string | null
 }
 
 /** A playlist, album or singer, in a list or a search's results (`westplay_host::qq_music::Item`). */
@@ -672,6 +683,122 @@ export interface QqMusicPlayback {
    * Music gave no address for it). The app says it rather than showing a song that never starts. */
   said?: string
 }
+
+// --- KuGou Music (westplay_host::kugou_music) -------------------------------------------------------------
+//
+// Its data is read by the host, not by a script in its page: KuGou's API sends no CORS header and takes no
+// JSONP callback. Its playing is its page's own: KuGou signs a song's address, so no player of this app's
+// can ask for one.
+
+/** A song of a list, as the cab shows it (`westplay_host::kugou_music::Track`). */
+export interface KugouMusicTrack {
+  /** KuGou's file hash: what its page is told to play. */
+  id: string
+  title: string
+  artist: string
+  album: string
+  cover: string | null
+  duration: number
+  /** A song its account may not play without a subscription (the cab says so). */
+  vip: boolean
+}
+
+/** A chart, in a list (`westplay_host::kugou_music::Item`). */
+export interface KugouMusicItem {
+  id: string
+  title: string
+  subtitle: string
+  image: string | null
+  /** `chart`: which page it opens. */
+  kind: string
+}
+
+/** A row of a page: its title, and what it holds (`westplay_host::kugou_music::Shelf`). */
+export interface KugouMusicShelf {
+  title: string
+  items: KugouMusicItem[]
+  /** A row of songs (a chart's, played straight from it). */
+  tracks?: KugouMusicTrack[]
+}
+
+/** A page of KuGou's own (home) (`westplay_host::kugou_music::Sections`). */
+export interface KugouMusicSections {
+  shelves: KugouMusicShelf[]
+}
+
+/** A search's results (`westplay_host::kugou_music::Results`). */
+export interface KugouMusicResults {
+  songs: KugouMusicTrack[]
+  /** More songs than it sent: the next page's worth. */
+  more: boolean
+}
+
+/** A chart's page (`westplay_host::kugou_music::Collection`). */
+export interface KugouMusicCollection {
+  item: KugouMusicItem
+  tracks: KugouMusicTrack[]
+  /** More songs than it sent: the next page's worth. */
+  more: boolean
+}
+
+/** A line of a song's words, at its second. */
+export interface KugouMusicLine {
+  at: number
+  text: string
+}
+
+/** KuGou Music's answer to one question (`westplay_host::kugou_music::Answer`). */
+export interface KugouMusicAnswer {
+  id: number
+  search?: KugouMusicResults
+  chart?: KugouMusicCollection
+  home?: KugouMusicSections
+  lyrics?: KugouMusicLine[]
+  /** Why it couldn't answer: the app says so. */
+  said?: string
+}
+
+export type KugouMusicRepeat = 'off' | 'all' | 'one'
+
+/** What KuGou Music plays, and where in it (`westplay_host::kugou_music::Playback`). */
+export interface KugouMusicPlayback {
+  track: KugouMusicTrack | null
+  playing: boolean
+  /** Asked to play, the sound not yet there: the app counts no time. */
+  loading: boolean
+  position: number
+  duration: number
+  volume: number | null
+  shuffle: boolean
+  repeat: KugouMusicRepeat | null
+  queue: number
+  index: number
+  said?: string
+}
+
+/** A command for KuGou Music's web player (`westplay_host::kugou_music::Command`). */
+export type KugouMusicCommand =
+  | { action: 'start' }
+  | { action: 'signIn' }
+  | { action: 'signOut' }
+  | { action: 'ask'; id: number; question: KugouMusicQuestion }
+  | { action: 'play'; songs?: KugouMusicTrack[]; at?: number }
+  | { action: 'pause' }
+  | { action: 'next' }
+  | { action: 'previous' }
+  | { action: 'seek'; seconds: number }
+  | { action: 'volume'; percent: number }
+  | { action: 'shuffle'; on: boolean }
+  | { action: 'repeat'; mode: KugouMusicRepeat }
+  | { action: 'stop' }
+
+/** What the app may ask of KuGou Music (`westplay_host::kugou_music::Question`), read by the host. */
+export type KugouMusicQuestion =
+  | { ask: 'search'; query: string; page?: number }
+  | { ask: 'chart'; id: string; page?: number }
+  | { ask: 'home' }
+  /** A song's words, by its hash. */
+  | { ask: 'lyrics'; hash: string }
 
 /** What a row, a card or a shortcut shows: under its name, a card shows its description (or who it's by), a
  * row what it is and who it's by ("Playlist • Spotify", built in the cab's language). A song as a card (Home's

@@ -128,6 +128,9 @@ pub struct Track {
     pub duration: f64,
     /// A song its account may not play without a subscription (the cab says so).
     pub vip: bool,
+    /// The colour its cover is mostly (`#rrggbb`), read from the picture itself: QQ Music's API gives none,
+    /// as Apple Music's does. The cab tints Now Playing with it; none, the cab's own.
+    pub color: Option<String>,
 }
 
 /// A playlist, album or singer, in a list or a search's results.

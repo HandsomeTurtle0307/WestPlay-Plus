@@ -41,6 +41,9 @@ export interface HostStatus {
   /** The same of QQ Music: signed in or not (`null`: not known yet), and its sign-in window open. */
   qqMusicSignedIn: boolean | null
   qqMusicSigningIn: boolean
+  /** The same of KuGou Music: signed in or not (`null`: not known yet), and its sign-in window open. */
+  kugouMusicSignedIn: boolean | null
+  kugouMusicSigningIn: boolean
   /** The map of the profile played (mirrors `westplay_host::maps::MapStatus`). */
   map: MapStatus
   /** The map the cab shows: its folder in WestPlay Plus's maps, and when it was built (seconds since 1970;
@@ -168,6 +171,21 @@ export function qqMusicSignOut(): Promise<void> {
 /** Runs QQ Music's web player (hidden), so the status says whether it's signed in. */
 export function qqMusicCheck(): Promise<void> {
   return call('qq_music_check')
+}
+
+/** Opens KuGou Music's sign-in in a window on the desktop. */
+export function kugouMusicSignIn(): Promise<void> {
+  return call('kugou_music_sign_in')
+}
+
+/** Signs KuGou Music out. */
+export function kugouMusicSignOut(): Promise<void> {
+  return call('kugou_music_sign_out')
+}
+
+/** Runs KuGou Music, hidden, so whether it's signed in is known. */
+export function kugouMusicCheck(): Promise<void> {
+  return call('kugou_music_check')
 }
 
 /** Opens this branch's Releases page in the player's browser (this branch has no automatic updates). */

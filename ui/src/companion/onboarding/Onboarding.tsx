@@ -1,4 +1,6 @@
 import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+
+import { call } from '../bridge'
 import { hvtMapMessage } from '../../cabin/maps/blockedMap'
 import {
   checkGame,
@@ -73,6 +75,11 @@ import {
 } from '../room/screen'
 import { useDemo } from '../room/useDemo'
 import { QQ_MUSIC_STEP, chosenLanguage, count, list, percent, wordsFor } from './words'
+
+/** DIAGNOSTIC (temporary): a line to the app's log, to find where the map step crashes the page. */
+function trace(message: string): void {
+  call('note', { message }).catch(() => {})
+}
 
 const STEPS = [
   'welcome',
@@ -167,14 +174,25 @@ export function Onboarding({
   const code = chosenLanguage(settings.settings?.language, initial.language)
   const words = wordsFor(code)
 
+  // Its pages need the memory and the processor to themselves: no map build starts while they're being read (a
+  // build starting beside them took this very page down, measured 2026-12-11). Done, the build is let go.
+  useEffect(() => {
+    call('set_map_builds', { paused: true }).catch(() => {})
+    return () => {
+      call('set_map_builds', { paused: false }).catch(() => {})
+    }
+  }, [])
+
   // When the screen's move to its next place ends. Its content changes after that, not during it: the
   // page draws both, and an app or the Dashboard starting up (the map) holds up the move, which then jumps.
   const moveEnds = useRef(0)
   const go = (to: number) => {
     if (leaving || to < 0 || to >= STEPS.length) return
+    trace(`go ${STEPS[to]}`)
     if (POSES[STEPS[to]] !== POSES[step]) moveEnds.current = performance.now() + LEAVE_MS + POSE_MS
     setLeaving(true)
     window.setTimeout(() => {
+      trace(`stepped to ${STEPS[to]}`)
       setStep(STEPS[to])
       setLeaving(false)
     }, LEAVE_MS)
@@ -794,22 +812,32 @@ function Install({
 }
 
 function MapStep({ status, next, back }: { status: HostStatus | null; next(): void; back?: () => void }) {
+  const noted = useRef(false)
+  if (!noted.current) {
+    noted.current = true
+    trace(`MapStep shown, map: ${JSON.stringify(status?.map ?? null)}`)
+  }
   const map = status?.map ?? { state: 'unknown' as const }
   const building = map.state === 'building' ? map : null
   const shown = useGlidingProgress(building?.done ?? null, building?.stage ?? null)
   // Seen building on this visit: once it's ready, its stages stay up, all ticked.
   const [watched, setWatched] = useState(false)
   if (building && !watched) setWatched(true)
-  const settled = map.state === 'ready' || map.state === 'notAllowed' || map.state === 'failed'
+  // `queued` too: a build held back (the setup pauses them, `set_map_builds`) leaves the page waiting for one it
+  // shouldn't wait for — the map is made later, from its own page.
+  const settled =
+    map.state === 'ready' || map.state === 'notAllowed' || map.state === 'failed' || map.state === 'queued'
   const { words, code } = useContext(WordsContext)
   const w = words.map
   // The HVT message, its two sentences as the banner's title and line.
   const [hvtTitle, hvtText] = [
     ...new Intl.Segmenter(words.locale, { granularity: 'sentence' }).segment(hvtMapMessage(code)),
   ].map((part) => part.segment.trim())
+  // DIAGNOSTIC (temporary): opening the maps app took this page down (STATUS_BREAKPOINT, 2026-12-11); Home
+  // shows the banner meanwhile, and the maps app is looked at on its own.
   useScreenAt(
-    'maps',
-    GLOW.maps,
+    'home',
+    GLOW.home,
     map.state === 'building'
       ? {
           title: w.banners.building,
@@ -886,7 +914,9 @@ function Speed({ settings, next, back }: { settings: SettingsState; next(): void
   const w = words.speed
   const cw = companionWords(code).map
   const [read, setRead] = useState(false)
-  useScreenAt('maps', GLOW.maps, null)
+  // DIAGNOSTIC (temporary): the maps app used to be opened here, and the page crashed a few seconds later
+  // (STATUS_BREAKPOINT). Home instead, to tell whether it's the maps app that takes the page down.
+  useScreenAt('home', GLOW.home, null)
   return (
     <Panel
       place="side"
@@ -929,7 +959,8 @@ function Controls({ settings, next, back }: { settings: SettingsState; next(): v
   useTour([
     ...openAndClose('music', GLOW.music),
     ...openAndClose('weather', GLOW.weather),
-    ...openAndClose('maps', GLOW.maps),
+    // DIAGNOSTIC (temporary): the maps app's own turn is left out — opening it took the page down
+    // (STATUS_BREAKPOINT, 2026-12-11).
   ])
   return (
     <Panel

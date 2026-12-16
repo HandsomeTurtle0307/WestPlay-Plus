@@ -1,0 +1,352 @@
+import { useEffect, useState } from 'react'
+import { create } from 'zustand'
+
+import {
+  isInHost,
+  postToHost,
+  type KugouMusicAnswer,
+  type KugouMusicCollection,
+  type KugouMusicCommand,
+  type KugouMusicItem,
+  type KugouMusicLine,
+  type KugouMusicPlayback,
+  type KugouMusicQuestion,
+  type KugouMusicRepeat,
+  type KugouMusicResults,
+  type KugouMusicSections,
+  type KugouMusicTrack,
+} from '../../../shared/host'
+import { createAsking } from '../asking'
+import { positionOf } from '../music/time'
+import { previewAnswer } from './preview'
+
+/**
+ * KuGou Music: its own web player (kugou.com), in a hidden WebView (`crates/host/src/kugou_music.rs`). Its
+ * answers are read by the host — KuGou's API gives no CORS header and takes no JSONP callback, so a script in
+ * the page can't ask it anything — and its playing is the page's own: KuGou signs a song's address, so no
+ * player of the app's can ask for one. The app is the cab's alone, as the other players'.
+ *
+ * Signing in is KuGou's own page, in a window on the PC. Nothing of the account is kept.
+ */
+
+/** A song of a list, as KuGou sent it. */
+export type Track = KugouMusicTrack
+export type Item = KugouMusicItem
+
+/** What plays, and where in it: `position` at `at` (`performance.now()`), so the time goes on between reports. */
+export interface Playback {
+  track: Track | null
+  playing: boolean
+  /** Asked to play, its sound not yet there: the time is held. */
+  loading: boolean
+  position: number
+  at: number
+  duration: number
+  /** The playing element's volume, 0 to 100 (`null`: not said). */
+  volume: number | null
+  shuffle: boolean
+  repeat: KugouMusicRepeat
+  queue: number
+  index: number
+  /** Why the song asked for can't play, told by its page: said, not hidden. */
+  said: string | null
+}
+
+/** A page of the app's own, opened over its tab. */
+export type View =
+  /** A chart's page. */
+  | { type: 'chart'; item: Item }
+  /** A search's results, as asked. */
+  | { type: 'results'; query: string }
+
+export type Tab = 'home' | 'search'
+
+interface KugouMusicState {
+  /** Whether KuGou Music is signed in (`null`: not said yet, or not running). */
+  signedIn: boolean | null
+  playback: Playback | null
+  /** Its sign-in window is open on the PC. */
+  signingIn: boolean
+  tab: Tab
+  /** The pages opened over the tab (Back goes through them). */
+  views: View[]
+  /** Now Playing over all of it. */
+  nowPlaying: boolean
+  /** What KuGou said when it couldn't answer the last question. */
+  said: string | null
+}
+
+export const useKugouMusic = create<KugouMusicState>()(() => ({
+  signedIn: isInHost() ? null : false,
+  playback: null,
+  signingIn: false,
+  tab: 'home',
+  views: [],
+  nowPlaying: false,
+  said: null,
+}))
+
+/** A command for KuGou Music's web player. */
+export function kugouMusic(command: KugouMusicCommand): void {
+  postToHost({ type: 'kugouMusic', command })
+}
+
+/** KuGou Music's own page, started (hidden): the app opened. */
+export function startKugouMusic(): void {
+  kugouMusic({ action: 'start' })
+}
+
+/** How long the app may stay closed with nothing playing before its page is put away: KuGou's own page is
+ * heavy (carousels, a video player, a stream of recommendations), and it runs whether the app is open or not. */
+const PUT_AWAY_MS = 5 * 60_000
+
+let putAway: ReturnType<typeof setTimeout> | null = null
+
+/** The app opened: its page kept as it is. */
+export function keepKugouMusic(): void {
+  if (putAway) clearTimeout(putAway)
+  putAway = null
+}
+
+/** The app closed: its page put away once a while has passed with nothing playing. */
+export function putKugouMusicAwayWhenIdle(): void {
+  keepKugouMusic()
+  putAway = setTimeout(() => {
+    putAway = null
+    if (!playingNow()) kugouMusic({ action: 'stop' })
+  }, PUT_AWAY_MS)
+}
+
+/** Whether it's signed in, as the host last said (`null`: not running). */
+export function receiveState(signedIn: boolean | null): void {
+  const before = useKugouMusic.getState().signedIn
+  useKugouMusic.setState({ signedIn })
+  // Signed in or out: nothing's kept of what the account had (its answers asked again, for the other).
+  if (before !== signedIn && before !== null) {
+    asking.clear()
+    useKugouMusic.setState({ views: [], tab: 'home' })
+  }
+}
+
+/** What it plays, as its page last said (the host reads it: `kugou_music.js`). */
+export function receivePlayback(playback: KugouMusicPlayback | null): void {
+  if (!playback) {
+    useKugouMusic.setState({ playback: null })
+    return
+  }
+  const now = performance.now()
+  const duration = playback.duration > 0 ? playback.duration : (playback.track?.duration ?? 0)
+  useKugouMusic.setState({
+    playback: {
+      track: playback.track,
+      playing: playback.playing,
+      loading: Boolean(playback.loading),
+      position: playback.position,
+      at: now,
+      duration,
+      volume: playback.volume,
+      shuffle: Boolean(playback.shuffle),
+      repeat: playback.repeat ?? 'off',
+      queue: playback.queue,
+      index: playback.index,
+      said: playback.said ?? null,
+    },
+  })
+}
+
+// --- Its questions ----------------------------------------------------------------------------------------
+
+/** What each question is answered with (`westplay_host::kugou_music::Answer`, by the field it answers in). */
+interface Answers {
+  search: KugouMusicResults
+  chart: KugouMusicCollection
+  home: KugouMusicSections
+  lyrics: KugouMusicLine[]
+}
+
+const asking = createAsking<KugouMusicQuestion, Answers>(
+  (id, question) => kugouMusic({ action: 'ask', id, question }),
+  previewAnswer,
+  isInHost,
+)
+
+/** A question's answer: as known this session, or (`fresh`, or not known) asked of KuGou. */
+export const ask = asking.ask
+/** A question's answer once it comes (`null` until then), whether KuGou failed to answer, and asking again. */
+export const useAsked = asking.useAsked
+
+/** KuGou's answer (`kugouMusicAnswer`), for the question asked with its id: a chart's page is an answer. */
+export function receiveAnswer(answer: KugouMusicAnswer): void {
+  useKugouMusic.setState({ said: answer.said ?? null })
+  asking.receive({
+    id: answer.id,
+    failed: Boolean(answer.said),
+    search: answer.search,
+    chart: answer.chart,
+    home: answer.home,
+    lyrics: answer.lyrics,
+  })
+}
+
+// --- What it plays ----------------------------------------------------------------------------------------
+
+/** Play a list of songs (a chart's, a search's), from the one at `at`: its own page, at once. */
+export function playSongs(tracks: Track[], at = 0): void {
+  if (!tracks.length) return
+  const index = Math.max(0, Math.min(at, tracks.length - 1))
+  const track = tracks[index]
+  const before = useKugouMusic.getState().playback
+  // Shown at once, as the page is asked: a press plays, not a wait for the page to say so.
+  useKugouMusic.setState({
+    nowPlaying: true,
+    playback: {
+      track,
+      playing: true,
+      loading: true,
+      position: 0,
+      at: performance.now(),
+      duration: track.duration,
+      volume: before?.volume ?? null,
+      shuffle: before?.shuffle ?? false,
+      repeat: before?.repeat ?? 'off',
+      queue: tracks.length,
+      index,
+      said: null,
+    },
+  })
+  kugouMusic({ action: 'play', songs: tracks, at: index })
+}
+
+/** A song on its own (a search's row): its page's songs, from it. */
+export function playFrom(tracks: Track[], song: Track): void {
+  playSongs(tracks, Math.max(0, tracks.findIndex((each) => each.id === song.id)))
+}
+
+export function pause(): void {
+  kugouMusic({ action: 'pause' })
+}
+
+export function resume(): void {
+  kugouMusic({ action: 'play' })
+}
+
+export function playOrPause(): void {
+  if (useKugouMusic.getState().playback?.playing) pause()
+  else resume()
+}
+
+export function next(): void {
+  kugouMusic({ action: 'next' })
+}
+
+export function previous(): void {
+  kugouMusic({ action: 'previous' })
+}
+
+export function seek(seconds: number): void {
+  const { playback } = useKugouMusic.getState()
+  if (playback) {
+    useKugouMusic.setState({ playback: { ...playback, position: Math.max(0, seconds), at: performance.now() } })
+  }
+  kugouMusic({ action: 'seek', seconds: Math.max(0, seconds) })
+}
+
+/** The playing element's volume, 0 to 1 (`make`: the player's choice, kept for the keybinds and the fades). */
+export function setVolume(share: number, make = false): void {
+  const percent = Math.round(Math.max(0, Math.min(1, share)) * 100)
+  if (make) {
+    useKugouMusic.setState((state) => (state.playback ? { playback: { ...state.playback, volume: percent } } : {}))
+  }
+  kugouMusic({ action: 'volume', percent })
+}
+
+export function setShuffle(on: boolean): void {
+  useKugouMusic.setState((state) => (state.playback ? { playback: { ...state.playback, shuffle: on } } : {}))
+  kugouMusic({ action: 'shuffle', on })
+}
+
+export function setRepeat(mode: KugouMusicRepeat): void {
+  useKugouMusic.setState((state) => (state.playback ? { playback: { ...state.playback, repeat: mode } } : {}))
+  kugouMusic({ action: 'repeat', mode })
+}
+
+export function signIn(): void {
+  useKugouMusic.setState({ signingIn: true })
+  if (isInHost()) {
+    kugouMusic({ action: 'signIn' })
+    return
+  }
+  useKugouMusic.setState({ signedIn: true, signingIn: false })
+}
+
+export function signOut(): void {
+  if (isInHost()) kugouMusic({ action: 'signOut' })
+  useKugouMusic.setState({ signedIn: false, views: [], tab: 'home' })
+}
+
+// --- The app's own pages ----------------------------------------------------------------------------------
+
+/** A tab: its pages put away (Back, then the tab again, comes home). */
+export function openTab(tab: Tab): void {
+  useKugouMusic.setState({ tab, views: [], nowPlaying: false })
+}
+
+/** A page opened over the tab's. */
+export function openView(view: View): void {
+  useKugouMusic.setState((state) => ({ views: [...state.views, view], nowPlaying: false }))
+}
+
+/** Back: a page put away, or the tab's own shown again. `false`: nothing left to put away. */
+export function goBack(): boolean {
+  const { views } = useKugouMusic.getState()
+  if (views.length) {
+    useKugouMusic.setState({ views: views.slice(0, -1) })
+    return true
+  }
+  return false
+}
+
+/** Search: its results as asked. */
+export function searchFor(query: string): void {
+  const wanted = query.trim()
+  if (!wanted) return
+  useKugouMusic.setState({ tab: 'search', views: [{ type: 'results', query: wanted }] })
+}
+
+// --- For the shell (`musicWithGame.ts`, `oneAtATime.ts`, `keybinds.ts`) --------------------------------
+
+/** Whether it plays here now (the sound really there: not a song asked for and still loading). */
+export function playingNow(): boolean {
+  const { playback } = useKugouMusic.getState()
+  return Boolean(playback?.playing && !playback.loading)
+}
+
+export function pauseHere(): void {
+  pause()
+}
+
+export function resumeHere(): void {
+  resume()
+}
+
+/** Its own Back: past a song's first seconds, the song starts again. */
+export function skip(direction: 1 | -1): void {
+  if (direction === 1) {
+    next()
+    return
+  }
+  const { playback } = useKugouMusic.getState()
+  if (playback && positionOf({ ...playback, playing: false, loading: false }) > 3) seek(0)
+  else previous()
+}
+
+/** A tick every 250 ms while `running`, for the time to go by between the page's reports. */
+export function useNow(running: boolean): number {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => setTick((tick) => tick + 1), 250)
+    return () => clearInterval(timer)
+  }, [running])
+  return performance.now()
+}

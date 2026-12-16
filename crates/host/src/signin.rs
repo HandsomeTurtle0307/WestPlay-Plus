@@ -109,6 +109,15 @@ pub const APPLE_MUSIC: Site = Site {
     not_yet: None,
     page_says: Some(include_str!("apple_music_sign_in.js")),
 };
+
+/// KuGou's sign-in: its own page (signing in is a panel on it, not a page of its own).
+pub const KUGOU: Site = Site {
+    sign_in: "https://www.kugou.com/",
+    title: "Sign in to KuGou Music - WestPlay",
+    home: "https://www.kugou.com/",
+    not_yet: None,
+    page_says: None,
+};
 const CLASS: windows::core::PCWSTR = w!("WestPlaySignIn");
 const SIZE: (i32, i32) = (520, 760);
 /// Windows' message for the mouse leaving a window that asked to be told (its value, from WinUser.h).

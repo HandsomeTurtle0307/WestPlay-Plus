@@ -113,7 +113,21 @@ fn keep_last_panic() {
     }));
 }
 
+/// Below normal: a faster build uses every thread it can, and the cab's pages (WebView2's own processes) must
+/// still get the processor the moment they ask for it. At normal priority one build starved them until Windows
+/// killed the companion's page (`STATUS_BREAKPOINT`, measured 2026-12-11, a laptop of 15.4 GB).
+fn yield_to_others() {
+    // SAFETY: Windows' own calls, on this process and on nothing else; the priority class is always accepted.
+    unsafe {
+        let _ = windows::Win32::System::Threading::SetPriorityClass(
+            windows::Win32::System::Threading::GetCurrentProcess(),
+            windows::Win32::System::Threading::BELOW_NORMAL_PRIORITY_CLASS,
+        );
+    }
+}
+
 fn main() {
+    yield_to_others();
     catch_crashes();
     keep_last_panic();
     let mut line = String::new();

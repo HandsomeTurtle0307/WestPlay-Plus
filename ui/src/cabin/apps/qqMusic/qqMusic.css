@@ -29,6 +29,9 @@
   color: #f5f5f7;
   font-size: 22px;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .qm-top-title {
@@ -299,6 +302,22 @@
   text-align: right;
 }
 
+/* A chart's top three: gold, silver, bronze (QQ Music's own places). */
+.qm-song-at-1 {
+  color: #f0b429;
+  font-weight: 700;
+}
+
+.qm-song-at-2 {
+  color: #c9ccd4;
+  font-weight: 700;
+}
+
+.qm-song-at-3 {
+  color: #d08a52;
+  font-weight: 700;
+}
+
 .qm-song-words {
   display: flex;
   flex-direction: column;
@@ -480,7 +499,15 @@
   z-index: 5;
   display: flex;
   flex-direction: column;
-  background: #0b0b0e;
+  /* The song's cover, tinting the top of it (`--qm-tint`, from its own pixels): a light in the room, its
+   * colour; none read, the flat dark the app was. */
+  background:
+    radial-gradient(
+      120% 90% at 12% 0%,
+      color-mix(in srgb, var(--qm-tint, #0b0b0e) 52%, #0b0b0e) 0%,
+      rgb(11 11 14 / 0%) 62%
+    ),
+    #0b0b0e;
 }
 
 .qm-now-bar {
@@ -499,6 +526,9 @@
   color: #f5f5f7;
   font-size: 18px;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .qm-now-heading {
@@ -527,6 +557,71 @@
 
 .qm-now-body > *:not(.qm-cover-big) {
   grid-column: 2;
+}
+
+/* The words, in the cover's own slot (and wider: a line of a song is longer than a cover is wide). */
+.qm-now-body > .qm-lyrics-box {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  align-self: stretch;
+  width: 320px;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.qm-lyrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* Room above and below, so the line sung can be kept a third of the way down. */
+  padding-block: 56px;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+
+.qm-lyrics .lyric {
+  display: block;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  font-size: 19px;
+  line-height: 1.35;
+  color: #8e8e9a;
+  opacity: 0.7;
+  transition:
+    color 160ms,
+    opacity 160ms;
+}
+
+.qm-lyrics .lyric.sung {
+  opacity: 0.4;
+}
+
+.qm-lyrics .lyric.now {
+  color: #f5f5f7;
+  opacity: 1;
+  font-weight: 600;
+}
+
+.qm-now-lyrics {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1b1b21;
+  color: #a5a5b0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qm-now-lyrics.qm-on {
+  color: #31c27c;
 }
 
 .qm-now-empty {
@@ -595,6 +690,10 @@
   background: #1f1f27;
   color: #f5f5f7;
   font-size: 15px;
+  /* A glyph, not a character: centred by the box, not by the font's own line. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .qm-button-small {

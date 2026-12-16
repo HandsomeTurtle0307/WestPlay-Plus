@@ -199,6 +199,13 @@ export interface Words {
     finishInWindow: string
     signingIn: Note
   }
+  /** KuGou Music's sign-in step, as QQ Music's. Optional: a language without it gets `KUGOU_MUSIC_STEP`. */
+  kugouMusic?: {
+    title: string
+    sub: string
+    finishInWindow: string
+    signingIn: Note
+  }
   launch: {
     title: string
     done: string
@@ -287,6 +294,15 @@ export const QQ_MUSIC_STEP: NonNullable<Words['qqMusic']> = {
   sub: 'Optional. Sign in to play QQ Music on the truck’s screen, with your own playlists and library. You sign in to QQ Music in a separate window, and WestPlay Plus never sees your account.',
   finishInWindow: 'Finish signing in in the QQ Music window',
   signingIn: { title: 'Signing in to QQ Music', text: 'Continue in the QQ Music window' },
+}
+
+/** KuGou Music's sign-in step, for a language whose words have none of its own yet (English: what `en_us`
+ * would say). Read from here until a language translates it, as QQ Music's is. */
+export const KUGOU_MUSIC_STEP: NonNullable<Words['kugouMusic']> = {
+  title: 'Sign in to KuGou Music',
+  sub: 'Optional. Sign in to play KuGou Music on the truck’s screen, with your own account. You sign in to KuGou Music in a separate window, and WestPlay Plus never sees your account.',
+  finishInWindow: 'Finish signing in in the KuGou Music window',
+  signingIn: { title: 'Signing in to KuGou Music', text: 'Continue in the KuGou Music window' },
 }
 
 /** The languages there are words for. */

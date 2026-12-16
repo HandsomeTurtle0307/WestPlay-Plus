@@ -115,7 +115,7 @@ export function Collection({ item }: { item: Item }) {
       )}
       <div className="qm-songs">
         {collection.tracks.map((track, at) => (
-          <TrackRow key={`${track.id}:${at}`} track={track} tracks={collection.tracks} at={at} />
+          <TrackRow key={`${track.id}:${at}`} track={track} tracks={collection.tracks} at={at} ranked={chart} />
         ))}
       </div>
       {hasMore && !album && !chart && (

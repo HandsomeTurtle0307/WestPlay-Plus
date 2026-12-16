@@ -1,0 +1,732 @@
+/* QQ Music (qqMusic/QqMusicApp.tsx): the app's own pages (Home, Search, a playlist's, a singer's, the
+   Library), and Now Playing over them. Sizes in the cab's own units, as the other apps' (apps.css). */
+
+.kg-app {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0b0b0e;
+  color: #f5f5f7;
+}
+
+/* --- Top: the tabs (or one page's name), back, sign in: one row ---------------------------------- */
+
+.kg-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  min-height: 58px;
+  box-sizing: border-box;
+  flex: none;
+}
+
+.kg-back {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #1b1b21;
+  color: #f5f5f7;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-top-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kg-sign-in {
+  margin-left: auto;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #31c27c;
+  color: #06210f;
+  font-size: 14px;
+  font-weight: 600;
+  flex: none;
+}
+
+/* --- Tabs: in the top row, as the cab's other players' -------------------------------------------- */
+
+.kg-tabs {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.kg-tab {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #17171d;
+  color: #b9b9c4;
+  font-size: 15px;
+}
+
+.kg-tab-on {
+  background: #31c27c;
+  color: #06210f;
+  font-weight: 600;
+}
+
+/* --- The page, scrolling -------------------------------------------------------------------------- */
+
+.kg-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 18px 12px;
+  scrollbar-width: none;
+}
+
+.kg-body::-webkit-scrollbar {
+  width: 0;
+}
+
+.kg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.kg-search-field {
+  padding: 4px 0 10px;
+  position: sticky;
+  top: 0;
+  background: #0b0b0e;
+  z-index: 2;
+}
+
+/* --- Shelves and cards ---------------------------------------------------------------------------- */
+
+.kg-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kg-shelf-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kg-shelf-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.kg-shelf-row::-webkit-scrollbar {
+  height: 0;
+}
+
+.kg-card {
+  width: 124px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  color: inherit;
+}
+
+.kg-card-title {
+  font-size: 13px;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.kg-card-by {
+  font-size: 12px;
+  color: #8e8e9a;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --- Covers --------------------------------------------------------------------------------------- */
+
+.kg-cover {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-cover-card {
+  width: 124px;
+  height: 124px;
+}
+
+.kg-cover-row {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+}
+
+.kg-cover-big {
+  width: 170px;
+  height: 170px;
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 50%);
+}
+
+.kg-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kg-cover-glyph {
+  font-size: 34px;
+  color: rgb(255 255 255 / 45%);
+}
+
+.kg-cover-big .kg-cover-glyph {
+  font-size: 54px;
+}
+
+/* --- A page's head -------------------------------------------------------------------------------- */
+
+.kg-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  padding: 6px 0 2px;
+}
+
+.kg-head-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kg-head-kind {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #31c27c;
+  font-weight: 600;
+}
+
+.kg-head-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.kg-head-by {
+  font-size: 14px;
+  color: #b9b9c4;
+}
+
+.kg-head-note {
+  font-size: 12px;
+  color: #8e8e9a;
+}
+
+.kg-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a5a5b0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* --- Songs --------------------------------------------------------------------------------------- */
+
+.kg-songs {
+  display: flex;
+  flex-direction: column;
+}
+
+.kg-play-all {
+  align-self: flex-start;
+  margin-bottom: 6px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: #31c27c;
+  color: #06210f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kg-song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: inherit;
+}
+
+.kg-song:active,
+.kg-song:hover {
+  background: #17171d;
+}
+
+.kg-song-at {
+  width: 22px;
+  flex: none;
+  font-size: 12px;
+  color: #6e6e7a;
+  text-align: right;
+}
+
+/* A chart's top three: gold, silver, bronze (QQ Music's own places). */
+.kg-song-at-1 {
+  color: #f0b429;
+  font-weight: 700;
+}
+
+.kg-song-at-2 {
+  color: #c9ccd4;
+  font-weight: 700;
+}
+
+.kg-song-at-3 {
+  color: #d08a52;
+  font-weight: 700;
+}
+
+.kg-song-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kg-song-title {
+  font-size: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kg-song-vip {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #d9a441;
+  color: #241802;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.kg-song-by {
+  font-size: 12px;
+  color: #8e8e9a;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kg-song-time {
+  flex: none;
+  font-size: 12px;
+  color: #6e6e7a;
+}
+
+/* --- More, retry, nothing ------------------------------------------------------------------------ */
+
+.kg-more,
+.kg-refresh,
+.kg-retry {
+  align-self: center;
+  padding: 7px 20px;
+  border-radius: 999px;
+  background: #1f1f27;
+  color: #d5d5dd;
+  font-size: 13px;
+}
+
+.kg-refresh {
+  align-self: flex-end;
+  padding: 5px 14px;
+  font-size: 12px;
+}
+
+.kg-none {
+  padding: 28px 12px;
+  text-align: center;
+  color: #8e8e9a;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.kg-hint {
+  font-size: 12px;
+  color: #6e6e7a;
+}
+
+.kg-search-start {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.kg-signin-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+/* --- The song playing under the pages ------------------------------------------------------------ */
+
+/* Why the song asked for won't play (a subscription it needs, an address refused): said at the foot, above
+   the mini player — the cab shouldn't look like it plays a song that never starts. */
+.kg-said {
+  flex: none;
+  margin: 0 14px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #2a2118;
+  color: #e8c48a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.kg-mini {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 14px 12px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #17171d;
+  color: inherit;
+  text-align: left;
+}
+
+.kg-mini-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+}
+
+.kg-mini-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kg-mini-words {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.kg-mini-title {
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kg-mini-by {
+  font-size: 11px;
+  color: #8e8e9a;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kg-mini-time {
+  font-size: 11px;
+  color: #6e6e7a;
+  flex: none;
+}
+
+.kg-mini-play,
+.kg-mini-next {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: #24242d;
+}
+
+/* --- Now Playing, over it all -------------------------------------------------------------------- */
+
+.kg-now-playing {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  /* The song's cover, tinting the top of it (`--qm-tint`, from its own pixels): a light in the room, its
+   * colour; none read, the flat dark the app was. */
+  background:
+    radial-gradient(
+      120% 90% at 12% 0%,
+      color-mix(in srgb, var(--qm-tint, #0b0b0e) 52%, #0b0b0e) 0%,
+      rgb(11 11 14 / 0%) 62%
+    ),
+    #0b0b0e;
+}
+
+.kg-now-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px 0;
+}
+
+.kg-now-down {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1b1b21;
+  color: #f5f5f7;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-now-heading {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: #8e8e9a;
+}
+
+.kg-now-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: 28px;
+  row-gap: 10px;
+  align-content: center;
+  padding: 8px 34px 22px;
+}
+
+.kg-now-body > .kg-cover-big {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  align-self: center;
+}
+
+.kg-now-body > *:not(.kg-cover-big) {
+  grid-column: 2;
+}
+
+/* The words, in the cover's own slot (and wider: a line of a song is longer than a cover is wide). */
+.kg-now-body > .kg-lyrics-box {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  align-self: stretch;
+  width: 320px;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.kg-lyrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* Room above and below, so the line sung can be kept a third of the way down. */
+  padding-block: 56px;
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+
+.kg-lyrics .lyric {
+  display: block;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  font-size: 19px;
+  line-height: 1.35;
+  color: #8e8e9a;
+  opacity: 0.7;
+  transition:
+    color 160ms,
+    opacity 160ms;
+}
+
+.kg-lyrics .lyric.sung {
+  opacity: 0.4;
+}
+
+.kg-lyrics .lyric.now {
+  color: #f5f5f7;
+  opacity: 1;
+  font-weight: 600;
+}
+
+.kg-now-lyrics {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1b1b21;
+  color: #a5a5b0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-now-lyrics.kg-on {
+  color: #31c27c;
+}
+
+.kg-now-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kg-title {
+  font-size: 22px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kg-artist {
+  font-size: 14px;
+  color: #a5a5b0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kg-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #26262e;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.kg-progress-fill {
+  height: 100%;
+  background: #31c27c;
+}
+
+.kg-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #8e8e9a;
+}
+
+.kg-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.kg-button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #1f1f27;
+  color: #f5f5f7;
+  font-size: 15px;
+  /* A glyph, not a character: centred by the box, not by the font's own line. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-button-small {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+  background: transparent;
+  color: #a5a5b0;
+}
+
+.kg-button-small.kg-on {
+  color: #31c27c;
+}
+
+.kg-button-main {
+  width: 58px;
+  height: 58px;
+  background: #f5f5f7;
+  color: #0b0b0e;
+  font-size: 19px;
+}
+
+.kg-queue-note {
+  font-size: 11px;
+  color: #6e6e7a;
+}
+
+.kg-resume {
+  justify-self: start;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #31c27c;
+  color: #06210f;
+  font-size: 13px;
+  font-weight: 600;
+}

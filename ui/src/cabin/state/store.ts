@@ -45,6 +45,11 @@ import {
   receiveState as receiveQqMusicState,
 } from '../apps/qqMusic/qqMusic'
 import {
+  receiveAnswer as receiveKugouMusicAnswer,
+  receivePlayback as receiveKugouMusicPlayback,
+  receiveState as receiveKugouMusicState,
+} from '../apps/kugouMusic/kugouMusic'
+import {
   receiveAnswer as receiveYouTubeMusicAnswer,
   receivePlayback as receiveYouTubeMusicPlayback,
   receiveState as receiveYouTubeMusicState,
@@ -656,6 +661,15 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
         break
       case 'qqMusicAnswer':
         receiveQqMusicAnswer(message)
+        break
+      case 'kugouMusic':
+        receiveKugouMusicState(message.signedIn)
+        break
+      case 'kugouMusicPlayback':
+        receiveKugouMusicPlayback(message.playback)
+        break
+      case 'kugouMusicAnswer':
+        receiveKugouMusicAnswer(message)
         break
       case 'spotifyPlayback':
         receivePlayback(message.playback)

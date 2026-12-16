@@ -33,6 +33,9 @@ export interface Words {
   repeatOne: string
   collapse: string
   nowPlaying: string
+  /** Now Playing's words, and the button that shows them. */
+  lyrics: string
+  noLyrics: string
   nothingPlaying: string
   pickSomething: string
   position: string
@@ -97,6 +100,8 @@ const ENGLISH: Words = {
   repeatOne: 'Repeat one',
   collapse: 'Collapse',
   nowPlaying: 'Now Playing',
+  lyrics: 'Lyrics',
+  noLyrics: 'QQ Music has no words for this song.',
   nothingPlaying: 'Nothing playing.',
   pickSomething: 'Pick one on Home, or search for one.',
   position: 'Playback position',
@@ -152,6 +157,8 @@ const SIMPLIFIED: Partial<Words> = {
   repeatOne: '单曲循环',
   collapse: '收起',
   nowPlaying: '正在播放',
+  lyrics: '歌词',
+  noLyrics: 'QQ 音乐没有这首歌的歌词。',
   nothingPlaying: '还没在放歌。',
   pickSomething: '去首页挑一首，或者搜一下。',
   position: '播放进度',
@@ -207,6 +214,8 @@ const TRADITIONAL: Partial<Words> = {
   repeatOne: '單曲循環',
   collapse: '收合',
   nowPlaying: '正在播放',
+  lyrics: '歌詞',
+  noLyrics: 'QQ 音樂沒有這首歌的歌詞。',
   nothingPlaying: '還沒在播放歌曲。',
   pickSomething: '到首頁挑一首，或搜尋一下。',
   position: '播放進度',
