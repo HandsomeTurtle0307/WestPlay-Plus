@@ -32,3 +32,9 @@ dist/
 
 # The AI assistant's own working scripts and notes for the README localization, kept out of the repository
 /.workbuddy/
+
+# Local build caches and scratch files, never committed: the workspace's Cargo cache (tools/dev/tauri.ps1
+# keeps CARGO_HOME here), npm's cache, and temporary test files
+/.cargo-home/
+/.npm-cache/
+/.tmp/
