@@ -98,7 +98,7 @@ pub const QQ_MUSIC: Site = Site {
     title: "Sign in to QQ Music - WestPlay",
     home: "https://y.qq.com/",
     not_yet: None,
-    page_says: None,
+    page_says: Some(include_str!("qq_music_sign_in.js")),
 };
 
 /// Apple Music's sign-in: the dialog of its own web player, opened at once (`apple_music_sign_in.js`).
@@ -116,7 +116,7 @@ pub const KUGOU: Site = Site {
     title: "Sign in to KuGou Music - WestPlay",
     home: "https://www.kugou.com/",
     not_yet: None,
-    page_says: None,
+    page_says: Some(include_str!("kugou_sign_in.js")),
 };
 const CLASS: windows::core::PCWSTR = w!("WestPlaySignIn");
 const SIZE: (i32, i32) = (520, 760);
@@ -370,12 +370,14 @@ impl SignInWindow {
     }
 
     pub fn progress(&self) -> Progress {
+        // A page that says it's signed in and then closes itself (`window.close()`) is signed in, not
+        // cancelled: `said` comes before the window being gone.
+        if self.said.get() {
+            return Progress::SignedIn;
+        }
         // SAFETY: `IsWindow` takes any handle, a destroyed one included.
         if self.closed.get() || !unsafe { IsWindow(Some(self.window)) }.as_bool() {
             return Progress::Closed;
-        }
-        if self.said.get() {
-            return Progress::SignedIn;
         }
         if self.site.page_says.is_some() {
             return Progress::Signing;

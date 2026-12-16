@@ -18,7 +18,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 
 use base64::Engine as _;
 
-use crate::signin::{self, SignInWindow};
+use crate::signin::{self, Progress, SignInWindow};
 use crate::webview::{self, OffscreenWebView, Stage};
 
 /// KuGou Music's web player.
@@ -241,6 +241,8 @@ pub enum Report {
     Ready,
     Playback(Option<Box<Playback>>),
     State(State),
+    /// Its sign-in window closed, signed in (`true`) or not.
+    SignInWindow(bool),
 }
 
 /// KuGou Music: its page, and the answers read for it.
@@ -343,6 +345,14 @@ impl KuGouMusic {
     /// What its page said since the last call (a message of `kugou_music.js`'s), and the answers read.
     pub fn take_reports(&self) -> Vec<Report> {
         let mut reports = Vec::new();
+        // Its sign-in window done (signed in, or closed): its cookies are set on this profile, so the page
+        // loads again, signed in or not (it says which itself).
+        let progress = self.sign_in.borrow().as_ref().map(SignInWindow::progress);
+        if let Some(progress @ (Progress::SignedIn | Progress::Closed)) = progress {
+            self.sign_in.borrow_mut().take();
+            let _ = self.view.navigate(HOME);
+            reports.push(Report::SignInWindow(progress == Progress::SignedIn));
+        }
         for said in self.view.take_page_messages() {
             match serde_json::from_str::<Message>(&said) {
                 Ok(Message::Ready) => reports.push(Report::Ready),

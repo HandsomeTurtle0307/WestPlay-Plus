@@ -1575,6 +1575,15 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             let _ = webview.post_json(&message);
                             kugou_music_playback = Some(message);
                         }
+                        // Its sign-in window closed: the page again, signed in or not (it says which itself).
+                        kugou_music::Report::SignInWindow(signed_in) => {
+                            log!("[kugou music] sign-in closed (signed in: {signed_in})");
+                            if kugou_music_signing_in {
+                                kugou_music_signing_in = false;
+                                status.kugou_music_signing_in = false;
+                                (config.on_status)(&status);
+                            }
+                        }
                     }
                 }
                 if state_changed {
