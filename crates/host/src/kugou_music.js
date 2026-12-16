@@ -143,8 +143,21 @@
 
   let said = ''
   const tellState = () => {
-    // Signed in or not: KuGou's own cookie of an account (`kugouid`), or its player bar saying so.
-    const signedIn = /(?:^|;\s*)kugouid=(\d+)/.test(document.cookie) && !/(?:^|;\s*)kugouid=0(?:;|$)/.test(document.cookie)
+    // Signed in or not: KuGou's own account cookie (`KuGoo`: `KugooID=123&NickName=...`, the site's own
+    // `islogined()` reads it), not a `kugouid` cookie (there is none).
+    const found = document.cookie.match(/(?:^|;\s*)KuGoo=([^;]*)/)
+    let id = ''
+    if (found) {
+      let value = found[1]
+      if (!value.includes('&') && /%3D|%26/i.test(value)) {
+        try {
+          value = decodeURIComponent(value)
+        } catch {}
+      }
+      const pair = value.split('&').find((part) => part.startsWith('KugooID='))
+      id = pair ? pair.slice('KugooID='.length) : ''
+    }
+    const signedIn = /^\d+$/.test(id) && id !== '0'
     const now = `${signedIn}:${sounding()}`
     if (now === said) return
     said = now
