@@ -92,6 +92,18 @@ const answer = (question: QqMusicQuestion): QqMusicAnswer => {
       }
     case 'artist':
       return { id: 0, artist: { item: ARTISTS[0], top: SONGS.slice(0, 6) } }
+    case 'chart':
+      // A chart's page has a playlist's shape: its item, and its songs.
+      return {
+        id: 0,
+        chart: {
+          item: { id: 'c1', title: '飙升榜', subtitle: '', image: null, kind: 'chart' },
+          description: '',
+          year: null,
+          tracks: SONGS,
+          more: false,
+        },
+      }
     case 'library':
       return { id: 0, library: { signedIn: true, shelves: [{ title: '我的歌单', items: PLAYLISTS }] } }
     case 'lyrics':

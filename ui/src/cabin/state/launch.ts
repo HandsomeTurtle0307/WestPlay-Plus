@@ -86,6 +86,12 @@ export function useLaunchStyle(app: AppId, role: LaunchRole): CSSProperties | un
 /** What the morphing element wears. */
 export const LAUNCH_STYLE: CSSProperties = { viewTransitionName: APP_WINDOW }
 
+/** View Transitions are off: WebView2 158/159 crashes its renderer inside `document.startViewTransition()`
+ * (`STATUS_BREAKPOINT`, `msedge.dll+0xAA49C9B`, 2026-12-16) the moment an app opens or the appearance changes —
+ * deterministic, every time. The screen changes at once instead, as it does where the API isn't supported.
+ * Revisit when a WebView2 version fixes it. */
+const VIEW_TRANSITIONS: boolean = false
+
 /** Corner radius of the icon an app grows out of or shrinks into (Home icons are bigger). */
 const ICON_RADIUS: Record<LaunchOrigin, string> = { home: '31px', sidebar: '17px' }
 
@@ -120,7 +126,7 @@ export function whenTransitionEnds(next: () => void): void {
  * it begins from the current screen.
  */
 export function animateNavigation(launch: Launch | null, update: () => void): void {
-  if (typeof document.startViewTransition !== 'function') {
+  if (!VIEW_TRANSITIONS || typeof document.startViewTransition !== 'function') {
     update()
     return
   }
@@ -173,7 +179,7 @@ function intoSidebar(root: HTMLElement): void {
  */
 export function animateAppearance(update: () => void): void {
   const root = document.documentElement
-  if (typeof document.startViewTransition !== 'function' || (running && root.dataset.transition !== 'appearance')) {
+  if (!VIEW_TRANSITIONS || typeof document.startViewTransition !== 'function' || (running && root.dataset.transition !== 'appearance')) {
     update()
     return
   }
