@@ -56,6 +56,20 @@ export function Card({ item }: { item: Item }) {
   )
 }
 
+/** The account's songs for today (KuGou's daily recommendations), as a card in Home: pressed, its page. */
+export function DailyCard() {
+  const words = useKugouMusicWords()
+  return (
+    <section className="kg-shelf">
+      <button className="kg-card" onClick={() => openView({ type: 'daily' })}>
+        <Cover seed="daily" />
+        <div className="kg-card-title">{words.daily}</div>
+        <div className="kg-card-by">{words.dailyBy}</div>
+      </button>
+    </section>
+  )
+}
+
 /** A row of cards under what it is, or a row of songs (a chart's own), played from it. */
 export function Shelf({ title, items, tracks }: { title: string; items: Item[]; tracks?: Track[] }) {
   const songs = tracks ?? []

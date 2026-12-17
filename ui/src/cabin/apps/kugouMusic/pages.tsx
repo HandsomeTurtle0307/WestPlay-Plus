@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { KugouMusicTrack } from '../../../shared/host'
 import { ask, refreshFavorites, signIn, type Item, type View, useAsked, useKugouMusic } from './kugouMusic'
 import { RefreshGlyph } from './glyphs'
-import { PageHead, PlayAll, Shelf, SongShelf, TrackRow, Waiting } from './parts'
+import { DailyCard, PageHead, PlayAll, Shelf, SongShelf, TrackRow, Waiting } from './parts'
 import { useKugouMusicWords } from './words'
 
 /**
@@ -23,10 +23,47 @@ export function Home({ shown }: { shown: boolean }) {
   if (!answer) return <Waiting failed={failed} retry={retry} />
   return (
     <div className="kg-page">
+      <DailyCard />
       {answer.shelves.map((shelf) => (
         <Shelf key={shelf.title} title={shelf.title} items={shelf.items} tracks={shelf.tracks} />
       ))}
       {!answer.shelves.length && <p className="kg-none">{words.noRecommendations}</p>}
+    </div>
+  )
+}
+
+/** The signed-in account's songs for today (KuGou's daily recommendations), thirty, the same all day. */
+export function Daily() {
+  const words = useKugouMusicWords()
+  const signedIn = useKugouMusic((state) => state.signedIn)
+  // Asked afresh when the page opens: the day's songs change with the day.
+  const { answer, failed, retry } = useAsked(signedIn === true ? { ask: 'daily' } : null, 1)
+  if (signedIn !== true) {
+    return (
+      <div className="kg-none">
+        <p>{words.signInForDaily}</p>
+        <button className="kg-retry" onClick={() => signIn()}>
+          {words.signIn}
+        </button>
+      </div>
+    )
+  }
+  if (!answer) return <Waiting failed={failed} retry={retry} />
+  return (
+    <div className="kg-page">
+      <h2 className="kg-shelf-title">{words.daily}</h2>
+      {answer.length ? (
+        <>
+          <PlayAll tracks={answer} />
+          <div className="kg-songs">
+            {answer.map((track, at) => (
+              <TrackRow key={`${track.id}:${at}`} track={track} tracks={answer} at={at} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="kg-none">{words.noDaily}</p>
+      )}
     </div>
   )
 }
@@ -165,5 +202,7 @@ export function Page({ view }: { view: View }) {
       return <Chart key={view.item.id} item={view.item} />
     case 'results':
       return <Results key={view.query} query={view.query} />
+    case 'daily':
+      return <Daily />
   }
 }

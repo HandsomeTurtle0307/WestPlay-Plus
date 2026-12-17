@@ -88,7 +88,7 @@ export function KugouMusicApp() {
             ))}
           </nav>
         ) : (
-          <span className="kg-top-title">{top ? viewTitle(top) : tabName(tab, words)}</span>
+          <span className="kg-top-title">{top ? viewTitle(top, words) : tabName(tab, words)}</span>
         )}
         {signedIn === false && (
           <button className="kg-sign-in" onClick={() => signIn()}>
@@ -200,11 +200,13 @@ function tabName(tab: Tab, words: ReturnType<typeof useKugouMusicWords>): string
   }
 }
 
-function viewTitle(view: View): string {
+function viewTitle(view: View, words: ReturnType<typeof useKugouMusicWords>): string {
   switch (view.type) {
     case 'chart':
       return view.item.title
     case 'results':
       return `“${view.query}”`
+    case 'daily':
+      return words.daily
   }
 }

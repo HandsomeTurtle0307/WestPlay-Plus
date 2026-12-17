@@ -25,6 +25,8 @@ const AGENT: &str =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 /// Cloud playlist calls go to the gateway, routed by this header to the cloud playlist service.
 const ROUTER: &str = "cloudlist.service.kugou.com";
+/// Daily recommendations go to the gateway, routed to their own service.
+const EVERYDAY_ROUTER: &str = "everydayrec.service.kugou.com";
 /// How many songs one page of a playlist holds at most.
 const PAGE: usize = 300;
 
@@ -98,7 +100,13 @@ pub fn set_favorite(session: &Session, track: &Track, saved: bool) -> Result<Vec
                 "mixsongid": track.mix_song_id.unwrap_or(0),
             }]
         });
-        request(session, "/v6/add_song", &data, &[("last_time", now.to_string()), ("last_area", "gztx".into())])?;
+        request(
+            session,
+            ROUTER,
+            "/v6/add_song",
+            &data,
+            &[("last_time", now.to_string()), ("last_area", "gztx".into())],
+        )?;
     } else if !saved && !existing.is_empty() {
         let file_ids: Vec<Value> = existing
             .iter()
@@ -117,6 +125,7 @@ pub fn set_favorite(session: &Session, track: &Track, saved: bool) -> Result<Vec
             });
             request(
                 session,
+                ROUTER,
                 "/v4/delete_songs",
                 &data,
                 &[("last_time", now.to_string()), ("last_area", "gztx".into())],
@@ -125,6 +134,17 @@ pub fn set_favorite(session: &Session, track: &Track, saved: bool) -> Result<Vec
     }
 
     read_tracks(session, &list_id).map(|tracks| tracks.into_iter().map(|song| song.track).collect())
+}
+
+/// The signed-in account's songs for today (KuGou's daily recommendations): thirty, chosen for the account,
+/// the same all day.
+pub fn daily(session: &Session) -> Result<Vec<Track>, String> {
+    let data = json!({ "platform": "android", "userid": session.userid });
+    let extra = [("platform", "android".to_string())];
+    let answer = request(session, EVERYDAY_ROUTER, "/everyday_song_recommend", &data, &extra)?;
+    let songs = array_at(&answer, &[&["data", "song_list"], &["data", "info"]])
+        .ok_or_else(|| "酷狗没有返回今日推荐，请稍后重试。".to_string())?;
+    Ok(songs.iter().filter_map(track_of_cloud).map(|song| song.track).collect())
 }
 
 /// The account's "I like" list: its default playlist (`is_def` 2). An answer without that field is
@@ -139,7 +159,7 @@ fn favorite_list_id(session: &Session) -> Result<String, String> {
         "pagesize": 100,
     });
     let extra = [("plat", "1".to_string())];
-    let answer = request(session, "/v7/get_all_list", &data, &extra)?;
+    let answer = request(session, ROUTER, "/v7/get_all_list", &data, &extra)?;
     let lists = array_at(&answer, &[&["data", "info"], &["data", "lists"], &["data", "list"]])
         .ok_or_else(|| "酷狗没有返回账号歌单，请稍后重试。".to_string())?;
     let liked =
@@ -175,7 +195,7 @@ fn read_tracks(session: &Session, list_id: &str) -> Result<Vec<CloudTrack>, Stri
             "show_cover": 1,
             "token": session.token,
         });
-        let answer = request(session, "/v4/get_list_all_file_v3", &data, &extra)?;
+        let answer = request(session, ROUTER, "/v4/get_list_all_file_v3", &data, &extra)?;
         let songs = array_at(&answer, &[&["data", "info"], &["data", "list"], &["data", "songs"]])
             .ok_or_else(|| "酷狗没有返回收藏歌曲，请稍后重试。".to_string())?;
         seen += songs.len();
@@ -188,11 +208,17 @@ fn read_tracks(session: &Session, list_id: &str) -> Result<Vec<CloudTrack>, Stri
     Err("酷狗收藏歌曲超过当前可读取上限。".to_string())
 }
 
-/// A cloud playlist request: the JSON `data` body, signed with the account's cookies and the device's ids
-/// in the query. `extra` are the request's own query fields (`plat`, `last_time`...).
-fn request(session: &Session, path: &str, data: &Value, extra: &[(&str, String)]) -> Result<Value, String> {
+/// A KuGou request, `router` choosing the service: the JSON `data` body, signed with the account's cookies
+/// and the device's ids in the query. `extra` are the request's own query fields (`plat`, `last_time`...).
+fn request(
+    session: &Session,
+    router: &str,
+    path: &str,
+    data: &Value,
+    extra: &[(&str, String)],
+) -> Result<Value, String> {
     let now = unix_time_ms();
-    let body = serde_json::to_vec(data).map_err(|_| "酷狗收藏请求编码失败。".to_string())?;
+    let body = serde_json::to_vec(data).map_err(|_| "酷狗请求编码失败。".to_string())?;
     let mut params: BTreeMap<&str, String> = BTreeMap::new();
     params.insert("srcappid", SRC_APP_ID.to_string());
     params.insert("appid", APP_ID.to_string());
@@ -218,11 +244,11 @@ fn request(session: &Session, path: &str, data: &Value, extra: &[(&str, String)]
         .header("User-Agent", AGENT)
         .header("Content-Type", "application/json")
         .header("Referer", HOME)
-        .header("x-router", ROUTER)
+        .header("x-router", router)
         .send(&body)
-        .map_err(|_| "无法连接酷狗收藏服务，请检查网络后重试。".to_string())?;
-    let text = response.body_mut().read_to_string().map_err(|_| "读取酷狗收藏服务响应失败。".to_string())?;
-    let answer: Value = serde_json::from_str(&text).map_err(|_| "酷狗收藏服务返回了无效数据。".to_string())?;
+        .map_err(|_| "无法连接酷狗服务，请检查网络后重试。".to_string())?;
+    let text = response.body_mut().read_to_string().map_err(|_| "读取酷狗服务响应失败。".to_string())?;
+    let answer: Value = serde_json::from_str(&text).map_err(|_| "酷狗服务返回了无效数据。".to_string())?;
     let status = answer["status"].as_i64();
     let code = answer["error_code"].as_i64().unwrap_or(0);
     if status == Some(1) && code == 0 {
@@ -250,8 +276,9 @@ fn sign(params: &BTreeMap<&str, String>, body: &[u8]) -> String {
     md5_hex(text.as_bytes())
 }
 
-/// A song of a cloud playlist: `name` is "artist - title.ext", `timelen` is in milliseconds, the artists
-/// are `singerinfo` and the album `albuminfo`.
+/// A song of a cloud playlist or of the daily recommendations: `name` is "artist - title.ext", the artists
+/// are `singerinfo`, the album `albuminfo` (or `album_name`), the length `timelen` in milliseconds (or
+/// `time_length` in seconds, for the daily songs) and the cover `sizable_cover` (a `{size}` in its URL).
 fn track_of_cloud(song: &Value) -> Option<CloudTrack> {
     let hash = string_at(song, &["hash", "FileHash", "filehash"])?;
     let raw_name = string_at(song, &["filename", "name", "songname", "song_name"]).unwrap_or_default();
@@ -273,7 +300,7 @@ fn track_of_cloud(song: &Value) -> Option<CloudTrack> {
         .unwrap_or_default();
     let duration = number_at(song, &["timelen"])
         .map(|ms| ms / 1000.0)
-        .or_else(|| number_at(song, &["duration"]))
+        .or_else(|| number_at(song, &["duration", "time_length", "timelength_320"]))
         .unwrap_or_default();
     let privilege =
         number_at(song, &["media_privilege"]).or_else(|| number_at(song, &["privilege"])).map(|value| value as i64);
@@ -285,7 +312,8 @@ fn track_of_cloud(song: &Value) -> Option<CloudTrack> {
             title,
             artist,
             album,
-            cover: string_at(song, &["imgurl", "cover", "album_sizable_cover"]),
+            cover: string_at(song, &["imgurl", "cover", "album_sizable_cover", "sizable_cover"])
+                .map(|url| url.replace("{size}", "400")),
             duration,
             vip: paid(privilege, pay_type),
             album_id: number_at(song, &["album_id", "AlbumID"]).map(|number| number as u64),
@@ -508,6 +536,32 @@ mod tests {
         assert_eq!(parsed.track.mix_song_id, Some(99));
         assert!(parsed.track.vip);
         assert_eq!(parsed.file_id.as_deref(), Some("123"));
+    }
+
+    #[test]
+    fn reads_a_daily_recommendation_song() {
+        let song = json!({
+            "hash": "daily-hash",
+            "songname": "Stay Here Forever",
+            "filename": "Jewel - Stay Here Forever",
+            "singerinfo": [{ "name": "Jewel" }],
+            "album_name": "Sweet And Wild",
+            "album_id": "2498648",
+            "mixsongid": "63333264",
+            "time_length": 179,
+            "sizable_cover": "http://imge.kugou.com/stdmusic/{size}/cover.jpg",
+            "privilege": 10,
+            "pay_type": 3,
+        });
+        let parsed = track_of_cloud(&song).unwrap();
+        assert_eq!(parsed.track.title, "Stay Here Forever");
+        assert_eq!(parsed.track.artist, "Jewel");
+        assert_eq!(parsed.track.album, "Sweet And Wild");
+        assert_eq!(parsed.track.duration, 179.0);
+        assert_eq!(parsed.track.album_id, Some(2498648));
+        assert_eq!(parsed.track.mix_song_id, Some(63333264));
+        assert_eq!(parsed.track.cover.as_deref(), Some("http://imge.kugou.com/stdmusic/400/cover.jpg"));
+        assert!(parsed.track.vip);
     }
 
     #[test]

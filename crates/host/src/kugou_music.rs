@@ -112,6 +112,8 @@ pub enum Question {
     Favorites,
     /// Add or remove a song from the signed-in account's "I like" list.
     Favorite { track: Track, saved: bool },
+    /// The signed-in account's songs for today (KuGou's daily recommendations).
+    Daily,
 }
 
 /// A song of a list, as the cab shows it.
@@ -207,6 +209,8 @@ pub struct Answer {
     pub favorites: Option<Vec<Track>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub favorite: Option<Vec<Track>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily: Option<Vec<Track>>,
     /// Why it couldn't answer: the app says so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
@@ -310,7 +314,7 @@ impl KuGouMusic {
             // Asked of KuGou's own API, here: the page can't (no CORS, no JSONP).
             Command::Ask { id, question } => {
                 let session: Result<Option<crate::kugou_cloudlist::Session>, String> =
-                    if matches!(question, Question::Favorites | Question::Favorite { .. }) {
+                    if matches!(question, Question::Favorites | Question::Favorite { .. } | Question::Daily) {
                         self.view
                             .cookies(HOME)
                             .map_err(|_| "酷狗登录状态读取失败，请重新登录后重试。".to_string())
@@ -408,6 +412,10 @@ fn answer(id: u32, question: &Question, session: Result<Option<crate::kugou_clou
             .and_then(|session| session.ok_or_else(|| "请先登录酷狗账号，再使用收藏功能。".to_string()))
             .and_then(|session| crate::kugou_cloudlist::set_favorite(&session, track, *saved))
             .map(|tracks| answer.favorite = Some(tracks)),
+        Question::Daily => session
+            .and_then(|session| session.ok_or_else(|| "请先登录酷狗账号，再查看每日推荐。".to_string()))
+            .and_then(|session| crate::kugou_cloudlist::daily(&session))
+            .map(|tracks| answer.daily = Some(tracks)),
     };
     if let Err(said) = read {
         answer.said = Some(said);

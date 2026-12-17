@@ -52,6 +52,11 @@ export interface Words {
   signInForFavorites: string
   noFavorites: string
   refreshFavorites: string
+  /** The account's songs for today (KuGou's daily recommendations). */
+  daily: string
+  dailyBy: string
+  signInForDaily: string
+  noDaily: string
   /** Why a song it was asked to play won't: the song needs a subscription. */
   needsVip: string
   cannotPlay: string
@@ -100,6 +105,10 @@ const ENGLISH: Words = {
   signInForFavorites: 'Sign in to KuGou to see and sync your favorites.',
   noFavorites: 'No favorite songs yet.',
   refreshFavorites: 'Refresh favorites',
+  daily: 'Daily Mix',
+  dailyBy: 'Picked for you today',
+  signInForDaily: 'Sign in to KuGou to see today’s songs for you.',
+  noDaily: 'KuGou Music sent no songs for today.',
   needsVip: 'This song needs a KuGou Music membership.',
   cannotPlay: 'This song can’t be played.',
 }
@@ -147,6 +156,10 @@ const SIMPLIFIED: Partial<Words> = {
   signInForFavorites: '登录酷狗账号后，可查看并同步收藏。',
   noFavorites: '还没有收藏歌曲。',
   refreshFavorites: '刷新收藏',
+  daily: '每日推荐',
+  dailyBy: '根据你的口味，每天更新',
+  signInForDaily: '登录酷狗账号后，查看今天为你推荐的歌曲。',
+  noDaily: '酷狗音乐今天没有送来推荐歌曲。',
   needsVip: '这首歌需要酷狗会员。',
   cannotPlay: '这首歌放不了。',
 }
@@ -194,6 +207,10 @@ const TRADITIONAL: Partial<Words> = {
   signInForFavorites: '登入酷狗帳號後，可查看並同步收藏。',
   noFavorites: '還沒有收藏歌曲。',
   refreshFavorites: '重新整理收藏',
+  daily: '每日推薦',
+  dailyBy: '根據你的口味，每天更新',
+  signInForDaily: '登入酷狗帳號後，查看今天為你推薦的歌曲。',
+  noDaily: '酷狗音樂今天沒有送來推薦歌曲。',
   needsVip: '這首歌需要酷狗會員。',
   cannotPlay: '這首歌無法播放。',
 }

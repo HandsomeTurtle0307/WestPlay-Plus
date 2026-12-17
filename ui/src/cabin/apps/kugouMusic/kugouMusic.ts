@@ -71,6 +71,8 @@ export type View =
   | { type: 'chart'; item: Item }
   /** A search's results, as asked. */
   | { type: 'results'; query: string }
+  /** The account's songs for today (KuGou's daily recommendations). */
+  | { type: 'daily' }
 
 export type Tab = 'home' | 'search' | 'favorites'
 
@@ -195,6 +197,7 @@ interface Answers {
   lyrics: KugouMusicLine[]
   favorites: KugouMusicTrack[]
   favorite: KugouMusicTrack[]
+  daily: KugouMusicTrack[]
 }
 
 const asking = createAsking<KugouMusicQuestion, Answers>(
@@ -266,6 +269,7 @@ export function receiveAnswer(answer: KugouMusicAnswer): void {
     lyrics: answer.lyrics,
     favorites: answer.favorites,
     favorite: answer.favorite,
+    daily: answer.daily,
   })
 }
 

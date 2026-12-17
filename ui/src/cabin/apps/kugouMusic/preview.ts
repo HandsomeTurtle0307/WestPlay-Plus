@@ -61,6 +61,8 @@ const answer = (question: KugouMusicQuestion): KugouMusicAnswer => {
       return { id: 0, favorites: SONGS.slice(0, 2) }
     case 'favorite':
       return { id: 0, favorite: SONGS.slice(0, 2) }
+    case 'daily':
+      return { id: 0, daily: SONGS.slice(3, 7) }
   }
 }
 
