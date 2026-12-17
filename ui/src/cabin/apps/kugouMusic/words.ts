@@ -18,6 +18,7 @@ export interface Words {
   pickSomething: string
   position: string
   resume: string
+  volume: string
   pause: string
   play: string
   next: string
@@ -45,6 +46,12 @@ export interface Words {
   nothingFound(query: string): string
   emptyChart: string
   signIn: string
+  favorites: string
+  addFavorite: string
+  removeFavorite: string
+  signInForFavorites: string
+  noFavorites: string
+  refreshFavorites: string
   /** Why a song it was asked to play won't: the song needs a subscription. */
   needsVip: string
   cannotPlay: string
@@ -63,6 +70,7 @@ const ENGLISH: Words = {
   pickSomething: 'Pick a song from a chart, or search.',
   position: 'Playback position',
   resume: 'Resume',
+  volume: 'Volume',
   pause: 'Pause',
   play: 'Play',
   next: 'Next',
@@ -86,6 +94,12 @@ const ENGLISH: Words = {
   nothingFound: (query) => `Nothing found for “${query}”.`,
   emptyChart: 'No songs in this chart.',
   signIn: 'Sign In',
+  favorites: 'Favorites',
+  addFavorite: 'Add to favorites',
+  removeFavorite: 'Remove from favorites',
+  signInForFavorites: 'Sign in to KuGou to see and sync your favorites.',
+  noFavorites: 'No favorite songs yet.',
+  refreshFavorites: 'Refresh favorites',
   needsVip: 'This song needs a KuGou Music membership.',
   cannotPlay: 'This song can’t be played.',
 }
@@ -103,6 +117,7 @@ const SIMPLIFIED: Partial<Words> = {
   pickSomething: '去榜单挑一首，或者搜一下。',
   position: '播放进度',
   resume: '继续播放',
+  volume: '音量',
   pause: '暂停',
   play: '播放',
   next: '下一首',
@@ -126,6 +141,12 @@ const SIMPLIFIED: Partial<Words> = {
   nothingFound: (query) => `没找到「${query}」。`,
   emptyChart: '这个榜单里没有歌。',
   signIn: '登录',
+  favorites: '收藏',
+  addFavorite: '收藏',
+  removeFavorite: '取消收藏',
+  signInForFavorites: '登录酷狗账号后，可查看并同步收藏。',
+  noFavorites: '还没有收藏歌曲。',
+  refreshFavorites: '刷新收藏',
   needsVip: '这首歌需要酷狗会员。',
   cannotPlay: '这首歌放不了。',
 }
@@ -143,6 +164,7 @@ const TRADITIONAL: Partial<Words> = {
   pickSomething: '到排行榜挑一首，或搜尋一下。',
   position: '播放進度',
   resume: '繼續播放',
+  volume: '音量',
   pause: '暫停',
   play: '播放',
   next: '下一首',
@@ -166,6 +188,12 @@ const TRADITIONAL: Partial<Words> = {
   nothingFound: (query) => `沒找到「${query}」。`,
   emptyChart: '這個排行榜沒有歌曲。',
   signIn: '登入',
+  favorites: '收藏',
+  addFavorite: '收藏',
+  removeFavorite: '取消收藏',
+  signInForFavorites: '登入酷狗帳號後，可查看並同步收藏。',
+  noFavorites: '還沒有收藏歌曲。',
+  refreshFavorites: '重新整理收藏',
   needsVip: '這首歌需要酷狗會員。',
   cannotPlay: '這首歌無法播放。',
 }

@@ -701,6 +701,9 @@ export interface KugouMusicTrack {
   duration: number
   /** A song its account may not play without a subscription (the cab says so). */
   vip: boolean
+  /** KuGou's own album id and mix-song id: what adding the song to the account's "I like" list needs. */
+  albumId?: number
+  mixSongId?: number
 }
 
 /** A chart, in a list (`westplay_host::kugou_music::Item`). */
@@ -754,6 +757,8 @@ export interface KugouMusicAnswer {
   chart?: KugouMusicCollection
   home?: KugouMusicSections
   lyrics?: KugouMusicLine[]
+  favorites?: KugouMusicTrack[]
+  favorite?: KugouMusicTrack[]
   /** Why it couldn't answer: the app says so. */
   said?: string
 }
@@ -799,6 +804,8 @@ export type KugouMusicQuestion =
   | { ask: 'home' }
   /** A song's words, by its hash. */
   | { ask: 'lyrics'; hash: string }
+  | { ask: 'favorites' }
+  | { ask: 'favorite'; track: KugouMusicTrack; saved: boolean }
 
 /** What a row, a card or a shortcut shows: under its name, a card shows its description (or who it's by), a
  * row what it is and who it's by ("Playlist • Spotify", built in the cab's language). A song as a card (Home's

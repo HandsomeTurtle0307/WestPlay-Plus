@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import type { KugouMusicTrack } from '../../../shared/host'
-import { ask, type Item, type View, useAsked } from './kugouMusic'
+import { ask, refreshFavorites, signIn, type Item, type View, useAsked, useKugouMusic } from './kugouMusic'
+import { RefreshGlyph } from './glyphs'
 import { PageHead, PlayAll, Shelf, SongShelf, TrackRow, Waiting } from './parts'
 import { useKugouMusicWords } from './words'
 
@@ -39,6 +40,64 @@ export function Results({ query }: { query: string }) {
   return (
     <div className="kg-page">
       <SongShelf title={words.songsRow} tracks={answer.songs} />
+    </div>
+  )
+}
+
+/** The signed-in account's cloud "I like" songs. */
+export function Favorites() {
+  const words = useKugouMusicWords()
+  const signedIn = useKugouMusic((state) => state.signedIn)
+  const tracks = useKugouMusic((state) => state.favoriteTracks)
+  const loading = useKugouMusic((state) => state.favoritesLoading)
+  const said = useKugouMusic((state) => state.favoritesSaid)
+
+  if (signedIn !== true) {
+    return (
+      <div className="kg-none">
+        <p>{words.signInForFavorites}</p>
+        <button className="kg-retry" onClick={() => signIn()}>
+          {words.signIn}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="kg-page">
+      <header className="kg-favorites-head">
+        <h2 className="kg-shelf-title">{words.favorites}</h2>
+        <button
+          className="kg-favorites-refresh"
+          aria-label={words.refreshFavorites}
+          disabled={loading}
+          onClick={() => void refreshFavorites()}
+        >
+          <RefreshGlyph size={16} />
+        </button>
+      </header>
+      {said && !tracks.length && !loading ? (
+        <div className="kg-none">
+          <p className="kg-favorite-error" role="status">{said}</p>
+          <button className="kg-retry" onClick={() => void refreshFavorites()}>
+            {words.retry}
+          </button>
+        </div>
+      ) : loading && !tracks.length ? (
+        <Waiting failed={false} retry={() => void refreshFavorites()} />
+      ) : tracks.length ? (
+        <>
+          {said && <p className="kg-favorite-error" role="status">{said}</p>}
+          <PlayAll tracks={tracks} />
+          <div className="kg-songs">
+            {tracks.map((track, at) => (
+              <TrackRow key={`${track.id}:${at}`} track={track} tracks={tracks} at={at} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="kg-none">{words.noFavorites}</p>
+      )}
     </div>
   )
 }

@@ -135,7 +135,7 @@
       index,
       said: trouble || undefined,
     }
-    const key = `${playback.playing}:${Math.round(playback.position)}:${playing.title}:${trouble}`
+    const key = `${playback.playing}:${Math.round(playback.position)}:${playback.volume}:${playing.title}:${trouble}`
     if (key === told) return
     told = key
     post({ type: 'playback', playback })

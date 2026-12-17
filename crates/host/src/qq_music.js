@@ -729,7 +729,7 @@
     // Said as it changes, and every second while it plays (the position the app can't guess: a song may
     // start again at the same second, and the app would keep its own count).
     const key = playback
-      ? `${playback.playing}:${Math.round(playback.position)}:${playback.track.title}:${playback.track.artist}:${trouble}`
+      ? `${playback.playing}:${Math.round(playback.position)}:${playback.volume}:${playback.track.title}:${playback.track.artist}:${trouble}`
       : 'none'
     if (key === told.playback) return
     told.playback = key

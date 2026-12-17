@@ -287,11 +287,75 @@
   border-radius: 8px;
   text-align: left;
   color: inherit;
+  flex: 1;
+  min-width: 0;
+}
+
+.kg-song-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.kg-song-row:hover {
+  background: #17171d;
 }
 
 .kg-song:active,
 .kg-song:hover {
   background: #17171d;
+}
+
+.kg-favorite {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #777783;
+}
+
+.kg-favorite:hover,
+.kg-favorite-on {
+  color: #31c27c;
+}
+
+.kg-favorite:disabled {
+  opacity: 0.45;
+}
+
+.kg-favorites-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kg-favorites-head .kg-shelf-title {
+  font-size: 18px;
+}
+
+.kg-favorites-refresh {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #1f1f27;
+  color: #d5d5dd;
+}
+
+.kg-favorites-refresh:disabled {
+  opacity: 0.5;
+}
+
+.kg-favorite-error {
+  margin: 0;
+  color: #e8c48a;
+  font-size: 13px;
 }
 
 .kg-song-at {
@@ -681,6 +745,28 @@
   gap: 14px;
   justify-self: start;
   margin-top: 2px;
+}
+
+.kg-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  color: #a5a5b0;
+  font-size: 12px;
+}
+
+.kg-volume input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #31c27c;
+}
+
+.kg-volume output {
+  min-width: 34px;
+  color: #8e8e9a;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .kg-button {

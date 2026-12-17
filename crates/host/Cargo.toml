@@ -8,6 +8,8 @@ publish.workspace = true
 
 [dependencies]
 base64 = "0.22"
+# The web signature of KuGou's cloud playlist requests (`kugou_cloudlist.rs`).
+md-5 = "0.10"
 # KuGou's own API answers no cross-origin request (no CORS header, no JSONP), so its answers are read here,
 # in the host, where the browser's same-origin rule doesn't apply (`kugou_music.rs`). Windows' own TLS
 # (schannel) rather than a bundled one: nothing to build, no C library on the GNU toolchain.

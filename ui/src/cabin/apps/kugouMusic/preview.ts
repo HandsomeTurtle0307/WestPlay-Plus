@@ -57,6 +57,10 @@ const answer = (question: KugouMusicQuestion): KugouMusicAnswer => {
           { at: 18, text: '从出生那年就飘着' },
         ],
       }
+    case 'favorites':
+      return { id: 0, favorites: SONGS.slice(0, 2) }
+    case 'favorite':
+      return { id: 0, favorite: SONGS.slice(0, 2) }
   }
 }
 

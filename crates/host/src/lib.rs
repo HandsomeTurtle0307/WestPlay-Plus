@@ -36,6 +36,7 @@ mod signin;
 pub mod speakers;
 mod qq_music;
 mod kugou_music;
+mod kugou_cloudlist;
 mod spotify;
 pub mod startup;
 mod typing;

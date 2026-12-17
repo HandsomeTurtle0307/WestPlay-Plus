@@ -8,8 +8,8 @@ import { useEffect, useRef, useState } from 'react'
 export interface Asking<Q extends { ask: string }, A extends Record<Q['ask'], unknown>> {
   /** A question's answer: as known this session, or (`fresh`, or not known) asked. */
   ask<T extends Q>(question: T, fresh?: boolean): Promise<A[T['ask']]>
-  /** The host's answer to the question asked with `id` (`failed`: not answered). */
-  receive(message: { id: number; failed?: boolean } & Partial<A>): void
+  /** The host's answer to the question asked with `id` (`failed`: not answered; `error`: why). */
+  receive(message: { id: number; failed?: boolean; error?: string } & Partial<A>): void
   /** A question's answer once it comes (`null` until then), whether it failed, and asking again; asked again
    * when the question changes. A page whose answer changes as the service is used gives a `refresh`: it's asked
    * afresh when that changes (the page shown again) and whenever the answer is known already (the page opened
@@ -33,7 +33,7 @@ export function createAsking<Q extends { ask: string }, A extends Record<Q['ask'
   answered?: (question: Q, answer: unknown) => void,
 ): Asking<Q, A> {
   const answers = new Map<string, unknown>()
-  const waiting = new Map<number, { ask: Q['ask']; resolve(answer: unknown): void; reject(): void }>()
+  const waiting = new Map<number, { ask: Q['ask']; resolve(answer: unknown): void; reject(reason?: unknown): void }>()
   let nextQuestion = 1
 
   const askHost = (question: Q) => {
@@ -59,12 +59,12 @@ export function createAsking<Q extends { ask: string }, A extends Record<Q['ask'
     })
   }
 
-  const receive = (message: { id: number; failed?: boolean } & Partial<A>) => {
+  const receive = (message: { id: number; failed?: boolean; error?: string } & Partial<A>) => {
     const asked = waiting.get(message.id)
     if (!asked) return
     waiting.delete(message.id)
     const answer = message[asked.ask as keyof A]
-    if (message.failed || answer === undefined) asked.reject()
+    if (message.failed || answer === undefined) asked.reject(message.error)
     else asked.resolve(answer)
   }
 

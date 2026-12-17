@@ -14,7 +14,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{Receiver, Sender, channel};
 
 use base64::Engine as _;
 
@@ -42,7 +42,10 @@ pub enum Command {
     /// Forget the sign-in, and start again signed out.
     SignOut,
     /// A question, answered with the same `id`.
-    Ask { id: u32, question: Question },
+    Ask {
+        id: u32,
+        question: Question,
+    },
     /// Play a list of songs (as the app has them) from the one at `at`, in the page's own player.
     Play {
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -73,10 +76,7 @@ pub enum Command {
 impl Command {
     /// For KuGou's page (all but the host's own: running, signing in and out, asking and being put away).
     fn for_page(&self) -> bool {
-        !matches!(
-            self,
-            Command::Start | Command::SignIn | Command::SignOut | Command::Ask { .. } | Command::Stop
-        )
+        !matches!(self, Command::Start | Command::SignIn | Command::SignOut | Command::Ask { .. } | Command::Stop)
     }
 }
 
@@ -108,6 +108,10 @@ pub enum Question {
     Home,
     /// A song's words, by its `hash`.
     Lyrics { hash: String },
+    /// The signed-in account's "I like" songs.
+    Favorites,
+    /// Add or remove a song from the signed-in account's "I like" list.
+    Favorite { track: Track, saved: bool },
 }
 
 /// A song of a list, as the cab shows it.
@@ -123,6 +127,10 @@ pub struct Track {
     pub duration: f64,
     /// A song its account may not play without a subscription (the cab says so).
     pub vip: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub album_id: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mix_song_id: Option<u64>,
 }
 
 /// A playlist, album, singer or chart, in a list.
@@ -195,6 +203,10 @@ pub struct Answer {
     pub home: Option<Sections>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lyrics: Option<Vec<Line>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub favorites: Option<Vec<Track>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub favorite: Option<Vec<Track>>,
     /// Why it couldn't answer: the app says so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
@@ -272,13 +284,7 @@ impl KuGouMusic {
         view.add_startup_script(concat!(include_str!("cab_sound.js"), "\n", include_str!("kugou_music.js")))?;
         view.navigate(HOME)?;
         let (asking, answered) = channel();
-        Ok(Self {
-            view,
-            sign_in: RefCell::new(None),
-            idle: Cell::new(false),
-            asking,
-            answered,
-        })
+        Ok(Self { view, sign_in: RefCell::new(None), idle: Cell::new(false), asking, answered })
     }
 
     pub fn command(&self, command: &Command) -> windows::core::Result<()> {
@@ -303,7 +309,16 @@ impl KuGouMusic {
             }
             // Asked of KuGou's own API, here: the page can't (no CORS, no JSONP).
             Command::Ask { id, question } => {
-                self.read(*id, question.clone());
+                let session: Result<Option<crate::kugou_cloudlist::Session>, String> =
+                    if matches!(question, Question::Favorites | Question::Favorite { .. }) {
+                        self.view
+                            .cookies(HOME)
+                            .map_err(|_| "酷狗登录状态读取失败，请重新登录后重试。".to_string())
+                            .and_then(|cookies| crate::kugou_cloudlist::Session::from_cookies(&cookies).map(Some))
+                    } else {
+                        Ok(None)
+                    };
+                self.read(*id, question.clone(), session);
                 Ok(())
             }
             _ if command.for_page() => self.view.post_json(&serde_json::to_string(command).unwrap_or_default()),
@@ -325,10 +340,10 @@ impl KuGouMusic {
     }
 
     /// Reads a question in a thread of its own (its answer taken by the host's loop: `take_answers`).
-    fn read(&self, id: u32, question: Question) {
+    fn read(&self, id: u32, question: Question, session: Result<Option<crate::kugou_cloudlist::Session>, String>) {
         let asking = self.asking.clone();
         std::thread::spawn(move || {
-            let answer = answer(id, &question);
+            let answer = answer(id, &question, session);
             let _ = asking.send(answer);
         });
     }
@@ -357,9 +372,7 @@ impl KuGouMusic {
             match serde_json::from_str::<Message>(&said) {
                 Ok(Message::Ready) => reports.push(Report::Ready),
                 Ok(Message::Playback { playback }) => reports.push(Report::Playback(playback.map(Box::new))),
-                Ok(Message::State { signed_in, playing }) => {
-                    reports.push(Report::State(State { signed_in, playing }))
-                }
+                Ok(Message::State { signed_in, playing }) => reports.push(Report::State(State { signed_in, playing })),
                 Err(_) => {}
             }
         }
@@ -378,7 +391,7 @@ impl KuGouMusic {
 }
 
 /// A question's answer, read from KuGou's own API.
-fn answer(id: u32, question: &Question) -> Answer {
+fn answer(id: u32, question: &Question, session: Result<Option<crate::kugou_cloudlist::Session>, String>) -> Answer {
     let mut answer = Answer { answer: id, ..Answer::default() };
     let read = match question {
         Question::Home => read_home().map(|home| answer.home = Some(home)),
@@ -387,6 +400,14 @@ fn answer(id: u32, question: &Question) -> Answer {
         }
         Question::Chart { id, page } => read_chart(id, page.unwrap_or(1)).map(|chart| answer.chart = Some(chart)),
         Question::Lyrics { hash } => read_lyrics(hash).map(|words| answer.lyrics = Some(words)),
+        Question::Favorites => session
+            .and_then(|session| session.ok_or_else(|| "请先登录酷狗账号，再使用收藏功能。".to_string()))
+            .and_then(|session| crate::kugou_cloudlist::favorites(&session))
+            .map(|tracks| answer.favorites = Some(tracks)),
+        Question::Favorite { track, saved } => session
+            .and_then(|session| session.ok_or_else(|| "请先登录酷狗账号，再使用收藏功能。".to_string()))
+            .and_then(|session| crate::kugou_cloudlist::set_favorite(&session, track, *saved))
+            .map(|tracks| answer.favorite = Some(tracks)),
     };
     if let Err(said) = read {
         answer.said = Some(said);
@@ -401,10 +422,7 @@ fn get(url: &str) -> Result<serde_json::Value, String> {
         .header("Referer", HOME)
         .call()
         .map_err(|error| format!("kugou: {error}"))?;
-    let said = response
-        .body_mut()
-        .read_to_string()
-        .map_err(|error| format!("kugou: {error}"))?;
+    let said = response.body_mut().read_to_string().map_err(|error| format!("kugou: {error}"))?;
     serde_json::from_str(&said).map_err(|_| "kugou: its answer wasn't JSON".to_string())
 }
 
@@ -513,6 +531,8 @@ fn track_of_search(song: &serde_json::Value) -> Option<Track> {
         cover: song["Image"].as_str().map(|url| url.replace("{size}", "400")),
         duration: song["Duration"].as_f64().unwrap_or(0.0),
         vip: paid(song["Privilege"].as_i64(), song["PayType"].as_i64()),
+        album_id: number_as_u64(&song["AlbumID"]),
+        mix_song_id: number_as_u64(&song["MixSongID"]),
     })
 }
 
@@ -522,11 +542,9 @@ fn track_of_chart(song: &serde_json::Value) -> Option<Track> {
     let name = song["filename"].as_str().unwrap_or_default();
     let title = song["songname"].as_str().unwrap_or(name).to_string();
     let artist = match song["authors"].as_array() {
-        Some(authors) => authors
-            .iter()
-            .filter_map(|author| author["author_name"].as_str())
-            .collect::<Vec<_>>()
-            .join(", "),
+        Some(authors) => {
+            authors.iter().filter_map(|author| author["author_name"].as_str()).collect::<Vec<_>>().join(", ")
+        }
         None => name.split_once(" - ").map(|(singer, _)| singer.to_string()).unwrap_or_default(),
     };
     Some(Track {
@@ -540,11 +558,17 @@ fn track_of_chart(song: &serde_json::Value) -> Option<Track> {
             .map(|url| url.replace("{size}", "400")),
         duration: song["duration"].as_f64().unwrap_or(0.0),
         vip: paid(song["privilege"].as_i64(), song["pay_type"].as_i64()),
+        album_id: number_as_u64(&song["album_id"]),
+        mix_song_id: number_as_u64(&song["mixsongid"]),
     })
 }
 
+fn number_as_u64(value: &serde_json::Value) -> Option<u64> {
+    value.as_u64().or_else(|| value.as_str()?.parse().ok())
+}
+
 /// Whether a song needs a subscription: its privilege above 0, and a price to pay for it.
-fn paid(privilege: Option<i64>, pay_type: Option<i64>) -> bool {
+pub(crate) fn paid(privilege: Option<i64>, pay_type: Option<i64>) -> bool {
     privilege.unwrap_or(0) > 0 && pay_type.unwrap_or(0) > 0
 }
 
@@ -605,7 +629,8 @@ pub fn state_message(state: Option<&State>) -> String {
 
 /// What it plays, as the cabin page takes it.
 pub fn playback_message(playback: Option<&Playback>) -> String {
-    serde_json::to_string(&serde_json::json!({ "type": "kugouMusicPlayback", "playback": playback })).unwrap_or_default()
+    serde_json::to_string(&serde_json::json!({ "type": "kugouMusicPlayback", "playback": playback }))
+        .unwrap_or_default()
 }
 
 /// Its answer, as the cabin page takes it.
@@ -630,8 +655,7 @@ mod tests {
         assert!(signed_in);
         assert!(!playing);
         assert!(matches!(serde_json::from_str(r#"{"type":"ready"}"#), Ok(Message::Ready)));
-        let Some(Message::Playback { playback }) =
-            serde_json::from_str(r#"{"type":"playback","playback":null}"#).ok()
+        let Some(Message::Playback { playback }) = serde_json::from_str(r#"{"type":"playback","playback":null}"#).ok()
         else {
             panic!("a playback");
         };
@@ -690,6 +714,7 @@ mod tests {
         let search = serde_json::to_value(Question::Search { query: "晴天".into(), page: None }).unwrap();
         assert_eq!(search["ask"], serde_json::json!("search"));
         assert!(search.get("page").is_none());
+        assert_eq!(serde_json::to_value(Question::Favorites).unwrap()["ask"], "favorites");
     }
 
     #[test]

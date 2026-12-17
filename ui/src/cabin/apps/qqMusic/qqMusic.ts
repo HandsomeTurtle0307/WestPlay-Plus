@@ -56,6 +56,19 @@ export interface Playback {
   said: string | null
 }
 
+const VOLUME_KEY = 'westplay.qqMusic.volume'
+
+function keptVolume(): number | null {
+  try {
+    const stored = localStorage.getItem(VOLUME_KEY)
+    if (stored === null) return null
+    const volume = Number(stored)
+    return Number.isFinite(volume) ? Math.min(100, Math.max(0, volume)) : null
+  } catch {
+    return null
+  }
+}
+
 /** A page of the app's own, opened over its tab. */
 export type View =
   /** A playlist's or album's page. */
@@ -144,6 +157,8 @@ export function receivePlayback(playback: QqMusicPlayback | null): void {
   }
   const now = performance.now()
   const duration = playback.duration > 0 ? playback.duration : (playback.track?.duration ?? 0)
+  const savedVolume = keptVolume()
+  const volume = savedVolume ?? playback.volume
   useQqMusic.setState({
     playback: {
       track: playback.track,
@@ -152,7 +167,7 @@ export function receivePlayback(playback: QqMusicPlayback | null): void {
       position: playback.position,
       at: now,
       duration,
-      volume: playback.volume,
+      volume,
       shuffle: Boolean(playback.shuffle),
       repeat: playback.repeat ?? 'off',
       queue: playback.queue,
@@ -160,6 +175,7 @@ export function receivePlayback(playback: QqMusicPlayback | null): void {
       said: playback.said ?? null,
     },
   })
+  if (savedVolume !== null && playback.volume !== savedVolume) qqMusic({ action: 'volume', percent: savedVolume })
 }
 
 // --- Its questions ----------------------------------------------------------------------------------------
@@ -274,6 +290,11 @@ export function seek(seconds: number): void {
 export function setVolume(share: number, make = false): void {
   const percent = Math.round(Math.max(0, Math.min(1, share)) * 100)
   if (make) {
+    try {
+      localStorage.setItem(VOLUME_KEY, String(percent))
+    } catch {
+      // Storage may be unavailable in the cabin's WebView.
+    }
     useQqMusic.setState((state) => (state.playback ? { playback: { ...state.playback, volume: percent } } : {}))
   }
   qqMusic({ action: 'volume', percent })

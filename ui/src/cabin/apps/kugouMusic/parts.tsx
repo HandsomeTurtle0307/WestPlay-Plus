@@ -1,4 +1,5 @@
-import { type Item, type Track, openView, playFrom, playSongs } from './kugouMusic'
+import { type Item, type Track, openView, playFrom, playSongs, saveFavorite, useKugouMusic } from './kugouMusic'
+import { FavoriteGlyph } from './glyphs'
 import { useKugouMusicWords } from './words'
 
 /**
@@ -93,22 +94,36 @@ export function TrackRow({
   at: number
   ranked?: boolean
 }) {
+  const words = useKugouMusicWords()
+  const saved = useKugouMusic((state) => state.favoriteTracks.some((song) => song.id === track.id))
+  const saving = useKugouMusic((state) => state.favoriteSavingIds.includes(track.id))
   const place = ranked && at < 3 ? ` kg-song-at-${at + 1}` : ''
   return (
-    <button className="kg-song" onClick={() => playFrom(tracks, track)}>
-      <span className={`kg-song-at${place}`}>{at + 1}</span>
-      <span className="kg-song-words">
-        <span className="kg-song-title">
-          {track.title}
-          {track.vip && <span className="kg-song-vip">VIP</span>}
+    <div className="kg-song-row">
+      <button className="kg-song" onClick={() => playFrom(tracks, track)}>
+        <span className={`kg-song-at${place}`}>{at + 1}</span>
+        <span className="kg-song-words">
+          <span className="kg-song-title">
+            {track.title}
+            {track.vip && <span className="kg-song-vip">VIP</span>}
+          </span>
+          <span className="kg-song-by">
+            {track.artist}
+            {track.album ? ` · ${track.album}` : ''}
+          </span>
         </span>
-        <span className="kg-song-by">
-          {track.artist}
-          {track.album ? ` · ${track.album}` : ''}
-        </span>
-      </span>
-      <span className="kg-song-time">{clock(track.duration)}</span>
-    </button>
+        <span className="kg-song-time">{clock(track.duration)}</span>
+      </button>
+      <button
+        className={`kg-favorite${saved ? ' kg-favorite-on' : ''}`}
+        aria-label={saved ? words.removeFavorite : words.addFavorite}
+        aria-pressed={saved}
+        disabled={saving}
+        onClick={() => void saveFavorite(track, !saved)}
+      >
+        <FavoriteGlyph size={18} active={saved} />
+      </button>
+    </div>
   )
 }
 

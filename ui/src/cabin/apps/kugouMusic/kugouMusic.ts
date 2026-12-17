@@ -52,6 +52,19 @@ export interface Playback {
   said: string | null
 }
 
+const VOLUME_KEY = 'westplay.kugouMusic.volume'
+
+function keptVolume(): number | null {
+  try {
+    const stored = localStorage.getItem(VOLUME_KEY)
+    if (stored === null) return null
+    const volume = Number(stored)
+    return Number.isFinite(volume) ? Math.min(100, Math.max(0, volume)) : null
+  } catch {
+    return null
+  }
+}
+
 /** A page of the app's own, opened over its tab. */
 export type View =
   /** A chart's page. */
@@ -59,11 +72,15 @@ export type View =
   /** A search's results, as asked. */
   | { type: 'results'; query: string }
 
-export type Tab = 'home' | 'search'
+export type Tab = 'home' | 'search' | 'favorites'
 
 interface KugouMusicState {
   /** Whether KuGou Music is signed in (`null`: not said yet, or not running). */
   signedIn: boolean | null
+  favoriteTracks: KugouMusicTrack[]
+  favoritesLoading: boolean
+  favoriteSavingIds: string[]
+  favoritesSaid: string | null
   playback: Playback | null
   /** Its sign-in window is open on the PC. */
   signingIn: boolean
@@ -78,6 +95,10 @@ interface KugouMusicState {
 
 export const useKugouMusic = create<KugouMusicState>()(() => ({
   signedIn: isInHost() ? null : false,
+  favoriteTracks: [],
+  favoritesLoading: false,
+  favoriteSavingIds: [],
+  favoritesSaid: null,
   playback: null,
   signingIn: false,
   tab: 'home',
@@ -124,7 +145,14 @@ export function receiveState(signedIn: boolean | null): void {
   // Signed in or out: nothing's kept of what the account had (its answers asked again, for the other).
   if (before !== signedIn && before !== null) {
     asking.clear()
-    useKugouMusic.setState({ views: [], tab: 'home' })
+    useKugouMusic.setState({
+      views: [],
+      tab: 'home',
+      favoriteTracks: [],
+      favoritesLoading: false,
+      favoriteSavingIds: [],
+      favoritesSaid: null,
+    })
   }
 }
 
@@ -136,6 +164,8 @@ export function receivePlayback(playback: KugouMusicPlayback | null): void {
   }
   const now = performance.now()
   const duration = playback.duration > 0 ? playback.duration : (playback.track?.duration ?? 0)
+  const savedVolume = keptVolume()
+  const volume = savedVolume ?? playback.volume
   useKugouMusic.setState({
     playback: {
       track: playback.track,
@@ -144,7 +174,7 @@ export function receivePlayback(playback: KugouMusicPlayback | null): void {
       position: playback.position,
       at: now,
       duration,
-      volume: playback.volume,
+      volume,
       shuffle: Boolean(playback.shuffle),
       repeat: playback.repeat ?? 'off',
       queue: playback.queue,
@@ -152,6 +182,7 @@ export function receivePlayback(playback: KugouMusicPlayback | null): void {
       said: playback.said ?? null,
     },
   })
+  if (savedVolume !== null && playback.volume !== savedVolume) kugouMusic({ action: 'volume', percent: savedVolume })
 }
 
 // --- Its questions ----------------------------------------------------------------------------------------
@@ -162,6 +193,8 @@ interface Answers {
   chart: KugouMusicCollection
   home: KugouMusicSections
   lyrics: KugouMusicLine[]
+  favorites: KugouMusicTrack[]
+  favorite: KugouMusicTrack[]
 }
 
 const asking = createAsking<KugouMusicQuestion, Answers>(
@@ -175,16 +208,64 @@ export const ask = asking.ask
 /** A question's answer once it comes (`null` until then), whether KuGou failed to answer, and asking again. */
 export const useAsked = asking.useAsked
 
+/** Loads the account's cloud "I like" songs. */
+export async function refreshFavorites(): Promise<void> {
+  if (useKugouMusic.getState().signedIn !== true) return
+  useKugouMusic.setState({ favoritesLoading: true, favoritesSaid: null })
+  try {
+    const tracks = await asking.ask({ ask: 'favorites' }, true)
+    useKugouMusic.setState({ favoriteTracks: tracks, favoritesLoading: false, favoritesSaid: null })
+  } catch (error) {
+    useKugouMusic.setState({
+      favoritesLoading: false,
+      favoritesSaid: typeof error === 'string' && error ? error : '收藏加载失败，请重试。',
+    })
+  }
+}
+
+/** Adds or removes a song in KuGou's account list. */
+export async function saveFavorite(track: Track, saved: boolean): Promise<void> {
+  if (useKugouMusic.getState().signedIn !== true) {
+    signIn()
+    return
+  }
+  useKugouMusic.setState((state) => ({
+    favoriteSavingIds: state.favoriteSavingIds.includes(track.id)
+      ? state.favoriteSavingIds
+      : [...state.favoriteSavingIds, track.id],
+    favoritesSaid: null,
+  }))
+  try {
+    const tracks = await asking.ask({ ask: 'favorite', track, saved }, true)
+    useKugouMusic.setState({ favoriteTracks: tracks, favoritesSaid: null })
+  } catch (error) {
+    useKugouMusic.setState({
+      favoritesSaid: typeof error === 'string' && error ? error : '收藏操作失败，请重试。',
+    })
+  } finally {
+    useKugouMusic.setState((state) => ({
+      favoriteSavingIds: state.favoriteSavingIds.filter((id) => id !== track.id),
+    }))
+  }
+}
+
 /** KuGou's answer (`kugouMusicAnswer`), for the question asked with its id: a chart's page is an answer. */
 export function receiveAnswer(answer: KugouMusicAnswer): void {
-  useKugouMusic.setState({ said: answer.said ?? null })
+  const favoriteTracks = answer.favorites ?? answer.favorite
+  useKugouMusic.setState({
+    said: answer.said ?? null,
+    ...(favoriteTracks ? { favoriteTracks, favoritesLoading: false, favoritesSaid: null } : {}),
+  })
   asking.receive({
     id: answer.id,
     failed: Boolean(answer.said),
+    error: answer.said,
     search: answer.search,
     chart: answer.chart,
     home: answer.home,
     lyrics: answer.lyrics,
+    favorites: answer.favorites,
+    favorite: answer.favorite,
   })
 }
 
@@ -255,6 +336,11 @@ export function seek(seconds: number): void {
 export function setVolume(share: number, make = false): void {
   const percent = Math.round(Math.max(0, Math.min(1, share)) * 100)
   if (make) {
+    try {
+      localStorage.setItem(VOLUME_KEY, String(percent))
+    } catch {
+      // Storage may be unavailable in the cabin's WebView.
+    }
     useKugouMusic.setState((state) => (state.playback ? { playback: { ...state.playback, volume: percent } } : {}))
   }
   kugouMusic({ action: 'volume', percent })
@@ -289,6 +375,7 @@ export function signOut(): void {
 /** A tab: its pages put away (Back, then the tab again, comes home). */
 export function openTab(tab: Tab): void {
   useKugouMusic.setState({ tab, views: [], nowPlaying: false })
+  if (tab === 'favorites') void refreshFavorites()
 }
 
 /** A page opened over the tab's. */

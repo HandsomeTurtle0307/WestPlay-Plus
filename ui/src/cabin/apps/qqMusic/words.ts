@@ -40,6 +40,7 @@ export interface Words {
   pickSomething: string
   position: string
   resume: string
+  volume: string
   /** How many songs a list holds: `12 songs`. */
   songs(count: number): string
   playAll: string
@@ -106,6 +107,7 @@ const ENGLISH: Words = {
   pickSomething: 'Pick one on Home, or search for one.',
   position: 'Playback position',
   resume: 'Keep Playing',
+  volume: 'Volume',
   songs: (count) => `${count} ${count === 1 ? 'song' : 'songs'}`,
   playAll: '▶ Play All',
   hotSongs: (count) => `${count} popular`,
@@ -163,6 +165,7 @@ const SIMPLIFIED: Partial<Words> = {
   pickSomething: '去首页挑一首，或者搜一下。',
   position: '播放进度',
   resume: '继续播放',
+  volume: '音量',
   songs: (count) => `${count} 首`,
   playAll: '▶ 播放全部',
   hotSongs: (count) => `${count} 首热门`,
@@ -220,6 +223,7 @@ const TRADITIONAL: Partial<Words> = {
   pickSomething: '到首頁挑一首，或搜尋一下。',
   position: '播放進度',
   resume: '繼續播放',
+  volume: '音量',
   songs: (count) => `${count} 首`,
   playAll: '▶ 播放全部',
   hotSongs: (count) => `${count} 首熱門`,

@@ -683,6 +683,28 @@
   margin-top: 2px;
 }
 
+.qm-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  color: #a5a5b0;
+  font-size: 12px;
+}
+
+.qm-volume input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #31c27c;
+}
+
+.qm-volume output {
+  min-width: 34px;
+  color: #8e8e9a;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .qm-button {
   width: 46px;
   height: 46px;

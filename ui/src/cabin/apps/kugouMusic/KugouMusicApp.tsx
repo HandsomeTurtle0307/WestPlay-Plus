@@ -5,7 +5,7 @@ import { useKeyboard } from '../../keyboard/store'
 import { go } from '../../state/store'
 import { BackGlyph, NextGlyph, PauseGlyph, PlayGlyph } from './glyphs'
 import { NowPlaying } from './NowPlaying'
-import { Home, Page } from './pages'
+import { Favorites, Home, Page } from './pages'
 import { clock } from './parts'
 import {
   goBack,
@@ -14,6 +14,7 @@ import {
   openTab,
   playOrPause,
   putKugouMusicAwayWhenIdle,
+  refreshFavorites,
   searchFor,
   signIn,
   startKugouMusic,
@@ -26,7 +27,7 @@ import './kugouMusic.css'
 
 const FIELD = 'kugou-music-search'
 
-const TABS: Tab[] = ['home', 'search']
+const TABS: Tab[] = ['home', 'search', 'favorites']
 
 /**
  * KuGou Music, as the cab shows it: Home (its charts), Search, and the pages opened over them (a chart) — the
@@ -39,6 +40,7 @@ export function KugouMusicApp() {
   const views = useKugouMusic((state) => state.views)
   const signedIn = useKugouMusic((state) => state.signedIn)
   const playback = useKugouMusic((state) => state.playback)
+  const favoritesSaid = useKugouMusic((state) => state.favoritesSaid)
   const nowPlaying = useKugouMusic((state) => state.nowPlaying)
   const [query, setQuery] = useState('')
   const typing = useKeyboard((state) => state.field?.id === FIELD)
@@ -56,6 +58,9 @@ export function KugouMusicApp() {
   useEffect(() => {
     if (typing) useKugouMusic.setState({ tab: 'search' })
   }, [typing])
+  useEffect(() => {
+    if (signedIn === true) void refreshFavorites()
+  }, [signedIn])
 
   const back = () => {
     if (!goBack()) go({ type: 'pressHome' })
@@ -111,6 +116,8 @@ export function KugouMusicApp() {
           <Page view={top} />
         ) : tab === 'home' ? (
           <Home shown />
+        ) : tab === 'favorites' ? (
+          <Favorites />
         ) : (
           <SearchStart query={query} />
         )}
@@ -119,6 +126,11 @@ export function KugouMusicApp() {
       {playback?.said && (
         <div className="kg-said" role="status">
           {playback.said === 'subscription' ? words.needsVip : words.cannotPlay}
+        </div>
+      )}
+      {favoritesSaid && tab !== 'favorites' && (
+        <div className="kg-favorite-error" role="status">
+          {favoritesSaid}
         </div>
       )}
 
@@ -183,6 +195,8 @@ function tabName(tab: Tab, words: ReturnType<typeof useKugouMusicWords>): string
       return words.home
     case 'search':
       return words.search
+    case 'favorites':
+      return words.favorites
   }
 }
 

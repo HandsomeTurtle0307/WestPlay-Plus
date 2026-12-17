@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="qmFace" x1="0" y1="64" x2="0" y2="960" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3ad08a"/>
-      <stop offset="1" stop-color="#22a866"/>
+    <linearGradient id="qmFace" x1="0" y1="64" x2="1" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#42d98e"/>
+      <stop offset="1" stop-color="#12a85e"/>
     </linearGradient>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#qmFace)"/>
-  <path d="M636 250a26 26 0 0 0-32 25v318a96 96 0 1 0 52 85V404l148-34a26 26 0 0 0 20-25v-96a26 26 0 0 0-32-25z" fill="#ffffff" opacity="0.95"/>
+  <rect x="64" y="64" width="896" height="896" rx="230" fill="url(#qmFace)"/>
+  <path d="M653 212c-17 0-31 14-31 31v355a113 113 0 1 0 62 101V414l171-39a30 30 0 0 0 23-29v-99a30 30 0 0 0-37-29l-180 43a10 10 0 0 0-8 10Z" fill="#fff" opacity=".97"/>
+  <circle cx="477" cy="709" r="52" fill="#fff" opacity=".97"/>
 </svg>

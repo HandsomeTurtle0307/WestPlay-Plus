@@ -1,16 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="kgFace" x1="0" y1="64" x2="0" y2="960" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#4fb8ff"/>
-      <stop offset="1" stop-color="#0b7fd4"/>
+    <linearGradient id="kgFace" x1="0" y1="64" x2="1" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9b43"/>
+      <stop offset="1" stop-color="#f45134"/>
     </linearGradient>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#kgFace)"/>
-  <g fill="#ffffff" opacity="0.95">
-    <circle cx="352" cy="688" r="86"/>
-    <rect x="410" y="292" width="44" height="396" rx="22"/>
-    <path d="M410 292 700 236v74l-290 56z"/>
-    <circle cx="638" cy="736" r="86"/>
-    <rect x="696" y="340" width="44" height="396" rx="22"/>
-  </g>
+  <rect x="64" y="64" width="896" height="896" rx="230" fill="url(#kgFace)"/>
+  <path d="M215 378 330 242a42 42 0 0 1 73 18l34 113a263 263 0 0 1 146 0l34-113a42 42 0 0 1 73-18l115 136a253 253 0 0 1 62 166c0 151-122 273-273 273H426c-151 0-273-122-273-273 0-63 23-123 62-166Z" fill="#fff" opacity=".97"/>
+  <path d="M339 531a31 31 0 1 0 62 0 31 31 0 0 0-62 0Zm284 0a31 31 0 1 0 62 0 31 31 0 0 0-62 0Z" fill="#e84f36"/>
+  <path d="M452 632c32 24 88 24 120 0" fill="none" stroke="#e84f36" stroke-linecap="round" stroke-width="24"/>
 </svg>

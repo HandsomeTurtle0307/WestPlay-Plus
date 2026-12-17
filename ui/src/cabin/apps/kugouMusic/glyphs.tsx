@@ -143,3 +143,21 @@ export function LyricsGlyph({ size }: GlyphProps) {
     </Line>
   )
 }
+
+export function FavoriteGlyph({ size, active }: GlyphProps & { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M20.8 8.7c0 4.1-8.8 10.1-8.8 10.1S3.2 12.8 3.2 8.7a4.4 4.4 0 0 1 8.8-1.1 4.4 4.4 0 0 1 8.8 1.1Z" />
+    </svg>
+  )
+}
