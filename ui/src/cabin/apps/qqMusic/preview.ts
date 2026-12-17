@@ -134,9 +134,14 @@ const answer = (question: QqMusicQuestion): QqMusicAnswer => {
 }
 
 /** The preview's answer, a moment later (as if asked of QQ Music). */
-export function previewAnswer<Q extends QqMusicQuestion>(question: Q): Promise<QqMusicAnswer> {
+/** The preview's answer — the asked part of it only, as `asking` gives a host's answer (`receiveAnswer`'s
+ * mapping: a playlist's, an album's and a chart's page is `collection`/`chart`) — not the whole answer. */
+export function previewAnswer<Q extends QqMusicQuestion>(question: Q): Promise<unknown> {
   return new Promise((resolve) => {
-    setTimeout(() => resolve(answer(question)), 300)
+    const whole = answer(question) as unknown as Record<string, unknown>
+    const part =
+      question.ask === 'playlist' || question.ask === 'album' ? whole.collection : whole[question.ask]
+    setTimeout(() => resolve(part), 300)
   })
 }
 

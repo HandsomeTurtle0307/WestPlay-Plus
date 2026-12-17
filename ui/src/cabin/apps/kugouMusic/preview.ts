@@ -60,10 +60,12 @@ const answer = (question: KugouMusicQuestion): KugouMusicAnswer => {
   }
 }
 
-/** The preview's answer, a moment later (as if asked of KuGou). */
-export function previewAnswer<Q extends KugouMusicQuestion>(question: Q): Promise<KugouMusicAnswer> {
+/** The preview's answer — the asked part of it only, as `asking` gives a host's answer: the whole object has
+ * every part in it (the demo's Home read its `shelves` off it and crashed without them). */
+export function previewAnswer<Q extends KugouMusicQuestion>(question: Q): Promise<unknown> {
   return new Promise((resolve) => {
-    setTimeout(() => resolve(answer(question)), 300)
+    const whole = answer(question) as unknown as Record<string, unknown>
+    setTimeout(() => resolve(whole[question.ask]), 300)
   })
 }
 
