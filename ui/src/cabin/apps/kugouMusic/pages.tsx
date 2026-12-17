@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 
 import type { KugouMusicTrack } from '../../../shared/host'
-import { ask, refreshFavorites, signIn, type Item, type View, useAsked, useKugouMusic } from './kugouMusic'
-import { RefreshGlyph } from './glyphs'
-import { DailyCard, PageHead, PlayAll, Shelf, SongShelf, TrackRow, Waiting } from './parts'
+import { ask, openTab, openView, refreshFavorites, signIn, type Item, type View, useAsked, useKugouMusic } from './kugouMusic'
+import { FavoriteGlyph, RefreshGlyph } from './glyphs'
+import { Feature, PageHead, PlayAll, Shelf, SongShelf, TrackRow, Waiting } from './parts'
 import { useKugouMusicWords } from './words'
 
 /**
- * KuGou Music's pages: Home (its charts), a search's results, and a chart's page. Each asks the host for what
- * it shows — KuGou's own API is read there — and holds no more of it than that.
+ * KuGou Music's pages: Home (its charts and the account's picks), a search's results, and a chart's page. Each
+ * asks the host for what it shows — KuGou's own API is read there — and holds no more of it than that.
  */
 
 /** Home: KuGou's charts. */
@@ -23,7 +23,22 @@ export function Home({ shown }: { shown: boolean }) {
   if (!answer) return <Waiting failed={failed} retry={retry} />
   return (
     <div className="kg-page">
-      <DailyCard />
+      <div className="kg-features">
+        <Feature
+          tone="daily"
+          title={words.daily}
+          by={words.dailyBy}
+          glyph="♪"
+          onClick={() => openView({ type: 'daily' })}
+        />
+        <Feature
+          tone="favorites"
+          title={words.favorites}
+          by={words.favoritesBy}
+          glyph={<FavoriteGlyph size={54} active />}
+          onClick={() => openTab('favorites')}
+        />
+      </div>
       {answer.shelves.map((shelf) => (
         <Shelf key={shelf.title} title={shelf.title} items={shelf.items} tracks={shelf.tracks} />
       ))}

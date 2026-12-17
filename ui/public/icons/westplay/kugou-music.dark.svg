@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="kgFaceDark" x1="0" y1="64" x2="1" y2="960" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#e87934"/>
-      <stop offset="1" stop-color="#b92b26"/>
+    <linearGradient id="kgFaceDark" x1="0" y1="64" x2="0" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f86ff"/>
+      <stop offset="1" stop-color="#0052e0"/>
     </linearGradient>
   </defs>
   <rect x="64" y="64" width="896" height="896" rx="230" fill="url(#kgFaceDark)"/>
-  <path d="M215 378 330 242a42 42 0 0 1 73 18l34 113a263 263 0 0 1 146 0l34-113a42 42 0 0 1 73-18l115 136a253 253 0 0 1 62 166c0 151-122 273-273 273H426c-151 0-273-122-273-273 0-63 23-123 62-166Z" fill="#fff" opacity=".97"/>
-  <path d="M339 531a31 31 0 1 0 62 0 31 31 0 0 0-62 0Zm284 0a31 31 0 1 0 62 0 31 31 0 0 0-62 0Z" fill="#ad302a"/>
-  <path d="M452 632c32 24 88 24 120 0" fill="none" stroke="#ad302a" stroke-linecap="round" stroke-width="24"/>
+  <circle cx="512" cy="512" r="392" fill="none" stroke="#fff" stroke-width="58" opacity=".97"/>
+  <g fill="none" stroke="#fff" stroke-width="126" opacity=".97">
+    <path d="M352 280v510"/>
+    <path d="M416 505 706 280"/>
+    <path d="M430 545 704 790"/>
+  </g>
 </svg>

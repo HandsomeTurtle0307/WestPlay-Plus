@@ -47,6 +47,8 @@ export interface Words {
   emptyChart: string
   signIn: string
   favorites: string
+  /** Under the Favorites tile on Home. */
+  favoritesBy: string
   addFavorite: string
   removeFavorite: string
   signInForFavorites: string
@@ -100,6 +102,7 @@ const ENGLISH: Words = {
   emptyChart: 'No songs in this chart.',
   signIn: 'Sign In',
   favorites: 'Favorites',
+  favoritesBy: 'Songs you liked',
   addFavorite: 'Add to favorites',
   removeFavorite: 'Remove from favorites',
   signInForFavorites: 'Sign in to KuGou to see and sync your favorites.',
@@ -151,6 +154,7 @@ const SIMPLIFIED: Partial<Words> = {
   emptyChart: '这个榜单里没有歌。',
   signIn: '登录',
   favorites: '收藏',
+  favoritesBy: '你收藏的歌曲',
   addFavorite: '收藏',
   removeFavorite: '取消收藏',
   signInForFavorites: '登录酷狗账号后，可查看并同步收藏。',
@@ -202,6 +206,7 @@ const TRADITIONAL: Partial<Words> = {
   emptyChart: '這個排行榜沒有歌曲。',
   signIn: '登入',
   favorites: '收藏',
+  favoritesBy: '你收藏的歌曲',
   addFavorite: '收藏',
   removeFavorite: '取消收藏',
   signInForFavorites: '登入酷狗帳號後，可查看並同步收藏。',

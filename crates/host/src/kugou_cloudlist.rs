@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use md5::Digest;
 use serde_json::{Value, json};
 
-use crate::kugou_music::{Track, paid};
+use crate::kugou_music::{Track, client, paid};
 
 /// The web's app id and client version (`getBaseInfo`): a kugou.com sign-in's token and user id are the
 /// web's (the app's gateway rejects them).
@@ -240,7 +240,8 @@ fn request(
         .collect::<Vec<_>>()
         .join("&");
     let url = format!("https://gateway.kugou.com{path}?{query}");
-    let mut response = ureq::post(&url)
+    let mut response = client()
+        .post(&url)
         .header("User-Agent", AGENT)
         .header("Content-Type", "application/json")
         .header("Referer", HOME)

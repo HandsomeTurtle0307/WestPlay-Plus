@@ -423,9 +423,19 @@ fn answer(id: u32, question: &Question, session: Result<Option<crate::kugou_clou
     answer
 }
 
+/// A KuGou request's client: Windows' own TLS (schannel), named explicitly — ureq's default provider is
+/// rustls, which this build leaves off (its `native-tls` feature is the one enabled).
+pub(crate) fn client() -> ureq::Agent {
+    ureq::Agent::config_builder()
+        .tls_config(ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).build())
+        .build()
+        .into()
+}
+
 /// A request of KuGou's own API: its pages' agent and referer, and its answer as JSON.
 fn get(url: &str) -> Result<serde_json::Value, String> {
-    let mut response = ureq::get(url)
+    let mut response = client()
+        .get(url)
         .header("User-Agent", AGENT)
         .header("Referer", HOME)
         .call()
@@ -670,6 +680,13 @@ mod tests {
         assert!(playback.is_none());
         // Speakers' messages are the truck's, not the page's.
         assert!(serde_json::from_str::<Message>(r#"{"type":"speakers","speakers":[]}"#).is_err());
+    }
+
+    #[test]
+    fn speaks_https_through_windows_tls() {
+        // ureq's default provider is rustls, which this build leaves out: an https request panicked
+        // instead of failing ("uri scheme is https, provider is Rustls but feature is not enabled").
+        assert_eq!(client().config().tls_config().provider(), ureq::tls::TlsProvider::NativeTls);
     }
 
     #[test]

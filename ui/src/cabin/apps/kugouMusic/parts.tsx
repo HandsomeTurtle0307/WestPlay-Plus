@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { type Item, type Track, openView, playFrom, playSongs, saveFavorite, useKugouMusic } from './kugouMusic'
 import { FavoriteGlyph } from './glyphs'
 import { useKugouMusicWords } from './words'
@@ -56,17 +58,28 @@ export function Card({ item }: { item: Item }) {
   )
 }
 
-/** The account's songs for today (KuGou's daily recommendations), as a card in Home: pressed, its page. */
-export function DailyCard() {
-  const words = useKugouMusicWords()
+/** A feature tile on Home (the daily songs, the account's favorites): a coloured card that opens a page. */
+export function Feature({
+  tone,
+  title,
+  by,
+  glyph,
+  onClick,
+}: {
+  tone: 'daily' | 'favorites'
+  title: string
+  by: string
+  glyph: ReactNode
+  onClick: () => void
+}) {
   return (
-    <section className="kg-shelf">
-      <button className="kg-card" onClick={() => openView({ type: 'daily' })}>
-        <Cover seed="daily" />
-        <div className="kg-card-title">{words.daily}</div>
-        <div className="kg-card-by">{words.dailyBy}</div>
-      </button>
-    </section>
+    <button className={`kg-feature kg-feature-${tone}`} onClick={onClick}>
+      <span className="kg-feature-glyph" aria-hidden="true">
+        {glyph}
+      </span>
+      <span className="kg-feature-title">{title}</span>
+      <span className="kg-feature-by">{by}</span>
+    </button>
   )
 }
 
@@ -78,7 +91,7 @@ export function Shelf({ title, items, tracks }: { title: string; items: Item[]; 
     <section className="kg-shelf">
       {title && <h2 className="kg-shelf-title">{title}</h2>}
       {items.length > 0 && (
-        <div className="kg-cards">
+        <div className="kg-shelf-row">
           {items.map((item) => (
             <Card key={item.id} item={item} />
           ))}
