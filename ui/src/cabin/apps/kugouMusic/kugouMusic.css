@@ -27,7 +27,7 @@
   border-radius: 50%;
   background: #1b1b21;
   color: #f5f5f7;
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale, 1));
   line-height: 1;
   display: flex;
   align-items: center;
@@ -37,7 +37,7 @@
 .kg-top-title {
   flex: 1;
   min-width: 0;
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale, 1));
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -50,7 +50,7 @@
   border-radius: 999px;
   background: #0062ff;
   color: #fff;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 600;
   flex: none;
 }
@@ -69,7 +69,7 @@
   border-radius: 999px;
   background: #17171d;
   color: #b9b9c4;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
 }
 
 .kg-tab-on {
@@ -118,7 +118,7 @@
 
 .kg-shelf-title {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--text-scale, 1));
   font-weight: 600;
 }
 
@@ -135,17 +135,17 @@
 }
 
 .kg-card {
-  width: 124px;
+  width: 176px;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   text-align: left;
   color: inherit;
 }
 
 .kg-card-title {
-  font-size: 13px;
+  font-size: calc(15px * var(--text-scale, 1));
   line-height: 1.3;
   overflow: hidden;
   display: -webkit-box;
@@ -154,7 +154,7 @@
 }
 
 .kg-card-by {
-  font-size: 12px;
+  font-size: calc(13px * var(--text-scale, 1));
   color: #8e8e9a;
   overflow: hidden;
   white-space: nowrap;
@@ -177,12 +177,12 @@
 
 .kg-feature {
   position: relative;
-  flex: 1 0 210px;
-  max-width: 360px;
-  min-height: 104px;
+  flex: 1 0 250px;
+  max-width: 400px;
+  min-height: 132px;
   box-sizing: border-box;
-  border-radius: 16px;
-  padding: 14px 18px;
+  border-radius: 18px;
+  padding: 16px 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -202,14 +202,14 @@
 
 .kg-feature-title {
   position: relative;
-  font-size: 19px;
+  font-size: calc(21px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
 }
 
 .kg-feature-by {
   position: relative;
-  font-size: 12px;
+  font-size: calc(13px * var(--text-scale, 1));
   color: rgb(255 255 255 / 78%);
   overflow: hidden;
   white-space: nowrap;
@@ -221,7 +221,7 @@
   right: 14px;
   bottom: 4px;
   color: rgb(255 255 255 / 30%);
-  font-size: 68px;
+  font-size: 84px;
   line-height: 1;
   pointer-events: none;
 }
@@ -243,8 +243,8 @@
 }
 
 .kg-cover-card {
-  width: 124px;
-  height: 124px;
+  width: 176px;
+  height: 176px;
 }
 
 .kg-cover-row {
@@ -267,12 +267,12 @@
 }
 
 .kg-cover-glyph {
-  font-size: 34px;
+  font-size: calc(34px * var(--text-scale, 1));
   color: rgb(255 255 255 / 45%);
 }
 
 .kg-cover-big .kg-cover-glyph {
-  font-size: 54px;
+  font-size: calc(54px * var(--text-scale, 1));
 }
 
 /* --- A page's head -------------------------------------------------------------------------------- */
@@ -292,7 +292,7 @@
 }
 
 .kg-head-kind {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   letter-spacing: 0.08em;
   color: #5aa2ff;
   font-weight: 600;
@@ -300,7 +300,7 @@
 
 .kg-head-title {
   margin: 0;
-  font-size: 24px;
+  font-size: calc(24px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.2;
   overflow: hidden;
@@ -310,18 +310,18 @@
 }
 
 .kg-head-by {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   color: #b9b9c4;
 }
 
 .kg-head-note {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #8e8e9a;
 }
 
 .kg-description {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.6;
   color: #a5a5b0;
   overflow: hidden;
@@ -344,7 +344,7 @@
   border-radius: 999px;
   background: #0062ff;
   color: #fff;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 600;
 }
 
@@ -403,7 +403,7 @@
 }
 
 .kg-favorites-head .kg-shelf-title {
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
 }
 
 .kg-favorites-refresh {
@@ -424,13 +424,13 @@
 .kg-favorite-error {
   margin: 0;
   color: #e8c48a;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .kg-song-at {
   width: 22px;
   flex: none;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #6e6e7a;
   text-align: right;
 }
@@ -460,7 +460,7 @@
 }
 
 .kg-song-title {
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -475,13 +475,13 @@
   border-radius: 3px;
   background: #d9a441;
   color: #241802;
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.4;
 }
 
 .kg-song-by {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #8e8e9a;
   overflow: hidden;
   white-space: nowrap;
@@ -490,7 +490,7 @@
 
 .kg-song-time {
   flex: none;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #6e6e7a;
 }
 
@@ -504,25 +504,25 @@
   border-radius: 999px;
   background: #1f1f27;
   color: #d5d5dd;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .kg-refresh {
   align-self: flex-end;
   padding: 5px 14px;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .kg-none {
   padding: 28px 12px;
   text-align: center;
   color: #8e8e9a;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   line-height: 1.7;
 }
 
 .kg-hint {
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
   color: #6e6e7a;
 }
 
@@ -551,7 +551,7 @@
   border-radius: 10px;
   background: #2a2118;
   color: #e8c48a;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.5;
 }
 
@@ -591,14 +591,14 @@
 }
 
 .kg-mini-title {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .kg-mini-by {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #8e8e9a;
   overflow: hidden;
   white-space: nowrap;
@@ -606,7 +606,7 @@
 }
 
 .kg-mini-time {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #6e6e7a;
   flex: none;
 }
@@ -620,7 +620,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   background: #24242d;
 }
 
@@ -657,7 +657,7 @@
   border-radius: 50%;
   background: #1b1b21;
   color: #f5f5f7;
-  font-size: 18px;
+  font-size: calc(18px * var(--text-scale, 1));
   line-height: 1;
   display: flex;
   align-items: center;
@@ -665,7 +665,7 @@
 }
 
 .kg-now-heading {
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   letter-spacing: 0.1em;
   color: #8e8e9a;
 }
@@ -722,7 +722,7 @@
   border: 0;
   background: none;
   text-align: start;
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale, 1));
   line-height: 1.35;
   color: #8e8e9a;
   opacity: 0.7;
@@ -773,7 +773,7 @@
 }
 
 .kg-title {
-  font-size: 22px;
+  font-size: calc(22px * var(--text-scale, 1));
   font-weight: 600;
   overflow: hidden;
   white-space: nowrap;
@@ -781,7 +781,7 @@
 }
 
 .kg-artist {
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   color: #a5a5b0;
   overflow: hidden;
   white-space: nowrap;
@@ -804,7 +804,7 @@
 .kg-times {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #8e8e9a;
 }
 
@@ -822,7 +822,7 @@
   gap: 10px;
   width: min(100%, 360px);
   color: #a5a5b0;
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .kg-volume input {
@@ -844,7 +844,7 @@
   border-radius: 50%;
   background: #1f1f27;
   color: #f5f5f7;
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   /* A glyph, not a character: centred by the box, not by the font's own line. */
   display: flex;
   align-items: center;
@@ -854,7 +854,7 @@
 .kg-button-small {
   width: 34px;
   height: 34px;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   background: transparent;
   color: #a5a5b0;
 }
@@ -868,11 +868,11 @@
   height: 58px;
   background: #f5f5f7;
   color: #0b0b0e;
-  font-size: 19px;
+  font-size: calc(19px * var(--text-scale, 1));
 }
 
 .kg-queue-note {
-  font-size: 11px;
+  font-size: calc(11px * var(--text-scale, 1));
   color: #6e6e7a;
 }
 
@@ -882,6 +882,6 @@
   border-radius: 999px;
   background: #0062ff;
   color: #fff;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 600;
 }
