@@ -33,9 +33,10 @@ pub const BRIDGE_MAGIC: u32 = u32::from_le_bytes(*b"WPB7");
 pub const BRIDGE_VERSION: u32 = 29;
 
 /// Size of the app's frames, and the base size of the screen textures in the mod (`westplay_setup::game_mod`
-/// builds them from these).
-pub const SCREEN_WIDTH: u32 = 1280;
-pub const SCREEN_HEIGHT: u32 = 720;
+/// builds them from these): 1920 x 1080, the 1280 x 720 the UI is designed at drawn at 1.5 times the pixels
+/// (sharper text on the truck's screen), the page zoomed to match.
+pub const SCREEN_WIDTH: u32 = 1920;
+pub const SCREEN_HEIGHT: u32 = 1080;
 
 /// One kind of in-cabin screen: the GPS UI scripts the mod patches for it (none for WestPlay's tablet, whose
 /// model shows the texture itself). See `screen_layouts.txt`.
@@ -66,10 +67,10 @@ pub fn screen_layouts() -> &'static [ScreenLayout] {
 /// The height WestPlay's page is laid out at on the layout at `index` (in [`screen_layouts`]), its width
 /// [`SCREEN_WIDTH`]: the frame's own, but where the game shows the frame in another shape. The stock screen
 /// (`generic`, WestPlay's only in the Scania S and R's 7" display) shows it on a display of 1.615:1 (its model's
-/// screen piece: PLAN.md section C), stretching 16:9 to that: laid out at 1280 x 793, of that shape, and
+/// screen piece: PLAN.md section C), stretching 16:9 to that: laid out at 1920 x 1190, of that shape, and
 /// squeezed into the frame by the app, the page shows as laid out (owner 2026-10-21). WestPlay's tablet, an iPad
 /// Air 5 (owner 2026-10-27), shows the frame's 720 rows whole on its glass, 23.16 x 16.25 cm (1.425:1, its
-/// model's: crates/setup tablet.rs): laid out at 1280 x 898. Oyuncuyusbis' coaches' Gps parts each its own shape, the
+/// model's: crates/setup tablet.rs): laid out at 1920 x 1347. Oyuncuyusbis' coaches' Gps parts each its own shape, the
 /// bus's glass ([`glass`], [`page_place`]); here the Setra S 516 HD/2's and the Travego's tablet's, for a bus not
 /// known yet. The trucks' own screens likewise, each the shape of the part of it
 /// its display shows (its model's `gps.tobj` piece: its corners and their texture coordinates, 2026-11-03; the
@@ -82,16 +83,16 @@ pub fn screen_layouts() -> &'static [ScreenLayout] {
 /// Coach 2024's 15.69 x 9.61 cm (1.633:1).
 pub fn page_height(index: usize) -> u32 {
     match screen_layouts().get(index).map(|layout| layout.id) {
-        Some("generic") => 793,
-        Some("scania-2025") => 784,
-        Some("scania-2025-advanced") => 711,
-        Some("iveco-sway") => 717,
-        Some("volvo-fh") => 731,
-        Some("tablet") => 898,
+        Some("generic") => 1190,
+        Some("scania-2025") => 1176,
+        Some("scania-2025-advanced") => 1067,
+        Some("iveco-sway") => 1076,
+        Some("volvo-fh") => 1097,
+        Some("tablet") => 1347,
         // Oyuncuyusbis' tablet's glass (`OB_TABLET`), each bus's its own in `page_place`.
-        Some("ob-gps") => 744,
-        Some("scania-touring") => 730,
-        Some("man-lions-24") => 784,
+        Some("ob-gps") => 1115,
+        Some("scania-touring") => 1095,
+        Some("man-lions-24") => 1176,
         _ => SCREEN_HEIGHT,
     }
 }
@@ -165,10 +166,7 @@ const OB_GPS_GLASS: &[(&str, Glass)] = &[
         "setradt531",
         Glass { left: 0.0123, right: 0.9877, top: 0.0123, bottom: 0.9877, width_cm: 17.55, height_cm: 10.80 },
     ),
-    (
-        "manlions",
-        Glass { left: 0.0047, right: 0.9965, top: 0.0047, bottom: 0.9964, width_cm: 13.14, height_cm: 7.32 },
-    ),
+    ("manlions", Glass { left: 0.0047, right: 0.9965, top: 0.0047, bottom: 0.9964, width_cm: 13.14, height_cm: 7.32 }),
 ];
 
 /// The glass of the screen at layout `index` in the truck `truck_id`, where WestPlay's image covers its part's
@@ -1039,21 +1037,21 @@ mod tests {
     #[test]
     fn the_7_inch_screens_page_takes_its_displays_shape() {
         let index = |id: &str| screen_layouts().iter().position(|layout| layout.id == id).unwrap();
-        // 1280 x 793: 1.614, the display's 1.615.
-        assert_eq!(page_height(index("generic")), 793);
+        // 1920 x 1190: 1.614, the display's 1.615.
+        assert_eq!(page_height(index("generic")), 1190);
         // Oyuncuyusbis' coaches' Gps parts, a bus not known yet: the tablet's (`page_place` has each one's).
-        assert_eq!(page_height(index("ob-gps")), 744);
+        assert_eq!(page_height(index("ob-gps")), 1115);
         assert_eq!(page_height(index("ob-gps")), OB_TABLET.place().height);
-        // The trucks' own screens, each its display's shape: 1280 x 784 is 1.633:1, 711 1.800 (1.801), 717 1.785
-        // (1.786), 731 1.751 (1.750).
+        // The trucks' own screens, each its display's shape: 1920 x 1176 is 1.633:1, 1067 1.800 (1.801), 1076 1.785
+        // (1.786), 1097 1.751 (1.750).
         for (layout, height) in
-            [("scania-2025", 784), ("scania-2025-advanced", 711), ("iveco-sway", 717), ("volvo-fh", 731)]
+            [("scania-2025", 1176), ("scania-2025-advanced", 1067), ("iveco-sway", 1076), ("volvo-fh", 1097)]
         {
             assert_eq!(page_height(index(layout)), height, "{layout}");
         }
-        // The Coaches DLC's: 1280 x 730 is 1.753:1 (the Scania Touring's 1.754), 784 1.633 (the MAN Lion's Coach's).
-        assert_eq!(page_height(index("scania-touring")), 730);
-        assert_eq!(page_height(index("man-lions-24")), 784);
+        // The Coaches DLC's: 1920 x 1095 is 1.753:1 (the Scania Touring's 1.754), 1176 1.633 (the MAN Lion's Coach's).
+        assert_eq!(page_height(index("scania-touring")), 1095);
+        assert_eq!(page_height(index("man-lions-24")), 1176);
         assert_eq!(page_height(index("daf-2021")), SCREEN_HEIGHT);
         assert_eq!(page_height(index("renault-t-2024")), SCREEN_HEIGHT);
         assert_eq!(page_height(screen_layouts().len()), SCREEN_HEIGHT);
@@ -1213,7 +1211,7 @@ mod tests {
     #[test]
     fn the_tablet_is_westplays_in_every_truck() {
         let tablet = tablet_layout();
-        // Where it was first put (its texture 1280 x 727, the size the plugin knows it by); layouts added since
+        // Where it was first put (its texture 1920 x 1087, the size the plugin knows it by); layouts added since
         // come after it, so it and those before it keep their textures' sizes.
         assert_eq!(tablet, 7);
         assert_eq!(screen_layouts()[tablet].id, TABLET);
@@ -1222,7 +1220,7 @@ mod tests {
             assert!(screen_supported(tablet, truck), "{truck}");
         }
         // Laid out in its glass's shape (the iPad's).
-        assert_eq!(page_height(tablet), 898);
+        assert_eq!(page_height(tablet), 1347);
     }
 
     #[test]
@@ -1248,13 +1246,13 @@ mod tests {
         let gps = index("ob-gps");
         let place = |left, top, width, rows, height| PagePlace { left, top, width, rows, height };
         // Oyuncuyusbis' tablet (the Setra S 516 HD/2's and the Travego's): 2.14%-97.86% each way, 20.12 x 12.21 cm.
-        let tablet = place(27, 15, 1226, 690, 744);
+        let tablet = place(41, 23, 1838, 1034, 1115);
         assert_eq!(page_place(gps, "vehicle.setra516hd"), tablet);
         assert_eq!(page_place(gps, "vehicle.t16shd"), tablet);
         // The Setra S 531 DT's GPS: 1.23%-98.77%, 17.55 x 10.80 cm.
-        assert_eq!(page_place(gps, "vehicle.setradt531"), place(15, 8, 1250, 704, 769));
+        assert_eq!(page_place(gps, "vehicle.setradt531"), place(23, 13, 1874, 1054, 1153));
         // The game's portable navigator in the MAN Lion's Coach: 0.47%-99.65% across, 0.47%-99.64% down, 13.14 x 7.32.
-        assert_eq!(page_place(gps, "vehicle.manlions"), place(6, 3, 1270, 715, 707));
+        assert_eq!(page_place(gps, "vehicle.manlions"), place(9, 5, 1905, 1072, 1061));
         for (truck, glass) in OB_GPS_GLASS {
             let placed = page_place(gps, truck);
             // The page's shape is the glass's, within a thousandth.
@@ -1271,7 +1269,7 @@ mod tests {
         let daf = index("daf-2021");
         assert_eq!(page_place(daf, "vehicle.daf.2021"), place(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_HEIGHT));
         let generic = index("generic");
-        assert_eq!(page_place(generic, "vehicle.scania.s_2016"), place(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 793));
+        assert_eq!(page_place(generic, "vehicle.scania.s_2016"), place(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 1190));
     }
 
     #[test]

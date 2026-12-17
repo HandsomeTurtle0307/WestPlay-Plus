@@ -8,8 +8,9 @@ import { kanaTyped } from './kana'
  * Letters are written lowercase; shift makes them capitals by their language's rules (Turkish i and ı are İ and
  * I), or, where a script has no capitals, its other letters (Georgian's, Korean's doubled consonants). Korean's
  * letters join into syllables as they're typed, and Japanese is typed in romaji, which turns to kana as it
- * goes (as iOS's Romaji keyboard does, without its kanji); Chinese's pinyin needs a dictionary to become
- * characters, so Chinese types Latin letters, as Vietnamese does without Telex's tone marks.
+ * goes (as iOS's Romaji keyboard does, without its kanji); Chinese is typed in pinyin, which the keyboard
+ * turns to characters with a dictionary (`pinyin.ts`). Vietnamese types Latin letters, without Telex's tone
+ * marks.
  */
 
 /** A keyboard, by the letters it has. */
@@ -37,6 +38,7 @@ export type Language =
   | 'ka'
   | 'ja'
   | 'ko'
+  | 'zh'
 
 interface Letters {
   rows: readonly [string, string, string]
@@ -89,6 +91,8 @@ const KEYBOARDS: Record<Language, Letters> = {
     typed: hangulTyped,
     deleted: hangulDeleted,
   },
+  // Chinese: the QWERTY letters type pinyin, its candidates shown above the keyboard (`store.ts`, `Keyboard.tsx`).
+  zh: { rows: QWERTY, locale: 'zh-CN' },
 }
 
 /** Each game language's keyboard (by its code's language, or the whole code where a language has two). */
@@ -120,6 +124,8 @@ const BY_LANGUAGE: Record<string, Language> = {
   ka: 'ka',
   ja: 'ja',
   ko: 'ko',
+  zh_cn: 'zh',
+  zh_tw: 'zh',
 }
 
 /** The keyboard for the cabin's language (a game code, `de_de`): its own, or QWERTY (English, Italian, Dutch,

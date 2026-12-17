@@ -4,7 +4,7 @@ import { cursorArea } from './cursorArea'
 import { useLook, useLookChanges, useOemStrip, useScreenProfile } from '../state/hooks'
 import { usePreparedIcons } from '../state/looks'
 import { frameInsets, NO_INSETS, OEM_STRIPS } from '../state/oem'
-import { RETURN_BUTTON_SIZE, SIDEBAR_BUTTONS, returnButtonCentre } from '../state/screen'
+import { RETURN_BUTTON_SIZE, SCREEN_SCALE, SIDEBAR_BUTTONS, returnButtonCentre } from '../state/screen'
 import { textScale } from '../state/textSize'
 import { Player } from '../apps/youtube/Player'
 import { holeMask, onlyHole, usePageHole } from '../apps/safari/hole'
@@ -47,7 +47,7 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
   const style = {
     '--oem-left': `${insets.left}px`,
     '--oem-bottom': `${insets.bottom}px`,
-    '--ui-scale': profile.scale,
+    '--ui-scale': profile.scale * SCREEN_SCALE,
     '--sidebar-icon-scale': profile.sidebarIcons ?? 1,
     '--sidebar-button-scale': profile.sidebarButtons ?? SIDEBAR_BUTTONS,
     // None: the stylesheet's own.
@@ -132,7 +132,7 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
       const sidebar = element.parentElement?.querySelector('.sidebar')
       const edge = parseFloat(getComputedStyle(element).getPropertyValue('--edge'))
       const sidebarRadius = sidebar ? parseFloat(getComputedStyle(sidebar).borderTopLeftRadius) : 0
-      const radius = (sidebarRadius + edge) * profile.scale
+      const radius = (sidebarRadius + edge) * profile.scale * SCREEN_SCALE
       // The screen changes' root snapshot is cut to the same round corners (transitions.css): on <html>, where it
       // hangs, in page pixels.
       document.documentElement.style.setProperty('--carplay-corner', `${radius}px`)

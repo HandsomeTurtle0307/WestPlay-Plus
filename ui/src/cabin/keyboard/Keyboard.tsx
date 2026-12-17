@@ -1,9 +1,10 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react'
 import { useCover } from '../apps/safari/hole'
 import { useLive } from '../state/store'
 import { useText } from '../state/text'
 import { DeleteGlyph, GlobeGlyph, HideGlyph, KeysGlyph, ShiftGlyph } from './glyphs'
 import { capital, type Key, keyRows, type Language, type ReturnKind } from './layouts'
+import { CANDIDATES_PER_PAGE, type Candidate } from './pinyin'
 import { useKeyboard } from './store'
 import './keyboard.css'
 
@@ -24,6 +25,7 @@ const REPEAT_EVERY_MS = 90
 export function Keyboard() {
   const field = useKeyboard((state) => state.field)
   const keys = useKeyboard((state) => state.keys)
+  const candidates = useKeyboard((state) => state.candidates)
   const physical = useKeyboard((state) => state.physical)
   const moving = useLive((state) => (state.telemetry ? Math.abs(state.telemetry.speed) * 3.6 > 1 : false))
   const text = useText()
@@ -89,11 +91,15 @@ export function Keyboard() {
       aria-hidden={!field}
       inert={!field}
     >
-      {chip && (
-        <div className={physical === 'typing' ? 'keyboard-chip typing' : 'keyboard-chip'} role="status">
-          <KeysGlyph />
-          {chip}
-        </div>
+      {keys.composing ? (
+        <Candidates composing={keys.composing} candidates={candidates} page={keys.candidatePage} />
+      ) : (
+        chip && (
+          <div className={physical === 'typing' ? 'keyboard-chip typing' : 'keyboard-chip'} role="status">
+            <KeysGlyph />
+            {chip}
+          </div>
+        )
       )}
       {rows.map((row, r) => (
         <div key={r} className={r === rows.length - 1 ? 'keyboard-row bottom' : 'keyboard-row'}>
@@ -199,4 +205,71 @@ function keyName(key: Key, text: ReturnType<typeof useText>): string | undefined
     default:
       return undefined
   }
+}
+
+/** The pinyin being composed (Chinese, `pinyin.ts`): its candidates as a row above the keyboard, a page of them;
+ * one tapped takes its letters' place (the store). Nothing while the dictionary is still loading. */
+function Candidates({ composing, candidates, page }: { composing: string; candidates: Candidate[]; page: number }) {
+  const text = useText()
+  const pages = Math.max(1, Math.ceil(candidates.length / CANDIDATES_PER_PAGE))
+  const current = Math.min(page, pages - 1)
+  const start = current * CANDIDATES_PER_PAGE
+  const shown = candidates.slice(start, start + CANDIDATES_PER_PAGE)
+  const take = (event: ReactPointerEvent<HTMLButtonElement>, at: number) => {
+    if (event.button !== 0) return
+    event.preventDefault()
+    useKeyboard.getState().choose(at)
+  }
+  return (
+    <div className="keyboard-candidates" role="listbox" aria-label={text.keyboard.candidates ?? 'Pinyin candidates'}>
+      <span className="keyboard-composing" lang="zh-Latn">
+        {composing}
+      </span>
+      {shown.length > 0 ? (
+        <div className="keyboard-candidate-row">
+          {shown.map((candidate, at) => (
+            <button
+              key={`${start + at}:${candidate.word}`}
+              type="button"
+              tabIndex={-1}
+              role="option"
+              aria-selected={false}
+              className="keyboard-candidate"
+              onPointerDown={(event) => take(event, start + at)}
+            >
+              <span className="keyboard-candidate-no">{start + at + 1}</span>
+              {candidate.word}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span className="keyboard-candidates-empty">…</span>
+      )}
+      {pages > 1 && (
+        <span className="keyboard-candidate-pages">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={text.keyboard.candidatesPrevious ?? 'Previous candidates'}
+            disabled={current === 0}
+            onPointerDown={() => useKeyboard.getState().pageCandidates(-1)}
+          >
+            ‹
+          </button>
+          <span>
+            {current + 1}/{pages}
+          </span>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={text.keyboard.candidatesNext ?? 'Next candidates'}
+            disabled={current >= pages - 1}
+            onPointerDown={() => useKeyboard.getState().pageCandidates(1)}
+          >
+            ›
+          </button>
+        </span>
+      )}
+    </div>
+  )
 }

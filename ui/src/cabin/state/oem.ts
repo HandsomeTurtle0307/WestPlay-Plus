@@ -1,4 +1,4 @@
-import { pageRows, type ScreenLayoutId } from './screen'
+import { SCREEN_SCALE, pageRows, type ScreenLayoutId } from './screen'
 
 /**
  * The truck brands' own screen strips that stay on screen around CarPlay (Glass style).
@@ -36,7 +36,7 @@ export const NO_INSETS: OemStripInsets = { left: 0, bottom: 0 }
  * half-transparent line over the stock screen beneath (its map shows through). Reaching 2 px in keeps that
  * soft edge over the strip's own dark border instead.
  */
-export const STRIP_OVERLAP = 2
+export const STRIP_OVERLAP = 2 * SCREEN_SCALE
 
 /**
  * A strip's insets in the page's pixels on the given layout's screen: the CarPlay area reaches into the strip by
@@ -44,7 +44,8 @@ export const STRIP_OVERLAP = 2
  * as they are, crates/setup game_mod.rs `patch_gps_script`). Widths are the frame's.
  */
 export function frameInsets(insets: OemStripInsets, layout: ScreenLayoutId | null): OemStripInsets {
-  const reach = (inset: number) => Math.max(0, inset - STRIP_OVERLAP)
+  // The insets are the 1280 x 720 canvas's: the frame's pixels are `SCREEN_SCALE` times as many.
+  const reach = (inset: number) => Math.max(0, inset * SCREEN_SCALE - STRIP_OVERLAP)
   return { left: reach(insets.left), bottom: pageRows(reach(insets.bottom), layout) }
 }
 

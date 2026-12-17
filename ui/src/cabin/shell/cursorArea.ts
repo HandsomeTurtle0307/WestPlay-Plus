@@ -1,7 +1,7 @@
 /** How far inside the frame's edge the cursor stays (page pixels): the game repeats the frame's outermost pixels
- * into a screen's rim (the Smart Dash's, `screen-rim` in shell.css: 2 px), and a cursor on them lit its margin
- * (owner 2026-11-03). */
-export const CURSOR_INSET = 2
+ * into a screen's rim (the Smart Dash's, `screen-rim` in shell.css: 3 px at the frame's 1920 x 1080), and a cursor
+ * on them lit its margin (owner 2026-11-03). */
+export const CURSOR_INSET = 3
 
 /** A rectangle with round corners, in page pixels. */
 export interface RoundedArea {

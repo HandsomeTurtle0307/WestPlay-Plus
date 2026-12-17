@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DOUBLE_TAP_MS, initialKeyboard, type KeyboardState, press, withoutLast, withoutLastWord } from './editing'
+import { DOUBLE_TAP_MS, chosen, initialKeyboard, type KeyboardState, press, withoutLast, withoutLastWord } from './editing'
 import { hangulDeleted, hangulTyped } from './hangul'
 import { kanaTyped } from './kana'
 import { capital, type Key, keyboardLanguage, keyRows } from './layouts'
@@ -37,10 +37,10 @@ describe('keyRows', () => {
     expect(top(keyboardLanguage('ru_ru'))).toBe('йцукенгшщзхъ')
     expect(top(keyboardLanguage('sr_sp'))).toBe('qwertzuiopšđ')
     expect(top(keyboardLanguage('fi_fi'))).toBe('qwertyuiopå')
-    // Canada's French, Italian, Chinese: QWERTY.
-    for (const language of ['fr_ca', 'it_it', 'zh_cn', 'en_us']) expect(keyboardLanguage(language)).toBe('en')
+    // Canada's French, Italian: QWERTY (English's).
+    for (const language of ['fr_ca', 'it_it', 'en_us']) expect(keyboardLanguage(language)).toBe('en')
     // No row wider than the top one: the keys take its width.
-    for (const language of ['tr', 'de', 'fr', 'hu', 'et', 'hr', 'ru', 'uk', 'bg', 'mk', 'sr', 'ka', 'ko'] as const) {
+    for (const language of ['tr', 'de', 'fr', 'hu', 'et', 'hr', 'ru', 'uk', 'bg', 'mk', 'sr', 'ka', 'ko', 'zh'] as const) {
       const rows = keyRows(language, 'letters')
       for (const row of rows.slice(1, 3)) expect(row.length, language).toBeLessThanOrEqual(rows[0].length)
     }
@@ -155,5 +155,54 @@ describe('withoutLastWord', () => {
     expect(withoutLastWord('Kokkola service  ')).toBe('Kokkola ')
     expect(withoutLastWord('Kokkola')).toBe('')
     expect(withoutLastWord('')).toBe('')
+  })
+})
+
+describe('Chinese: pinyin composed, then chosen', () => {
+  const zh = initialKeyboard('zh')
+
+  it('keeps the letters out of the text until a word is chosen', () => {
+    const { state, text } = typed([char('n'), char('i'), char('h'), char('a'), char('o')], zh)
+    expect(text).toBe('')
+    expect(state.composing).toBe('nihao')
+    // The store chooses with the dictionary (`pinyin.ts`): the word's letters are taken, the word goes in.
+    const picked = chosen(state, text, '你好', 5)
+    expect(picked.text).toBe('你好')
+    expect(picked.state.composing).toBe('')
+  })
+
+  it('chooses a word for part of the pinyin, leaving the rest to be typed on', () => {
+    const { state, text } = typed([char('n'), char('i'), char('h'), char('a'), char('o')], zh)
+    const picked = chosen(state, text, '你', 2)
+    expect(picked.text).toBe('你')
+    expect(picked.state.composing).toBe('hao')
+  })
+
+  it('space, return and switching keyboard type the pinyin out when no candidate was taken', () => {
+    const letters = [char('n'), char('i')]
+    expect(typed([...letters, { kind: 'space' }], zh)).toMatchObject({
+      state: { composing: '', layer: 'letters' },
+      text: 'ni ',
+    })
+    expect(typed([...letters, { kind: 'return' }], zh)).toMatchObject({ state: { composing: '' }, text: 'ni' })
+    expect(typed([...letters, { kind: 'delete' }], zh)).toMatchObject({ state: { composing: 'n' }, text: '' })
+    expect(typed([...letters, { kind: 'globe' }], zh)).toMatchObject({
+      state: { language: 'en', composing: '' },
+      text: 'ni',
+    })
+  })
+
+  it('a digit ends the pinyin and types the digit after it', () => {
+    const { state, text } = typed([char('n'), char('i'), char('2')], zh)
+    expect(text).toBe('ni2')
+    expect(state.composing).toBe('')
+  })
+
+  it('types pinyin lower-case whatever shift says, for both Chinese codes', () => {
+    expect(keyboardLanguage('zh_cn')).toBe('zh')
+    expect(keyboardLanguage('zh_tw')).toBe('zh')
+    const shifted = press(zh, '', { kind: 'shift' }, 0).state
+    expect(press(shifted, '', char('Q'), 1000).state.composing).toBe('q')
+    expect(keyRows('zh', 'letters')[0].map((key) => (key.kind === 'char' ? key.char : '')).join('')).toBe('qwertyuiop')
   })
 })

@@ -8,6 +8,8 @@
   place-items: center;
   background: #000;
   color: #fff;
+  /* Drawn over the whole frame, the OEM strip too: in the design's units, as the screens are (shell.css). */
+  zoom: var(--ui-scale, 1);
 }
 
 /* --- Brand splash: fades in, holds, fades out (2400 ms) ------------------------------------------- */

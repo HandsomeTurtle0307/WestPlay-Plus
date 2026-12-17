@@ -96,13 +96,13 @@ describe('pageHeight', () => {
       for (const [, id] of ids.matchAll(/"([^"]+)"/g)) rust.set(id, Number(height))
     }
     expect(rust.size).toBeGreaterThan(5)
-    for (const layout of SCREEN_LAYOUT_IDS) expect(pageHeight(layout), layout).toBe(rust.get(layout) ?? 720)
-    expect(pageHeight(null)).toBe(720)
+    for (const layout of SCREEN_LAYOUT_IDS) expect(pageHeight(layout), layout).toBe(rust.get(layout) ?? 1080)
+    expect(pageHeight(null)).toBe(1080)
   })
 
   it('turns frame rows into the page rows that show where they do', () => {
-    // The Smart Dash's display, 1.633:1: the page 784 tall, its rows 720/784 of a frame row each.
-    expect(pageRows(720, 'scania-2025')).toBe(784)
+    // The Smart Dash's display, 1.633:1: the page 1176 tall, its rows 1080/1176 of a frame row each.
+    expect(pageRows(1080, 'scania-2025')).toBe(1176)
     expect(pageRows(90, 'scania-2025')).toBe(98)
     expect(pageRows(106, 'daf-2021')).toBe(106)
   })
@@ -110,12 +110,13 @@ describe('pageHeight', () => {
 
 describe('returnButtonCentre', () => {
   it("sits in the CarPlay area's top-left corner, or where the screen's profile puts it", () => {
-    expect(returnButtonCentre(FALLBACK_PROFILE, 0, null)).toEqual({ x: 68, y: 68 })
-    expect(returnButtonCentre(FALLBACK_PROFILE, 94, 'daf-2021')).toEqual({ x: 162, y: 68 })
-    // The Smart Dash's spot (frame pixels, between the stock map's buttons) where it shows on its taller page.
+    expect(returnButtonCentre(FALLBACK_PROFILE, 0, null)).toEqual({ x: 102, y: 102 })
+    expect(returnButtonCentre(FALLBACK_PROFILE, 94, 'daf-2021')).toEqual({ x: 196, y: 102 })
+    // The Smart Dash's spot (the 1280 x 720 design's frame pixels, between the stock map's buttons) where it shows
+    // on its taller page: 1.5 times as far at the frame's 1920 x 1080.
     const smartDash = returnButtonCentre(screenProfile('scania-2025', scaniaS), 94, 'scania-2025')
-    expect(smartDash.x).toBe(148)
-    expect(smartDash.y).toBeCloseTo((308 * 784) / 720)
+    expect(smartDash.x).toBe(222)
+    expect(smartDash.y).toBeCloseTo((308 * 1.5 * 1176) / 1080)
     // Only the Scania's screen has a rim the image's edge colours: its dash's own dark grey.
     expect(screenProfile('scania-2025', scaniaS).rim).toBe('#0d0f13')
     expect(screenProfile('daf-2021', null).rim).toBeUndefined()

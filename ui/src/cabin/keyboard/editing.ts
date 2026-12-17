@@ -12,13 +12,17 @@ export interface KeyboardState {
   own: Language
   /** When shift was last tapped (ms), to tell a double tap. */
   shiftTappedAt: number | null
+  /** The pinyin being composed (Chinese, `language === 'zh'`): not yet in the field's text, '' when none. */
+  composing: string
+  /** Which page of the composition's candidates shows (the bar above the keyboard). */
+  candidatePage: number
 }
 
 /** How soon after the first a second tap on shift locks it, ms (iOS's feel). */
 export const DOUBLE_TAP_MS = 350
 
 export function initialKeyboard(language: Language, own: Language = language): KeyboardState {
-  return { layer: 'letters', shift: 'off', language, own, shiftTappedAt: null }
+  return { layer: 'letters', shift: 'off', language, own, shiftTappedAt: null, composing: '', candidatePage: 0 }
 }
 
 /** What a key press does: the keyboard and text after it, and whether it submits or puts the keyboard away. */
@@ -31,18 +35,33 @@ export interface Outcome {
 
 /** Presses `key` (at `at`, ms) with `text` typed so far. */
 export function press(state: KeyboardState, text: string, key: Key, at: number): Outcome {
+  // One shift press is spent on the next character (a character it changes, or not).
+  const spent = state.shift === 'once' ? { ...state, shift: 'off' as const } : state
   switch (key.kind) {
     case 'char': {
+      // Chinese: the letters layer's letters build the pinyin up, not yet in the field's text.
+      if (state.language === 'zh' && state.layer === 'letters' && /^[a-z]$/i.test(key.char)) {
+        return { state: { ...spent, composing: spent.composing + key.char.toLowerCase(), candidatePage: 0 }, text }
+      }
+      // Any other character ends the pinyin: its letters go in as they were typed, before the character.
+      const before = spent.composing ? text + spent.composing : text
       const letter = state.layer === 'letters' && state.shift !== 'off'
       return {
-        state: state.shift === 'once' ? { ...state, shift: 'off' } : state,
-        text: typedWith(state.language, text, letter ? capital(key.char, state.language) : key.char),
+        state: { ...spent, composing: '', candidatePage: 0 },
+        text: typedWith(state.language, before, letter ? capital(key.char, state.language) : key.char),
       }
     }
     case 'space':
-      // As on the iPhone, a space after numbers or symbols brings the letters back.
-      return { state: { ...state, layer: 'letters' }, text: `${text} ` }
+      // As on the iPhone, a space after numbers or symbols brings the letters back. With pinyin waiting, its
+      // letters go in as typed (the store takes the first candidate when there is one, before this).
+      return {
+        state: { ...state, layer: 'letters', composing: '', candidatePage: 0 },
+        text: state.composing ? `${text}${state.composing} ` : `${text} `,
+      }
     case 'delete':
+      if (state.composing) {
+        return { state: { ...state, composing: state.composing.slice(0, -1), candidatePage: 0 }, text }
+      }
       return { state, text: deletedWith(state.language, text) ?? withoutLast(text) }
     case 'shift': {
       const doubleTap =
@@ -53,15 +72,36 @@ export function press(state: KeyboardState, text: string, key: Key, at: number):
     case 'layer':
       return { state: { ...state, layer: key.to, shift: 'off' }, text }
     case 'globe':
+      // Switched: the pinyin goes in as it was typed, and the keyboard goes to the other language.
       return {
-        state: { ...state, language: otherLanguage(state.language, state.own), layer: 'letters', shift: 'off' },
-        text,
+        state: {
+          ...state,
+          language: otherLanguage(state.language, state.own),
+          layer: 'letters',
+          shift: 'off',
+          composing: '',
+          candidatePage: 0,
+        },
+        text: state.composing ? text + state.composing : text,
       }
     case 'return':
+      // With pinyin waiting, the first press types it out; the next submits.
+      if (state.composing) {
+        return { state: { ...state, composing: '', candidatePage: 0 }, text: text + state.composing }
+      }
       return { state, text, submit: true }
     case 'hide':
-      return { state, text, hide: true }
+      return {
+        state: { ...state, composing: '', candidatePage: 0 },
+        text: state.composing ? text + state.composing : text,
+        hide: true,
+      }
   }
+}
+
+/** The keyboard and text after choosing `word` for the first `matched` letters of the pinyin being composed. */
+export function chosen(state: KeyboardState, text: string, word: string, matched: number): Outcome {
+  return { state: { ...state, composing: state.composing.slice(matched), candidatePage: 0 }, text: text + word }
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })

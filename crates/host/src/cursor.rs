@@ -24,8 +24,8 @@ use windows::Win32::Graphics::Direct2D::{
     D2D1_BITMAP_PROPERTIES1, D2D1_BUFFER_PRECISION_8BPC_UNORM, D2D1_COLOR_INTERPOLATION_MODE_STRAIGHT,
     D2D1_COLOR_SPACE_SRGB, D2D1_COMBINE_MODE_EXCLUDE, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_ELLIPSE,
     D2D1_EXTEND_MODE_CLAMP, D2D1_FACTORY_TYPE_MULTI_THREADED, D2D1_LAYER_OPTIONS1_NONE, D2D1_LAYER_PARAMETERS1,
-    D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_ROUNDED_RECT, D2D1CreateFactory, ID2D1Bitmap1, ID2D1DeviceContext, ID2D1Factory1,
-    ID2D1Geometry, ID2D1GeometrySink, ID2D1GradientStopCollection, ID2D1PathGeometry,
+    D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_ROUNDED_RECT, D2D1CreateFactory, ID2D1Bitmap1, ID2D1DeviceContext,
+    ID2D1Factory1, ID2D1Geometry, ID2D1GeometrySink, ID2D1GradientStopCollection, ID2D1PathGeometry,
 };
 use windows::Win32::Graphics::Direct3D11::ID3D11Texture2D;
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
@@ -36,11 +36,13 @@ use windows_numerics::{Matrix3x2, Vector2};
 use crate::gpu::Gpu;
 
 /// The dot's radius, its ring's width inside its edge, its shadow's offset down and blur (CSS's blur radius:
-/// a Gaussian of half of it), page pixels (`shell.css`, `.cursor-dot`).
-const RADIUS: f32 = 22.0;
-const RING: f32 = 2.0;
-const SHADOW_DOWN: f32 = 4.0;
-const SHADOW_BLUR: f32 = 16.0;
+/// a Gaussian of half of it), page pixels (`shell.css`, `.cursor-dot`): the 1280 x 720 design's at the frame's
+/// 1920 x 1080.
+const DOT_SCALE: f32 = crate::SCREEN_WIDTH as f32 / 1280.0;
+const RADIUS: f32 = 22.0 * DOT_SCALE;
+const RING: f32 = 2.0 * DOT_SCALE;
+const SHADOW_DOWN: f32 = 4.0 * DOT_SCALE;
+const SHADOW_BLUR: f32 = 16.0 * DOT_SCALE;
 /// How small it is while pressed.
 const PRESSED_SCALE: f32 = 0.82;
 /// How long it stays untouched before it fades away (`Cursor.tsx`, `IDLE_MS`).

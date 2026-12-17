@@ -28,8 +28,9 @@ use crate::cursor::Mouse;
 use crate::safari::Rect;
 use crate::webview::OffscreenWebView;
 
-/// Page pixels per mouse count at rest, at sensitivity 1 (the player's sensitivity scales the whole curve).
-const BASE_GAIN: f32 = 1.3;
+/// Page pixels per mouse count at rest, at sensitivity 1 (the player's sensitivity scales the whole curve): the
+/// 1280 x 720 design's 1.3 at the frame's 1920 x 1080, so the cursor crosses the screen as fast as it did.
+const BASE_GAIN: f32 = 1.3 * (crate::SCREEN_WIDTH as f32 / 1280.0);
 /// How much faster the cursor gets per count/ms of hand speed...
 const ACCELERATION: f32 = 0.55;
 /// ...up to this speed (counts per millisecond); beyond it the gain stays constant.
@@ -37,7 +38,7 @@ const MAX_ACCELERATED_SPEED: f32 = 4.0;
 /// Movement batches arrive once per game frame; a longer gap means the hand started from rest.
 const MOVEMENT_INTERVAL: (Duration, Duration) = (Duration::from_millis(4), Duration::from_millis(50));
 /// How far (page pixels) the mouse must travel with a button held before the cursor follows: a drag.
-const TAP_SLOP: f32 = 10.0;
+const TAP_SLOP: f32 = 10.0 * (crate::SCREEN_WIDTH as f32 / 1280.0);
 
 /// Page pixels per mouse count at this hand speed (counts per millisecond).
 fn gain(speed: f32) -> f32 {

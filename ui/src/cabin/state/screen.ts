@@ -26,9 +26,15 @@ export function isScreenLayoutId(value: unknown): value is ScreenLayoutId {
   return SCREEN_LAYOUT_IDS.includes(value as ScreenLayoutId)
 }
 
-/** The app's frame size: the canvas every screen layout is designed on. */
-export const SCREEN_WIDTH = 1280
-export const SCREEN_HEIGHT = 720
+/**
+ * The app's frame size: the canvas every screen layout is designed on, 1920 x 1080 — the 1280 x 720 design drawn
+ * at 1.5 times the pixels. Everything designed in the 1280 x 720 units is zoomed by `SCREEN_SCALE`
+ * (shell.css `--ui-scale`), so the layout stays as it was and its text and art are sharper.
+ */
+export const SCREEN_WIDTH = 1920
+export const SCREEN_HEIGHT = 1080
+/** The frame's pixels for a pixel of the 1280 x 720 design (crates/shared `SCREEN_WIDTH` over 1280). */
+export const SCREEN_SCALE = SCREEN_WIDTH / 1280
 
 /**
  * The height the page is laid out at on this layout's screen, its width SCREEN_WIDTH: the shape of the part of
@@ -41,16 +47,16 @@ export function pageHeight(layout: ScreenLayoutId | null): number {
 }
 
 const PAGE_HEIGHTS: Partial<Record<ScreenLayoutId, number>> = {
-  generic: 793,
-  'scania-2025': 784,
-  'scania-2025-advanced': 711,
-  'iveco-sway': 717,
-  'volvo-fh': 731,
-  tablet: 898,
+  generic: 1190,
+  'scania-2025': 1176,
+  'scania-2025-advanced': 1067,
+  'iveco-sway': 1076,
+  'volvo-fh': 1097,
+  tablet: 1347,
   // A bus not known yet: Oyuncuyusbis' tablet's (each bus's glass its own: the host lays the page out on it).
-  'ob-gps': 744,
-  'scania-touring': 730,
-  'man-lions-24': 784,
+  'ob-gps': 1115,
+  'scania-touring': 1095,
+  'man-lions-24': 1176,
 }
 
 /** Frame pixels (SCREEN_WIDTH x SCREEN_HEIGHT, as a screen's script and the truck's strip are measured) as the
@@ -101,8 +107,8 @@ export interface ScreenProfile {
 }
 
 /** The WestPlay Plus button's size, and its margin from the CarPlay area's corner (shell.css --edge). */
-export const RETURN_BUTTON_SIZE = 72
-const RETURN_BUTTON_MARGIN = 32
+export const RETURN_BUTTON_SIZE = 108
+const RETURN_BUTTON_MARGIN = 48
 
 /** The WestPlay Plus button's centre while the screen is handed to the truck, in the page's pixels on `layout`'s
  * screen. `areaLeft`: where CarPlay starts. */
@@ -114,7 +120,7 @@ export function returnButtonCentre(
   const half = RETURN_BUTTON_SIZE / 2
   const spot = profile.returnButton
   return spot
-    ? { x: spot.x, y: pageRows(spot.y, layout) }
+    ? { x: spot.x * SCREEN_SCALE, y: pageRows(spot.y * SCREEN_SCALE, layout) }
     : { x: areaLeft + RETURN_BUTTON_MARGIN + half, y: RETURN_BUTTON_MARGIN + half }
 }
 

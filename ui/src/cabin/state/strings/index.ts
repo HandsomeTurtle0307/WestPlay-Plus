@@ -97,6 +97,10 @@ export interface Strings {
     typingWithKeyboard: string
     pausedWhileDriving: string
     selectToType: string
+    /** The pinyin candidates above the keyboard (the Chinese keyboard), and the buttons turning their pages. */
+    candidates?: string
+    candidatesPrevious?: string
+    candidatesNext?: string
   }
   /** Music. */
   nowPlaying: string
