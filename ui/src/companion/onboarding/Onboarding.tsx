@@ -17,6 +17,9 @@ import {
   appleMusicCheck,
   appleMusicSignIn,
   appleMusicSignOut,
+  kugouMusicCheck,
+  kugouMusicSignIn,
+  kugouMusicSignOut,
   qqMusicCheck,
   qqMusicSignIn,
   qqMusicSignOut,
@@ -72,7 +75,7 @@ import {
   useTour,
 } from '../room/screen'
 import { useDemo } from '../room/useDemo'
-import { QQ_MUSIC_STEP, chosenLanguage, count, list, percent, wordsFor } from './words'
+import { KUGOU_MUSIC_STEP, QQ_MUSIC_STEP, chosenLanguage, count, list, percent, wordsFor } from './words'
 
 const STEPS = [
   'welcome',
@@ -86,6 +89,7 @@ const STEPS = [
   'spotify',
   'appleMusic',
   'qqMusic',
+  'kugouMusic',
   'tutorial',
 ] as const
 type StepId = (typeof STEPS)[number]
@@ -102,6 +106,7 @@ const POSES: Record<StepId, Pose> = {
   spotify: 'side',
   appleMusic: 'side',
   qqMusic: 'side',
+  kugouMusic: 'side',
   tutorial: 'final',
 }
 
@@ -316,6 +321,7 @@ export function Onboarding({
             {step === 'spotify' && <ServiceSignIn service="spotify" status={status} next={next} back={back} />}
             {step === 'appleMusic' && <ServiceSignIn service="appleMusic" status={status} next={next} back={back} />}
             {step === 'qqMusic' && <ServiceSignIn service="qqMusic" status={status} next={next} back={back} />}
+        {step === 'kugouMusic' && <ServiceSignIn service="kugouMusic" status={status} next={next} back={back} />}
             {step === 'tutorial' && <TutorialIntro code={code} finish={finish} back={back} />}
             {over}
           </ScreenContext.Provider>
@@ -1028,6 +1034,16 @@ const SERVICE_STEPS = {
     signIn: qqMusicSignIn,
     signOut: qqMusicSignOut,
   },
+  kugouMusic: {
+    name: 'KuGou Music',
+    app: 'kugouMusic',
+    glow: GLOW.kugouMusic,
+    signedIn: (status: HostStatus | null) => status?.kugouMusicSignedIn,
+    signingIn: (status: HostStatus | null) => status?.kugouMusicSigningIn ?? false,
+    check: kugouMusicCheck,
+    signIn: kugouMusicSignIn,
+    signOut: kugouMusicSignOut,
+  },
 } as const
 
 function ServiceSignIn({
@@ -1050,7 +1066,7 @@ function ServiceSignIn({
   const words = useWords()
   const w = words.accounts
   // QQ Music's own step's words where the language has them (English until it translates them).
-  const s = words[service] ?? QQ_MUSIC_STEP
+  const s = words[service] ?? (service === 'kugouMusic' ? KUGOU_MUSIC_STEP : QQ_MUSIC_STEP)
   useScreenAt(it.app, it.glow, signingIn ? banner(s.signingIn, true) : null)
   return (
     <Panel

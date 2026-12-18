@@ -62,7 +62,8 @@
     keep()
     const playing = song()
     if (!playing) return
-    location.href = `https://www.kugou.com/song/#hash=${encodeURIComponent(playing.id)}&album_id=`
+    // The page asks for the song by its hash and album (without the album it says it can't play it).
+    location.href = `https://www.kugou.com/song/#hash=${encodeURIComponent(playing.id)}&album_id=${encodeURIComponent(playing.albumId ?? '')}`
   }
 
   const start = async ({ songs, at }) => {
@@ -76,6 +77,8 @@
         cover: each.cover ?? null,
         duration: Number(each.duration) || 0,
         vip: Boolean(each.vip),
+        albumId: each.albumId ?? null,
+        mixSongId: each.mixSongId ?? null,
       }))
     if (!list.length) return
     queue = list
@@ -123,6 +126,8 @@
         album: playing.album ?? '',
         cover: playing.cover ?? null,
         duration,
+        albumId: playing.albumId ?? null,
+        mixSongId: playing.mixSongId ?? null,
       },
       playing: !element.paused && !element.ended,
       loading: element.readyState < 3 && !element.paused,

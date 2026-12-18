@@ -418,16 +418,23 @@ fn answer(id: u32, question: &Question, session: Result<Option<crate::kugou_clou
             .map(|tracks| answer.daily = Some(tracks)),
     };
     if let Err(said) = read {
+        log!("[kugou music] {said}");
         answer.said = Some(said);
     }
     answer
 }
 
 /// A KuGou request's client: Windows' own TLS (schannel), named explicitly — ureq's default provider is
-/// rustls, which this build leaves off (its `native-tls` feature is the one enabled).
+/// rustls, which this build leaves off (its `native-tls` feature is the one enabled) — trusting the system's
+/// root certificates (ureq's default, webpki's, schannel can't verify with).
 pub(crate) fn client() -> ureq::Agent {
     ureq::Agent::config_builder()
-        .tls_config(ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).build())
+        .tls_config(
+            ureq::tls::TlsConfig::builder()
+                .provider(ureq::tls::TlsProvider::NativeTls)
+                .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+                .build(),
+        )
         .build()
         .into()
 }
@@ -686,7 +693,10 @@ mod tests {
     fn speaks_https_through_windows_tls() {
         // ureq's default provider is rustls, which this build leaves out: an https request panicked
         // instead of failing ("uri scheme is https, provider is Rustls but feature is not enabled").
-        assert_eq!(client().config().tls_config().provider(), ureq::tls::TlsProvider::NativeTls);
+        let tls = client().config().tls_config().clone();
+        assert_eq!(tls.provider(), ureq::tls::TlsProvider::NativeTls);
+        // And the system's roots, not the webpki ones ureq defaults to (schannel found none of those).
+        assert!(matches!(tls.root_certs(), ureq::tls::RootCerts::PlatformVerifier));
     }
 
     #[test]

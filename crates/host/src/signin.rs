@@ -90,11 +90,11 @@ pub const SPOTIFY_SIGN_UP: Site = Site {
     page_says: None,
 };
 
-/// QQ Music's sign-in: its own page (the QR code is on it, in the player's bar), on its own profile, so the
-/// page it plays in is signed in once the window is closed. The page doesn't come back to a different one, so
-/// there is no address to wait for: signed in or not is read from the page itself (`qq_music.js`).
+/// QQ Music's sign-in: its home page, where signing in is a dialog its own "登录" link opens (QQ's login frame,
+/// the QR code in it); the page's script presses that link until the dialog shows (`qq_music_sign_in.js`).
+/// It stays on its own page, so there is no address to wait for: signed in or not is read from the page itself.
 pub const QQ_MUSIC: Site = Site {
-    sign_in: "https://y.qq.com/portal/login.html",
+    sign_in: "https://y.qq.com/",
     title: "Sign in to QQ Music - WestPlay",
     home: "https://y.qq.com/",
     not_yet: None,
@@ -119,7 +119,9 @@ pub const KUGOU: Site = Site {
     page_says: Some(include_str!("kugou_sign_in.js")),
 };
 const CLASS: windows::core::PCWSTR = w!("WestPlaySignIn");
-const SIZE: (i32, i32) = (520, 760);
+/// The window's size: the page laid out as a browser's (QQ Music's home runs to a desktop layout, its login
+/// link and dialog laid out for it), the QR codes whole.
+const SIZE: (i32, i32) = (1024, 720);
 /// Windows' message for the mouse leaving a window that asked to be told (its value, from WinUser.h).
 const WM_MOUSELEAVE: u32 = 0x02A3;
 

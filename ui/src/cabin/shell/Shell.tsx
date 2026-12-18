@@ -44,10 +44,13 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
   const strip = stripId && OEM_STRIPS[stripId]
   const layout = useLive((state) => state.screenLayout)
   const insets = strip ? frameInsets(strip.insets, layout) : NO_INSETS
+  // In the host the cabin page is the frame's 1920 x 1080; the companion's preview keeps the 1280 x 720 design
+  // it is shown at in its iframe (`onboarding/room.css`), its own coordinates (1280-based) for the lessons.
+  const frameScale = isInHost() ? SCREEN_SCALE : 1
   const style = {
     '--oem-left': `${insets.left}px`,
     '--oem-bottom': `${insets.bottom}px`,
-    '--ui-scale': profile.scale * SCREEN_SCALE,
+    '--ui-scale': profile.scale * frameScale,
     '--sidebar-icon-scale': profile.sidebarIcons ?? 1,
     '--sidebar-button-scale': profile.sidebarButtons ?? SIDEBAR_BUTTONS,
     // None: the stylesheet's own.
@@ -132,7 +135,7 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
       const sidebar = element.parentElement?.querySelector('.sidebar')
       const edge = parseFloat(getComputedStyle(element).getPropertyValue('--edge'))
       const sidebarRadius = sidebar ? parseFloat(getComputedStyle(sidebar).borderTopLeftRadius) : 0
-      const radius = (sidebarRadius + edge) * profile.scale * SCREEN_SCALE
+      const radius = (sidebarRadius + edge) * profile.scale * frameScale
       // The screen changes' root snapshot is cut to the same round corners (transitions.css): on <html>, where it
       // hangs, in page pixels.
       document.documentElement.style.setProperty('--carplay-corner', `${radius}px`)
@@ -147,7 +150,7 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
     const resized = new ResizeObserver(tell)
     resized.observe(element)
     return () => resized.disconnect()
-  }, [truckScreen, profile.scale, insets.left, insets.bottom])
+  }, [truckScreen, profile.scale, insets.left, insets.bottom, frameScale])
 
   return (
     <main className={`shell appearance-${appearance}`} style={style}>

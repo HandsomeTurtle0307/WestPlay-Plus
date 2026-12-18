@@ -7,6 +7,10 @@
   overflow: hidden;
   background: #0b0b0e;
   color: #f5f5f7;
+  /* Dark whatever the screen's appearance (its own colours, not the shell's): its fields' words and fill too. */
+  --text: #f5f5f7;
+  --text-dim: rgb(255 255 255 / 0.68);
+  --field: rgb(255 255 255 / 0.1);
 }
 
 /* --- Top: the tabs (or one page's name), back, sign in: one row ---------------------------------- */
