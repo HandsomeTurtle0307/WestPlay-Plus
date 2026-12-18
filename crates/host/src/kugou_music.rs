@@ -19,6 +19,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use base64::Engine as _;
 
 use crate::signin::{self, Progress, SignInWindow};
+use crate::speakers::{self, Equalizer, Head, Speaker};
 use crate::webview::{self, OffscreenWebView, Stage};
 
 /// KuGou Music's web player.
@@ -257,6 +258,8 @@ pub enum Report {
     Ready,
     Playback(Option<Box<Playback>>),
     State(State),
+    /// The music's spectrum, while the cab's Equalizer asks for it ([`speakers::read_spectrum`]).
+    Spectrum(Vec<u8>),
     /// Its sign-in window closed, signed in (`true`) or not.
     SignInWindow(bool),
 }
@@ -267,9 +270,50 @@ pub struct KuGouMusic {
     sign_in: RefCell<Option<SignInWindow>>,
     /// Put away (its app closed): its next `Start` loads its page again.
     idle: Cell<bool>,
+    /// What the page was told of the cab, sent again when it loads anew.
+    told: RefCell<Told>,
     /// Questions being read (a thread each: a request is a wait, and the host's own loop is the game's).
     asking: Sender<Answer>,
     answered: Receiver<Answer>,
+}
+
+/// What the host tells KuGou Music's page of the cab (never the cabin page's to send): the truck's speakers
+/// (`None`: as it is, a truck whose speakers aren't known), the driver's head, and the camera outside (its
+/// distance, metres; 0: not known). As the other players' (qq_music.rs).
+#[derive(Debug, PartialEq, serde::Serialize)]
+#[serde(tag = "action", rename_all = "camelCase")]
+enum Cab {
+    Speakers {
+        speakers: Option<Vec<Speaker>>,
+    },
+    Head {
+        #[serde(flatten)]
+        head: Head,
+    },
+    Outside {
+        on: bool,
+        distance: f32,
+    },
+    /// The player's tone (the cab's Settings › Sound): bass, mid and treble, dB each.
+    Equalizer {
+        #[serde(flatten)]
+        equalizer: Equalizer,
+    },
+    /// The music's spectrum wanted (the cab's Equalizer open) or not: the page says it as it plays.
+    Spectrum {
+        on: bool,
+    },
+}
+
+/// What the page was told last of the cab (sent again to a page that loaded anew).
+#[derive(Debug, Default)]
+struct Told {
+    speakers: Option<Option<Vec<Speaker>>>,
+    head: Option<Head>,
+    camera: Option<(bool, f32)>,
+    equalizer: Option<Equalizer>,
+    spectrum: Option<bool>,
+    messages: [Option<String>; 5],
 }
 
 impl KuGouMusic {
@@ -288,7 +332,64 @@ impl KuGouMusic {
         view.add_startup_script(concat!(include_str!("cab_sound.js"), "\n", include_str!("kugou_music.js")))?;
         view.navigate(HOME)?;
         let (asking, answered) = channel();
-        Ok(Self { view, sign_in: RefCell::new(None), idle: Cell::new(false), asking, answered })
+        Ok(Self {
+            view,
+            sign_in: RefCell::new(None),
+            idle: Cell::new(false),
+            told: RefCell::default(),
+            asking,
+            answered,
+        })
+    }
+
+    /// The truck's speakers (none: its sound plays as it is), the driver's head, and whether the camera is outside
+    /// the cab and how far (metres; 0: not known): the page is told the speakers as they change, the head as it moves,
+    /// the camera as it goes in or out or a quarter metre further, the tone as it's set and the spectrum as it's
+    /// wanted (as YouTube's: youtube.rs). What was told is kept, to be told again to a page that loads anew.
+    pub fn cab(
+        &self,
+        speakers: Option<&[Speaker]>,
+        head: Head,
+        outside: bool,
+        distance: f32,
+        equalizer: Equalizer,
+        spectrum: bool,
+    ) -> windows::core::Result<()> {
+        let mut told = self.told.borrow_mut();
+        // The head first: the speakers' loudness is set from where it is as they're placed.
+        if told.head != Some(head) && head.is_sound() {
+            told.head = Some(head);
+            let message = serde_json::to_string(&Cab::Head { head }).unwrap_or_default();
+            told.messages[1] = Some(message.clone());
+            self.view.post_json(&message)?;
+        }
+        if told.speakers.as_ref().map(Option::as_deref) != Some(speakers) {
+            let speakers = speakers.map(<[_]>::to_vec);
+            told.speakers = Some(speakers.clone());
+            let message = serde_json::to_string(&Cab::Speakers { speakers }).unwrap_or_default();
+            told.messages[0] = Some(message.clone());
+            self.view.post_json(&message)?;
+        }
+        let camera = (outside, if outside { (distance * 4.0).round() / 4.0 } else { 0.0 });
+        if told.camera != Some(camera) && camera.1.is_finite() {
+            told.camera = Some(camera);
+            let message = serde_json::to_string(&Cab::Outside { on: camera.0, distance: camera.1 }).unwrap_or_default();
+            told.messages[2] = Some(message.clone());
+            self.view.post_json(&message)?;
+        }
+        if told.equalizer != Some(equalizer) {
+            told.equalizer = Some(equalizer);
+            let message = serde_json::to_string(&Cab::Equalizer { equalizer }).unwrap_or_default();
+            told.messages[3] = Some(message.clone());
+            self.view.post_json(&message)?;
+        }
+        if told.spectrum != Some(spectrum) {
+            told.spectrum = Some(spectrum);
+            let message = serde_json::to_string(&Cab::Spectrum { on: spectrum }).unwrap_or_default();
+            told.messages[4] = Some(message.clone());
+            self.view.post_json(&message)?;
+        }
+        Ok(())
     }
 
     pub fn command(&self, command: &Command) -> windows::core::Result<()> {
@@ -373,8 +474,28 @@ impl KuGouMusic {
             reports.push(Report::SignInWindow(progress == Progress::SignedIn));
         }
         for said in self.view.take_page_messages() {
+            if let Some(bars) = speakers::read_spectrum(&said) {
+                reports.push(Report::Spectrum(bars));
+                continue;
+            }
+            // What the truck's speakers made of its sound, for the log (and only that, short: as QQ Music's).
+            if let Ok(value) = serde_json::from_str::<serde_json::Value>(&said)
+                && let Some(words) = value.get("speakers").and_then(serde_json::Value::as_str)
+            {
+                let known = words == "no media element found" || words.starts_with("through the speakers (");
+                if known && words.len() <= 60 {
+                    log!("[kugou music] speakers: {words}");
+                }
+                continue;
+            }
             match serde_json::from_str::<Message>(&said) {
-                Ok(Message::Ready) => reports.push(Report::Ready),
+                Ok(Message::Ready) => {
+                    // A page loaded anew: the cab as it is (speakers, head, camera).
+                    for told in self.told.borrow().messages.iter().flatten() {
+                        let _ = self.view.post_json(told);
+                    }
+                    reports.push(Report::Ready)
+                }
                 Ok(Message::Playback { playback }) => reports.push(Report::Playback(playback.map(Box::new))),
                 Ok(Message::State { signed_in, playing }) => reports.push(Report::State(State { signed_in, playing })),
                 Err(_) => {}

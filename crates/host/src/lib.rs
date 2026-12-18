@@ -6,8 +6,8 @@
 #[macro_use]
 pub mod log;
 mod apple_music;
-pub mod browser;
 mod brightness;
+pub mod browser;
 mod camera;
 mod capture;
 mod cursor;
@@ -15,8 +15,12 @@ pub mod customize;
 pub mod fitted;
 mod game_settings;
 mod gpu;
+#[cfg(test)]
+mod gpu_contention;
 pub mod graphics;
 mod handover;
+mod kugou_cloudlist;
+mod kugou_music;
 mod lyrics;
 mod map_process;
 pub mod maps;
@@ -26,17 +30,13 @@ mod planner;
 mod play_log;
 mod player;
 mod pointer;
+mod qq_music;
 pub mod route;
 mod route_change;
 mod safari;
-#[cfg(test)]
-mod gpu_contention;
 pub mod settings;
 mod signin;
 pub mod speakers;
-mod qq_music;
-mod kugou_music;
-mod kugou_cloudlist;
 mod spotify;
 pub mod startup;
 mod typing;
@@ -365,13 +365,8 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
     let mut screen_light = 1.0;
     // Where the page is on the frame (`westplay_shared::page_place`): the whole frame until a screen asks for another
     // shape, or a bus's Gps part for its glass.
-    let mut page_place = westplay_shared::PagePlace {
-        left: 0,
-        top: 0,
-        width: config.width,
-        rows: config.height,
-        height: config.height,
-    };
+    let mut page_place =
+        westplay_shared::PagePlace { left: 0, top: 0, width: config.width, rows: config.height, height: config.height };
     let mut pointer = Pointer::new(config.width, config.height);
     // The screen's cursor, drawn into the frames the game takes (cursor.rs), and whether the page was last told the
     // host draws it (`None`: not told since it loaded).
@@ -468,6 +463,8 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
     let mut kugou_music: Option<kugou_music::KuGouMusic> = None;
     let mut kugou_music_state: Option<kugou_music::State> = None;
     let mut kugou_music_playback: Option<String> = None;
+    // What its page last said of its playing (for the log: whether it plays, and why not).
+    let mut kugou_music_playing: Option<(bool, Option<String>)> = None;
     let mut kugou_music_signing_in = false;
     // Apple Music's web player, the same way.
     let mut apple_music: Option<apple_music::AppleMusic> = None;
@@ -1140,7 +1137,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                     }
                 }
                 Some(PageMessage::KugouMusic { command }) => {
-                    if kugou_music.is_none() && matches!(command, kugou_music::Command::Pause | kugou_music::Command::Stop) {
+                    if kugou_music.is_none()
+                        && matches!(command, kugou_music::Command::Pause | kugou_music::Command::Stop)
+                    {
                         // Nothing to pause or put away: KuGou Music isn't running.
                     } else if let Some(player) = start_kugou_music(&mut kugou_music, &stage, &config) {
                         let _ = player.command(&command);
@@ -1148,6 +1147,7 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                         if matches!(command, kugou_music::Command::Stop) {
                             kugou_music_state = None;
                             kugou_music_playback = None;
+                            kugou_music_playing = None;
                             let _ = webview.post_json(&kugou_music::state_message(None));
                             let _ = webview.post_json(&kugou_music::playback_message(None));
                         }
@@ -1176,7 +1176,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 Some(PageMessage::Player { command }) => {
                     if music_player.is_none() && matches!(command, music_folder::Command::Pause) {
                         // Nothing to pause: Player's player isn't running.
-                    } else if let Some(player) = start_music_player(&mut music_player, &stage, &config, music_dir.as_deref()) {
+                    } else if let Some(player) =
+                        start_music_player(&mut music_player, &stage, &config, music_dir.as_deref())
+                    {
                         let _ = player.command(&command);
                     }
                 }
@@ -1547,6 +1549,7 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 }
                 kugou_music_state = None;
                 kugou_music_playback = None;
+                kugou_music_playing = None;
                 status.kugou_music_signed_in = None;
                 status.kugou_music_signing_in = false;
                 kugou_music_signing_in = false;
@@ -1575,6 +1578,28 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             let message = kugou_music::playback_message(playback.as_deref());
                             let _ = webview.post_json(&message);
                             kugou_music_playback = Some(message);
+                            let now = playback.as_deref().map(|playing| (playing.playing, playing.said.clone()));
+                            if now != kugou_music_playing {
+                                match &now {
+                                    Some((true, _)) => {
+                                        let title = playback
+                                            .as_deref()
+                                            .and_then(|p| p.track.as_ref())
+                                            .map(|track| track.title.as_str())
+                                            .unwrap_or("");
+                                        log!("[kugou music] playing: {title}");
+                                    }
+                                    Some((false, said)) => log!(
+                                        "[kugou music] not playing{}",
+                                        said.as_deref().map(|said| format!(": {said}")).unwrap_or_default()
+                                    ),
+                                    None => log!("[kugou music] no playback"),
+                                }
+                                kugou_music_playing = now;
+                            }
+                        }
+                        kugou_music::Report::Spectrum(bars) => {
+                            let _ = webview.post_json(&speakers::spectrum_message(&bars));
                         }
                         // Its sign-in window closed: the page again, signed in or not (it says which itself).
                         kugou_music::Report::SignInWindow(signed_in) => {
@@ -1975,6 +2000,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
             }
             if let Some(player) = &qq_music {
+                let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+            }
+            if let Some(player) = &kugou_music {
                 let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
             }
             if let Some(player) = &music_player {

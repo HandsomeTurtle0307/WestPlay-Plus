@@ -63,9 +63,12 @@ impl Session {
 struct CloudTrack {
     track: Track,
     file_id: Option<String>,
+    /// The song's place in the list (KuGou's `sort`): the list's own order puts the smaller sort first (the newest
+    /// "I like" song is 0, as the app lists them), while the API hands its pages over oldest first.
+    sort: Option<f64>,
 }
 
-/// The signed-in account's "I like" songs, in the list's own order.
+/// The signed-in account's "I like" songs, in the list's own order (the newest first, as the app lists them).
 pub fn favorites(session: &Session) -> Result<Vec<Track>, String> {
     let list_id = favorite_list_id(session)?;
     read_tracks(session, &list_id).map(|tracks| tracks.into_iter().map(|song| song.track).collect())
@@ -202,10 +205,22 @@ fn read_tracks(session: &Session, list_id: &str) -> Result<Vec<CloudTrack>, Stri
         tracks.extend(songs.iter().filter_map(track_of_cloud));
         let total = number_at(&answer["data"], &["count"]).map(|count| count as usize);
         if songs.is_empty() || songs.len() < PAGE || total.is_some_and(|total| seen >= total) {
+            in_list_order(&mut tracks);
             return Ok(tracks);
         }
     }
     Err("酷狗收藏歌曲超过当前可读取上限。".to_string())
+}
+
+/// The list's own order: the smaller `sort` first (the newest song is 0, as KuGou's app lists them); the API's
+/// pages come oldest first. Songs without one keep their place after those that have, in the API's order.
+fn in_list_order(tracks: &mut [CloudTrack]) {
+    tracks.sort_by(|a, b| match (a.sort, b.sort) {
+        (Some(a), Some(b)) => a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal),
+        (Some(_), None) => std::cmp::Ordering::Less,
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (None, None) => std::cmp::Ordering::Equal,
+    });
 }
 
 /// A KuGou request, `router` choosing the service: the JSON `data` body, signed with the account's cookies
@@ -321,6 +336,7 @@ fn track_of_cloud(song: &Value) -> Option<CloudTrack> {
             mix_song_id: number_at(song, &["mixsongid", "mix_song_id", "MixSongID"]).map(|number| number as u64),
         },
         file_id: string_at(song, &["fileid", "file_id"]),
+        sort: number_at(song, &["sort"]),
     })
 }
 
@@ -574,5 +590,20 @@ mod tests {
         let lists = array_at(&answer, &[&["data", "info"]]).unwrap();
         let liked = lists.iter().find(|list| number_at(list, &["is_def"]).is_some_and(|kind| kind as i64 == 2));
         assert_eq!(liked.and_then(|list| string_at(list, &["listid"])).as_deref(), Some("9"));
+    }
+
+    #[test]
+    fn puts_the_list_in_its_own_order_newest_first() {
+        let make = |id: &str, sort: Option<f64>| CloudTrack {
+            track: Track { id: id.to_string(), ..Track::default() },
+            file_id: None,
+            sort,
+        };
+        // As the API hands them over: oldest first, sort counting down from the list's length.
+        let mut tracks =
+            vec![make("old", Some(2.0)), make("middle", Some(1.0)), make("new", Some(0.0)), make("unsorted", None)];
+        in_list_order(&mut tracks);
+        let ids: Vec<&str> = tracks.iter().map(|song| song.track.id.as_str()).collect();
+        assert_eq!(ids, ["new", "middle", "old", "unsorted"]);
     }
 }

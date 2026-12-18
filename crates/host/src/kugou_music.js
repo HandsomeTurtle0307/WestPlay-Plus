@@ -62,8 +62,11 @@
     keep()
     const playing = song()
     if (!playing) return
-    // The page asks for the song by its hash and album (without the album it says it can't play it).
-    location.href = `https://www.kugou.com/song/#hash=${encodeURIComponent(playing.id)}&album_id=${encodeURIComponent(playing.albumId ?? '')}`
+    // The page asks for the song by its hash and album (without the album it says it can't play it). Its own
+    // player doesn't follow a hash change (a page loaded with another song's hash stays on the old song), so
+    // every song is a page load: a query that changes with it makes one even from another song's page.
+    const url = `https://www.kugou.com/song/?play=${Date.now()}#hash=${encodeURIComponent(playing.id)}&album_id=${encodeURIComponent(playing.albumId ?? '')}`
+    location.href = url
   }
 
   const start = async ({ songs, at }) => {
@@ -117,6 +120,8 @@
       post({ type: 'playback', playback: null })
       return
     }
+    // A song that is sounding isn't one that can't play (a play() asked as the page started it is interrupted).
+    if (!element.paused) trouble = ''
     const duration = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : playing.duration
     const playback = {
       track: {
@@ -218,7 +223,24 @@
   // --- The truck's speakers -----------------------------------------------------------------------
 
   const cab = window.westplayCabSound?.(() => media(), post)
-  if (cab) setInterval(() => cab.tick(), 250)
+  // What the cab's speakers are making of the page's sound (the host's log; as QQ Music's).
+  let saidCab = ''
+  const tellCab = () => {
+    const found = media()
+    const levels = cab?.level()
+    const now = levels
+      ? `through the speakers (${found?.tagName.toLowerCase() ?? 'media'})`
+      : found
+        ? ''
+        : 'no media element found'
+    if (now && now !== saidCab) post({ speakers: (saidCab = now) })
+  }
+  if (cab) {
+    setInterval(() => {
+      cab.tick()
+      tellCab()
+    }, 250)
+  }
   const CAB = {
     speakers: (data) => cab?.speakers(data.speakers),
     head: (data) => cab?.head(data),
@@ -245,10 +267,20 @@
       report()
       return
     }
-    if (element.paused) element.play().catch(() => (trouble = 'unplayable'))
     for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'volumechange']) {
       element.addEventListener(name, () => report())
     }
+    // The page's own player starts the song; a play() asked while it does is interrupted (that's not a song
+    // that can't play). Only a song still paused after a moment is asked again, and said so if that won't play.
+    await sleep(1200)
+    if (element.paused) {
+      try {
+        await element.play()
+      } catch (error) {
+        if (error?.name !== 'AbortError') trouble = 'unplayable'
+      }
+    }
+    if (!element.paused) trouble = ''
     report()
   }
 
