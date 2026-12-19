@@ -38,3 +38,7 @@ dist/
 /.cargo-home/
 /.npm-cache/
 /.tmp/
+
+# Local convenience launchers for this PC, kept out of the repository
+/release.bat
+/run-westplay.cmd
