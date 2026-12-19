@@ -36,6 +36,11 @@
   let trouble = ''
 
   const song = () => (index >= 0 && index < queue.length ? queue[index] : null)
+  // Whether the app asked for the sound now: KuGou's own page sometimes pauses the element right after it
+  // was asked to play (resuming after the game paused, a camera cut), leaving it stopped for good; while
+  // this is true the player is asked to play again. A pause the app asked for clears it.
+  let wantPlaying = Boolean(song())
+  let lastResume = 0
 
   // --- Its page's player --------------------------------------------------------------------------
 
@@ -59,6 +64,7 @@
   const open = (at) => {
     index = at
     trouble = ''
+    wantPlaying = true
     keep()
     const playing = song()
     if (!playing) return
@@ -179,11 +185,15 @@
   const CONTROLS = {
     play: async (data) => {
       if (data.songs) return start(data)
+      wantPlaying = true
       const element = media()
       if (element) return element.play().catch(() => {})
       if (song()) return open(index)
     },
-    pause: async () => media()?.pause(),
+    pause: async () => {
+      wantPlaying = false
+      media()?.pause()
+    },
     next: async () => next(),
     previous: async () => previous(),
     seek: async ({ seconds }) => {
@@ -194,7 +204,7 @@
       const element = media()
       if (!element) return
       const share = Math.max(0, Math.min(1, Number(percent) / 100))
-      element.muted = share === 0
+      // Only the level: flipping `muted` on at zero (the fades' start) made KuGou's page stop the song.
       element.volume = share
     },
     shuffle: async ({ on }) => {
@@ -270,6 +280,15 @@
     for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'volumechange']) {
       element.addEventListener(name, () => report())
     }
+    // The app asked for it, and KuGou's player paused it on its own (it does so a moment after a play()
+    // asked from outside): asked again, as long as the app wants it playing.
+    element.addEventListener('pause', () => {
+      if (!wantPlaying || element.ended) return
+      setTimeout(() => {
+        if (wantPlaying && element.paused && !element.ended) element.play().catch(() => {})
+      }, 150)
+    })
+    wantPlaying = true
     // The page's own player starts the song; a play() asked while it does is interrupted (that's not a song
     // that can't play). Only a song still paused after a moment is asked again, and said so if that won't play.
     await sleep(1200)
@@ -290,5 +309,15 @@
   setInterval(() => {
     report()
     tellState()
+    // A song the app wants playing that is paused and not ended (the page stopped it, or a resume was cut
+    // off): asked again, at most once a second, until it sounds.
+    const element = media()
+    if (wantPlaying && element && element.paused && !element.ended) {
+      const now = Date.now()
+      if (now - lastResume >= 800) {
+        lastResume = now
+        element.play().catch(() => {})
+      }
+    }
   }, 1000)
 })()
