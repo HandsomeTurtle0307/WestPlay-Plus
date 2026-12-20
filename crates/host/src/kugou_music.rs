@@ -223,6 +223,9 @@ pub struct Answer {
 pub struct Playback {
     pub track: Option<Track>,
     pub playing: bool,
+    /// The song played to its end (`playing` false with this: nothing more to play unless the page moves on).
+    #[serde(default)]
+    pub ended: bool,
     pub loading: bool,
     pub position: f64,
     pub duration: f64,

@@ -466,6 +466,17 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
     // What its page last said of its playing (for the log: whether it plays, and why not).
     let mut kugou_music_playing: Option<(bool, Option<String>)> = None;
     let mut kugou_music_signing_in = false;
+    // Whether the app asked each page to play, and since when the page says it is stopped (a pause or a resume
+    // it didn't come back from). A hidden page's own timers are throttled by the browser, so the host asks
+    // again, on its own clock, until it plays (or the app pauses it). Likewise whether the song is over.
+    let mut kugou_music_wants_playing = false;
+    let mut kugou_music_stopped_since: Option<Instant> = None;
+    let mut kugou_music_ended = false;
+    let mut kugou_music_retry_at: Option<Instant> = None;
+    let mut qq_music_wants_playing = false;
+    let mut qq_music_stopped_since: Option<Instant> = None;
+    let mut qq_music_ended = false;
+    let mut qq_music_retry_at: Option<Instant> = None;
     // Apple Music's web player, the same way.
     let mut apple_music: Option<apple_music::AppleMusic> = None;
     let mut apple_music_state: Option<apple_music::State> = None;
@@ -1125,6 +1136,14 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                     if qq_music.is_none() && matches!(command, qq_music::Command::Pause | qq_music::Command::Stop) {
                         // Nothing to pause or put away: QQ Music isn't running.
                     } else if let Some(player) = start_qq_music(&mut qq_music, &stage, &config) {
+                        match &command {
+                            qq_music::Command::Play { .. } => qq_music_wants_playing = true,
+                            qq_music::Command::Pause | qq_music::Command::Stop => {
+                                qq_music_wants_playing = false;
+                                qq_music_stopped_since = None;
+                            }
+                            _ => {}
+                        }
                         let _ = player.command(&command);
                         // Put away: its page is gone, so nothing of it plays any more (said to the app here:
                         // a page that isn't there says nothing itself).
@@ -1142,6 +1161,14 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                     {
                         // Nothing to pause or put away: KuGou Music isn't running.
                     } else if let Some(player) = start_kugou_music(&mut kugou_music, &stage, &config) {
+                        match &command {
+                            kugou_music::Command::Play { .. } => kugou_music_wants_playing = true,
+                            kugou_music::Command::Pause | kugou_music::Command::Stop => {
+                                kugou_music_wants_playing = false;
+                                kugou_music_stopped_since = None;
+                            }
+                            _ => {}
+                        }
                         let _ = player.command(&command);
                         // Put away: its page is gone, so nothing of it plays any more.
                         if matches!(command, kugou_music::Command::Stop) {
@@ -1488,6 +1515,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 }
                 qq_music_state = None;
                 qq_music_playback = None;
+                qq_music_wants_playing = false;
+                qq_music_stopped_since = None;
+                qq_music_retry_at = None;
                 status.qq_music_signed_in = None;
                 status.qq_music_signing_in = false;
                 qq_music_signing_in = false;
@@ -1522,6 +1552,16 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             let message = qq_music::playback_message(playback.as_deref());
                             let _ = webview.post_json(&message);
                             qq_music_playback = Some(message);
+                            let stopped = playback.as_deref().is_some_and(|p| {
+                                p.track.is_some() && !p.playing && !p.loading && !p.ended && p.said.is_none()
+                            });
+                            qq_music_ended = playback.as_deref().is_some_and(|p| p.ended);
+                            if stopped {
+                                qq_music_stopped_since.get_or_insert_with(Instant::now);
+                            } else {
+                                qq_music_stopped_since = None;
+                                qq_music_retry_at = None;
+                            }
                         }
                         // An answer to the app's question: its own to read, and not kept.
                         qq_music::Report::Answer(answer) => {
@@ -1531,6 +1571,23 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 }
                 if state_changed {
                     let _ = webview.post_json(&qq_music::state_message(qq_music_state.as_ref()));
+                }
+                // The app asked it to play, and it stopped (not by the app's Pause, the song not ended): asked
+                // again on the host's own clock (a hidden page's timers are throttled where the page's are).
+                let nudge = qq_music_wants_playing
+                    && !qq_music_ended
+                    && qq_music_stopped_since.is_some_and(|since| {
+                        let now = Instant::now();
+                        now.duration_since(since) >= Duration::from_millis(400)
+                            && qq_music_retry_at.is_none_or(|at| now >= at)
+                    });
+                if nudge {
+                    let first = qq_music_retry_at.is_none();
+                    qq_music_retry_at = Some(Instant::now() + Duration::from_millis(800));
+                    if first {
+                        log!("[qq music] stopped while the app wants it playing: asked to play again");
+                    }
+                    let _ = player.command(&qq_music::Command::Play { songs: None, at: None });
                 }
             }
         }
@@ -1550,6 +1607,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 kugou_music_state = None;
                 kugou_music_playback = None;
                 kugou_music_playing = None;
+                kugou_music_wants_playing = false;
+                kugou_music_stopped_since = None;
+                kugou_music_retry_at = None;
                 status.kugou_music_signed_in = None;
                 status.kugou_music_signing_in = false;
                 kugou_music_signing_in = false;
@@ -1578,6 +1638,16 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             let message = kugou_music::playback_message(playback.as_deref());
                             let _ = webview.post_json(&message);
                             kugou_music_playback = Some(message);
+                            let stopped = playback.as_deref().is_some_and(|p| {
+                                p.track.is_some() && !p.playing && !p.loading && !p.ended && p.said.is_none()
+                            });
+                            kugou_music_ended = playback.as_deref().is_some_and(|p| p.ended);
+                            if stopped {
+                                kugou_music_stopped_since.get_or_insert_with(Instant::now);
+                            } else {
+                                kugou_music_stopped_since = None;
+                                kugou_music_retry_at = None;
+                            }
                             let now = playback.as_deref().map(|playing| (playing.playing, playing.said.clone()));
                             if now != kugou_music_playing {
                                 match &now {
@@ -1614,6 +1684,23 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 }
                 if state_changed {
                     let _ = webview.post_json(&kugou_music::state_message(kugou_music_state.as_ref()));
+                }
+                // The app asked it to play, and it stopped (not by the app's Pause, the song not ended): asked
+                // again on the host's own clock (a hidden page's timers are throttled where the page's are).
+                let nudge = kugou_music_wants_playing
+                    && !kugou_music_ended
+                    && kugou_music_stopped_since.is_some_and(|since| {
+                        let now = Instant::now();
+                        now.duration_since(since) >= Duration::from_millis(400)
+                            && kugou_music_retry_at.is_none_or(|at| now >= at)
+                    });
+                if nudge {
+                    let first = kugou_music_retry_at.is_none();
+                    kugou_music_retry_at = Some(Instant::now() + Duration::from_millis(800));
+                    if first {
+                        log!("[kugou music] stopped while the app wants it playing: asked to play again");
+                    }
+                    let _ = player.command(&kugou_music::Command::Play { songs: None, at: None });
                 }
             }
         }

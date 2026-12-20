@@ -569,7 +569,22 @@
     if (!list.length) return
     queue = list
     own.muted = false
-    await playAt(Math.max(0, Math.min(Number(at) || 0, list.length - 1)))
+    const first = Math.max(0, Math.min(Number(at) || 0, list.length - 1))
+    await playAt(shuffle ? shuffledFrom(first) : first)
+  }
+
+  // Shuffled: the song at `at` first, the rest dealt in a new order after it (`at` the queue's new first).
+  const shuffledFrom = (at) => {
+    if (!shuffle || queue.length < 2) return at
+    const first = queue[at]
+    if (!first) return at
+    const rest = queue.filter((_, where) => where !== at)
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[rest[i], rest[j]] = [rest[j], rest[i]]
+    }
+    queue = [first, ...rest]
+    return 0
   }
 
   const next = async () => {
@@ -577,7 +592,7 @@
     if (repeat === 'one') return playAt(index)
     const at = index + 1
     if (at < queue.length) return playAt(at)
-    if (repeat === 'all') return playAt(0)
+    if (repeat === 'all') return playAt(shuffle ? shuffledFrom(0) : 0)
   }
 
   const previous = async () => {
@@ -714,6 +729,7 @@
             color: song_.color ?? null,
           },
           playing,
+          ended: Boolean(media.ended),
           loading: media.readyState < 3 && playing,
           position: media.currentTime,
           duration,
@@ -808,16 +824,7 @@
     shuffle: async ({ on }) => {
       shuffle = Boolean(on)
       // Shuffled, the queue is dealt again, the song playing first.
-      if (shuffle && queue.length > 1 && index >= 0) {
-        const song = queue[index]
-        const rest = queue.filter((_, at) => at !== index)
-        for (let i = rest.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1))
-          ;[rest[i], rest[j]] = [rest[j], rest[i]]
-        }
-        queue = [song, ...rest]
-        index = 0
-      }
+      if (shuffle && queue.length > 1 && index >= 0) index = shuffledFrom(index)
       step()
     },
     repeat: async ({ mode }) => {

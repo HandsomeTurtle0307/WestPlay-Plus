@@ -59,6 +59,8 @@
     }
     return null
   }
+  // Whether the wait for its player is over (the page loaded, no song element: a new play opens it again).
+  let mediaWaitOver = false
 
   // A song's page, opened in this window: the page's own player, which is the one that can play it.
   const open = (at) => {
@@ -91,15 +93,43 @@
       }))
     if (!list.length) return
     queue = list
-    open(Math.max(0, Math.min(Number(at) || 0, list.length - 1)))
+    const first = Math.max(0, Math.min(Number(at) || 0, list.length - 1))
+    open(shuffle ? shuffledFrom(first) : first)
+  }
+
+  // Shuffled: the song at `at` first, the rest dealt in a new order after it (`at` the queue's new first).
+  const shuffledFrom = (at) => {
+    if (!shuffle || queue.length < 2) return at
+    const first = queue[at]
+    if (!first) return at
+    const rest = queue.filter((_, where) => where !== at)
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[rest[i], rest[j]] = [rest[j], rest[i]]
+    }
+    queue = [first, ...rest]
+    return 0
   }
 
   const next = () => {
-    if (!queue.length) return
-    if (repeat === 'one') return open(index)
+    if (!queue.length) return false
+    if (repeat === 'one') {
+      open(index)
+      return true
+    }
     const at = index + 1
-    if (at < queue.length) return open(at)
-    if (repeat === 'all') return open(0)
+    if (at < queue.length) {
+      open(at)
+      return true
+    }
+    if (repeat === 'all') {
+      open(shuffle ? shuffledFrom(0) : 0)
+      return true
+    }
+    // The list's end, it doesn't repeat: nothing more to play.
+    wantPlaying = false
+    report()
+    return false
   }
 
   const previous = () => {
@@ -141,6 +171,7 @@
         mixSongId: playing.mixSongId ?? null,
       },
       playing: !element.paused && !element.ended,
+      ended: element.ended,
       loading: element.readyState < 3 && !element.paused,
       position: element.currentTime,
       duration,
@@ -187,8 +218,16 @@
       if (data.songs) return start(data)
       wantPlaying = true
       const element = media()
-      if (element) return element.play().catch(() => {})
-      if (song()) return open(index)
+      if (element) {
+        return element.play().catch((error) => {
+          if (error?.name !== 'AbortError') {
+            trouble = 'unplayable'
+            report()
+          }
+        })
+      }
+      // Still loading its player: the page's own start will play it (opening it again would reload it).
+      if (song() && mediaWaitOver) return open(index)
     },
     pause: async () => {
       wantPlaying = false
@@ -209,16 +248,7 @@
     },
     shuffle: async ({ on }) => {
       shuffle = Boolean(on)
-      if (shuffle && queue.length > 1 && index >= 0) {
-        const playing = queue[index]
-        const rest = queue.filter((_, at) => at !== index)
-        for (let i = rest.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1))
-          ;[rest[i], rest[j]] = [rest[j], rest[i]]
-        }
-        queue = [playing, ...rest]
-        index = 0
-      }
+      if (shuffle && queue.length > 1 && index >= 0) index = shuffledFrom(index)
       keep()
       report()
     },
@@ -272,6 +302,7 @@
     // page's own player is asked as its own press would).
     if (!song()) return
     const element = await waitForMedia()
+    mediaWaitOver = true
     if (!element) {
       trouble = 'unplayable'
       report()
@@ -280,6 +311,10 @@
     for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'volumechange']) {
       element.addEventListener(name, () => report())
     }
+    // The song done: on to the next the queue has (a new page, which starts it), or quiet at the list's end.
+    element.addEventListener('ended', () => {
+      if (wantPlaying) next()
+    })
     // The app asked for it, and KuGou's player paused it on its own (it does so a moment after a play()
     // asked from outside): asked again, as long as the app wants it playing.
     element.addEventListener('pause', () => {
