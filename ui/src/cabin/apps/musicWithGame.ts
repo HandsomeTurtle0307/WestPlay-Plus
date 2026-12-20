@@ -41,14 +41,28 @@ function isOff(): boolean {
   return power.observed && power.phase === 'off'
 }
 
-/** Pauses `player` with the game, and stops it as the truck's electrics go off, from now on. Returns the
- * function that stops it. */
+/** Pauses `player` with the game, and stops it as the truck's electrics go off: a song playing here when they
+ * cut is picked up again once they're back and the screen has booted (`on`); the game closed, or a pause the
+ * player chose, leaves it stopped. Returns the function that stops it. */
 export function pauseMusicWithGame(player: MusicPlayer): () => void {
   let paused = false
+  /** Electrics cut while it played here: the song picks up where it left as the screen is back on. */
+  let afterPower = false
+  const resumeAfterPower = () => {
+    if (!afterPower || isOff() || useCabin.getState().power.phase !== 'on' || isAway(useLive.getState())) return
+    afterPower = false
+    paused = false
+    playAndFadeIn(player)
+  }
   const game = useLive.subscribe((live, before) => {
     const away = isAway(live)
     const wasAway = isAway(before)
     if (away === wasAway) return
+    // The screen is back on with the electrics, and the game isn't holding it paused: it plays on.
+    if (!away && afterPower && useCabin.getState().power.phase === 'on') {
+      resumeAfterPower()
+      return
+    }
     const action = withGame(away, wasAway, player.playingHere(), paused, !isOff())
     if (action === 'pause') {
       fadeOutAndPause(player)
@@ -59,10 +73,21 @@ export function pauseMusicWithGame(player: MusicPlayer): () => void {
     if (!away) paused = false
   })
   const power = useCabin.subscribe((cabin, before) => {
-    if (!poweredOff(before.power.phase === 'off', cabin.power.phase === 'off')) return
-    // Whatever it's doing, at once (no fade: owner 2026-10-21), and not played on after.
-    if (player.playingHere()) player.pauseHere()
-    paused = false
+    if (poweredOff(before.power.phase === 'off', cabin.power.phase === 'off')) {
+      // Whatever it's doing, at once (no fade: owner 2026-10-21). Only a song that was playing here when
+      // the electrics cut is picked up again as they come back; the game closing isn't the electrics (its
+      // web players close with it: nothing stays to pick up).
+      const electrics = useLive.getState().telemetry !== null
+      if (player.playingHere()) {
+        player.pauseHere()
+        afterPower = electrics
+      } else {
+        afterPower = false
+      }
+      paused = false
+      return
+    }
+    resumeAfterPower()
   })
   // Nothing plays while they're off: music that starts playing here then is paused as it starts.
   const dark = player.subscribe((started) => {
