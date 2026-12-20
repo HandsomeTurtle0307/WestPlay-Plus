@@ -18,6 +18,18 @@ import {
   useYouTubeMusicSource,
 } from '../apps/youtubeMusic/youtubeMusic'
 import { playOrPause as playOrPausePlayer, skip as skipPlayer, usePlayer, usePlayerSource } from '../apps/player/player'
+import {
+  playOrPause as playOrPauseQqMusic,
+  skip as skipQqMusic,
+  useQqMusic,
+  useQqMusicSource,
+} from '../apps/qqMusic/qqMusic'
+import {
+  playOrPause as playOrPauseKugouMusic,
+  skip as skipKugouMusic,
+  useKugouMusic,
+  useKugouMusicSource,
+} from '../apps/kugouMusic/kugouMusic'
 import type { MediaAction, MediaSource } from '../../shared/media'
 import { useLook } from '../state/hooks'
 import { go, useCabin } from '../state/store'
@@ -33,21 +45,62 @@ import { cabClock } from '../../shared/host'
 
 /**
  * Now Playing: what plays, the video YouTube plays first (VideoWidget), then the Spotify app's music, then
- * Apple Music's (the Music app), then YouTube Music's, then Player's; nothing playing, what played last
- * (nowPlaying.ts); none of them with anything, Not Playing. Turned off in Settings, its room goes to the others.
+ * Apple Music's (the Music app), then YouTube Music's, QQ Music's, KuGou Music's, then Player's; nothing
+ * playing, what played last (nowPlaying.ts); none of them with anything, Not Playing. Turned off in Settings,
+ * its room goes to the others.
  */
 export function NowPlayingWidget() {
   const shown = useCabin((state) => state.dashboardWidgets.nowPlaying)
-  const { showing, spotify, appleMusic, youtubeMusic, player } = useNowPlaying()
+  const { showing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, player } = useNowPlaying()
   return (
     <div className={`widget-slot${shown ? ' open' : ''}`}>
       {shown && showing === 'video' && <VideoWidget />}
       {shown && showing === 'spotify' && spotify && <SpotifyWidget spotify={spotify} />}
       {shown && showing === 'appleMusic' && appleMusic && <AppleMusicWidget appleMusic={appleMusic} />}
       {shown && showing === 'youtubeMusic' && youtubeMusic && <YouTubeMusicWidget youtubeMusic={youtubeMusic} />}
+      {shown && showing === 'qqMusic' && qqMusic && <QqMusicWidget qqMusic={qqMusic} />}
+      {shown && showing === 'kugouMusic' && kugouMusic && <KugouMusicWidget kugouMusic={kugouMusic} />}
       {shown && showing === 'player' && player && <PlayerWidget player={player} />}
       {shown && showing === null && <MusicWidget source={null} artwork={null} onControl={() => {}} />}
     </div>
+  )
+}
+
+/** QQ Music's music: what plays, its controls, opening QQ Music on Now Playing. */
+function QqMusicWidget({ qqMusic }: { qqMusic: NonNullable<ReturnType<typeof useQqMusicSource>> }) {
+  return (
+    <MusicWidget
+      source={qqMusic.source}
+      artwork={qqMusic.artwork}
+      onOpen={() => {
+        useQqMusic.setState({ nowPlaying: true })
+        go({ type: 'openApp', app: 'qqMusic' })
+      }}
+      onControl={(action) => {
+        if (action === 'playPause') playOrPauseQqMusic()
+        else if (action === 'next') skipQqMusic(1)
+        else if (action === 'previous') skipQqMusic(-1)
+      }}
+    />
+  )
+}
+
+/** KuGou Music's music: what plays, its controls, opening KuGou Music on Now Playing. */
+function KugouMusicWidget({ kugouMusic }: { kugouMusic: NonNullable<ReturnType<typeof useKugouMusicSource>> }) {
+  return (
+    <MusicWidget
+      source={kugouMusic.source}
+      artwork={kugouMusic.artwork}
+      onOpen={() => {
+        useKugouMusic.setState({ nowPlaying: true })
+        go({ type: 'openApp', app: 'kugouMusic' })
+      }}
+      onControl={(action) => {
+        if (action === 'playPause') playOrPauseKugouMusic()
+        else if (action === 'next') skipKugouMusic(1)
+        else if (action === 'previous') skipKugouMusic(-1)
+      }}
+    />
   )
 }
 

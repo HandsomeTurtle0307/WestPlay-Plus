@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 
 import {
@@ -16,6 +16,7 @@ import {
   type KugouMusicSections,
   type KugouMusicTrack,
 } from '../../../shared/host'
+import type { MediaSource } from '../../../shared/media'
 import { createAsking } from '../asking'
 import { positionOf } from '../music/time'
 import { previewAnswer } from './preview'
@@ -446,4 +447,31 @@ export function useNow(running: boolean): number {
     return () => clearInterval(timer)
   }, [running])
   return performance.now()
+}
+
+/** What KuGou Music plays, as the Dashboard's Now Playing shows it (and the Equalizer's track row). */
+export function useKugouMusicSource(): { source: MediaSource; artwork: string | null } | null {
+  const playback = useKugouMusic((state) => state.playback)
+  return useMemo(() => {
+    const track = playback?.track
+    if (!playback || !track) return null
+    return {
+      source: {
+        id: 'westplay-kugou-music',
+        service: 'kugouMusic',
+        title: track.title,
+        artist: track.artist,
+        album: track.album,
+        artwork: null,
+        status: playback.playing && !playback.loading ? 'playing' : 'paused',
+        positionMs: playback.position * 1000,
+        positionAt: Math.round(performance.timeOrigin + playback.at),
+        durationMs: (playback.duration || track.duration) * 1000,
+        controls: { playPause: true, next: true, previous: true, shuffle: true, repeat: true },
+        shuffle: playback.shuffle,
+        repeat: playback.repeat === 'one' ? 'track' : playback.repeat === 'all' ? 'list' : 'off',
+      },
+      artwork: track.cover,
+    }
+  }, [playback])
 }
