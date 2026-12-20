@@ -18,6 +18,7 @@ export const SCREEN_LAYOUT_IDS = [
   'ob-gps',
   'scania-touring',
   'man-lions-24',
+  'renault-etech-t',
 ] as const
 
 export type ScreenLayoutId = (typeof SCREEN_LAYOUT_IDS)[number]

@@ -103,6 +103,7 @@ const SHOWN_PARTS: &[(&str, ShownPart)] = &[
     ("daf-2021", ShownPart { left: 0.0025, right: 0.9975, top: 0.0, bottom: 1.0 }),
     ("iveco-sway", ShownPart { left: 0.0025, right: 0.9975, top: 0.0, bottom: 1.0 }),
     ("renault-t-2024", ShownPart { left: 0.005, right: 0.995, top: 0.005, bottom: 0.995 }),
+    ("renault-etech-t", ShownPart { left: 0.005, right: 0.995, top: 0.005, bottom: 0.995 }),
     ("volvo-fh", ShownPart { left: 0.0054, right: 0.9946, top: 0.0055, bottom: 0.9945 }),
 ];
 

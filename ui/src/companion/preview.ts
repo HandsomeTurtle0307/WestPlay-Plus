@@ -252,6 +252,7 @@ const CHECK: GameCheck = {
     { id: 'scania-smart-dash', name: 'Scania S and R - Smart Dash', fit: 'ready', fromMod: false },
     { id: 'iveco-sway', name: 'Iveco S-Way', fit: 'ready', fromMod: false },
     { id: 'renault-t-2024', name: 'Renault T (2024)', fit: 'ready', fromMod: false },
+    { id: 'renault-etech-t', name: 'Renault Trucks E-Tech T', fit: 'ready', fromMod: false },
     { id: 'volvo-fh-2021', name: 'Volvo FH (2021)', fit: 'ready', fromMod: false },
     { id: 'volvo-fh-2024', name: 'Volvo FH (2024)', fit: 'ready', fromMod: false },
     { id: 'scania-touring', name: 'Scania Touring', fit: 'ready', fromMod: false },

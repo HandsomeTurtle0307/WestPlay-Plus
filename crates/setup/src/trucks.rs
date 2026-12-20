@@ -5,7 +5,8 @@
 //! From the game's own definitions (1.61): most trucks' interiors name the stock `/ui/gps.sii` (`generic`,
 //! the Scania S and R with their 7" screen among them); the DAF 2021 (XF, XG, XG+) names
 //! `daf_2021_gps.sii`; the Scania S and R's Smart Dash interior (`interior/computers_2025.sui`)
-//! `scania_2025_gps.sii`; the Renault T's 2024 interior `renault_t_2024_gps.sii`; the Iveco S-Way's
+//! `scania_2025_gps.sii`; the Renault T's 2024 interior `renault_t_2024_gps.sii`; the Renault Trucks E-Tech T's
+//! `renault_etech_t_gps.sii` (its DLC); the Iveco S-Way's
 //! `iveco_sway_ic10_gps.sii` (its UK interiors' `iveco_sway_ic10_gps_mph.sii`).
 
 use westplay_mapdata::files::GameFiles;
@@ -80,6 +81,12 @@ pub const TRUCKS: &[Truck] = &[
         name: "Renault T (2024)",
         source: Source::Game("renault.t"),
         layout: Some("renault-t-2024"),
+    },
+    Truck {
+        id: "renault-etech-t",
+        name: "Renault Trucks E-Tech T",
+        source: Source::Game("renault.etech_t"),
+        layout: Some("renault-etech-t"),
     },
     Truck {
         id: "volvo-fh-2021",
@@ -336,6 +343,19 @@ mod tests {
         assert_eq!(of("any-truck-tablet"), Fit::Ready);
         // None of ETS2's.
         assert!(fits.iter().all(|(truck, _)| !truck.id.starts_with("daf-")));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_e_tech_t_is_supported_with_its_own_screen_layout() {
+        let (files, root) = game_with(&["renault.etech_t", "renault.t"]);
+        let fits = fit(Kind::Ets2, &files, &["renault-t-2024", "renault-etech-t"], &[], &[]);
+        let of = |id: &str| fits.iter().find(|(truck, _)| truck.id == id).unwrap().1;
+        assert_eq!(of("renault-t-2024"), Fit::Ready);
+        assert_eq!(of("renault-etech-t"), Fit::Ready);
+        // Its screen's script isn't patched (its DLC not in this game's files): not yet.
+        let without = fit(Kind::Ets2, &files, &["renault-t-2024"], &[], &[]);
+        assert_eq!(without.iter().find(|(truck, _)| truck.id == "renault-etech-t").unwrap().1, Fit::NotYet);
         let _ = std::fs::remove_dir_all(&root);
     }
 }

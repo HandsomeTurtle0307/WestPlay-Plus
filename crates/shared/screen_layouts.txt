@@ -40,3 +40,6 @@ ob-gps            ui/dashboard/gps.dlc_toys.sii
 # 512 x 256 surface the mod draws at 1024 x 512, of which their displays show the whole.
 scania-touring    ui/dashboard/scania_touring_23_gps.sii
 man-lions-24      ui/dashboard/man_lions_24_gps.sii
+# Renault Trucks E-Tech T (the Renault Trucks E-Tech T DLC): its own script, the 2024 Renault T's interior moved
+# into the E-Tech's own model (its display the same 0.5%-99.5% of the screen on every side, 16:9).
+renault-etech-t   ui/dashboard/renault_etech_t_gps.sii
