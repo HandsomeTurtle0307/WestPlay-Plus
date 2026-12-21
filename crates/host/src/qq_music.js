@@ -464,6 +464,15 @@
   let index = -1
   let shuffle = false
   let repeat = 'off'
+  // What the app asked of its page's player: play or pause. A pause that comes while the next song's address
+  // is still being fetched holds that song stopped (it doesn't start under a paused game or a muted cab). The
+  // list finished (its last song ended, nothing more to play) until a new song plays: the host then stops
+  // asking it to resume. `awaiting`: the song asked for is being fetched and readied (the app shows it loading).
+  let wanted = false
+  let done = false
+  let awaiting = false
+  /** Each ask counts: an address or a play that answered after a newer ask is dropped (not played over it). */
+  let asks = 0
 
   // Its address for a song: the one its own player would have played (a key, then the file). Its API has
   // moved that key's method once already, so both are asked.
@@ -521,35 +530,53 @@
   }
 
   const playAt = async (at) => {
+    const token = ++asks
     index = at
     trouble = ''
+    done = false
+    wanted = true
+    awaiting = true
+    // The old sound stops at once: the app is told the next song is coming, not left showing the old one.
+    own.pause()
+    step()
     let playing = null
     try {
       playing = await ready(at)
     } catch (error) {
+      if (token !== asks) return
       const said = String(error?.message)
       trouble = said === 'signin' || said === 'subscription' ? said : 'unplayable'
     }
+    if (token !== asks) return
     if (!playing) {
+      awaiting = false
       // Nothing to play: the element silenced, and the page's own player too (the cab is to be told of the song
       // it asked for, which can't play — not of something else the page happened to be playing).
       own.pause()
       own.removeAttribute('src')
       pausePage()
-      report()
+      step()
       return
     }
     // One sound at a time: the page's own player paused first (a song played on y.qq.com itself would
     // otherwise still be sounding under this one).
     pausePage()
     own.src = playing.url
+    if (!wanted) {
+      awaiting = false
+      step()
+      return
+    }
     try {
       await own.play()
-    } catch {
-      trouble = 'unplayable'
+    } catch (error) {
+      if (token !== asks) return
+      if (error?.name !== 'AbortError') trouble = 'unplayable'
     }
+    if (token !== asks) return
+    awaiting = false
     tint(at)
-    report()
+    step()
   }
 
   // The songs as the app has them (its page's lists, which it alone knows the names of).
@@ -593,6 +620,13 @@
     const at = index + 1
     if (at < queue.length) return playAt(at)
     if (repeat === 'all') return playAt(shuffle ? shuffledFrom(0) : 0)
+    // The list's end, it doesn't repeat: the song played to its end, nothing more to play. A Next pressed
+    // while the last song still plays leaves it playing.
+    if (own.ended) {
+      done = true
+      wanted = false
+      step()
+    }
   }
 
   const previous = async () => {
@@ -730,12 +764,13 @@
           },
           playing,
           ended: Boolean(media.ended),
-          loading: media.readyState < 3 && playing,
-          position: media.currentTime,
+          loading: awaiting || (media.readyState < 3 && playing),
+          position: awaiting ? 0 : media.currentTime,
           duration,
           volume: media.muted ? 0 : Math.round(media.volume * 100),
           shuffle,
           repeat,
+          done,
           queue: queue.length,
           index,
           // Why it can't play, when it can't: the cab says so instead of showing a song never started.
@@ -745,21 +780,17 @@
     // Said as it changes, and every second while it plays (the position the app can't guess: a song may
     // start again at the same second, and the app would keep its own count).
     const key = playback
-      ? `${playback.playing}:${Math.round(playback.position)}:${playback.volume}:${playback.track.title}:${playback.track.artist}:${trouble}`
+      ? `${playback.playing}:${playback.ended}:${playback.loading}:${done}:${Math.round(playback.position)}:${playback.volume}:${playback.track.title}:${playback.track.artist}:${trouble}`
       : 'none'
     if (key === told.playback) return
     told.playback = key
     post({ playback })
   }
 
-  let ticking = false
+  // Said at once (the report itself drops what hasn't changed): a timer here ran late on a hidden page
+  // (the browser holds a hidden page's timers to about one a second), so a pause or a new song showed late.
   function step() {
-    if (ticking) return
-    ticking = true
-    setTimeout(() => {
-      ticking = false
-      report()
-    }, 60)
+    report()
   }
 
   // --- The app's commands -------------------------------------------------------------------------
@@ -784,17 +815,29 @@
     // A song (or a list, from one of it): the app's own player.
     play: async (data) => {
       if (data.songs) return start(data)
+      wanted = true
+      done = false
       if (ownSong()) {
         // The page's own player paused first: one sound at a time.
         pausePage()
         own.muted = false
-        return own.play().catch(() => {})
+        // The song's address is still being fetched: that ask plays it when it's ready.
+        if (awaiting) return
+        // Never fetched, or its address went bad (an expired link, a dropped connection): asked for anew.
+        if (!own.src) return playAt(index)
+        try {
+          await own.play()
+        } catch (error) {
+          if (error?.name !== 'AbortError') return playAt(index)
+        }
+        return
       }
       const media = pageElement()
       if (!media) return press(['[class*="btn_big_play"]'], ['播放'])
       await media.play().catch(() => press(['[class*="btn_big_play"]'], ['播放']))
     },
     pause: async () => {
+      wanted = false
       if (ownSong()) {
         own.pause()
         return
@@ -816,7 +859,9 @@
       const media = element()
       if (!media) return
       const share = Math.max(0, Math.min(1, Number(percent) / 100))
-      media.muted = share === 0
+      // Only the level: `muted` at zero (a fade's end, a fade in's start) made its report say it wasn't
+      // playing, and the app asked it to play again mid-fade.
+      media.muted = false
       media.volume = share
     },
     // The cab's fades go through `volume` (the level itself, as the other players' `sendVolume`): a fade of

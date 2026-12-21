@@ -36,10 +36,17 @@
   let trouble = ''
 
   const song = () => (index >= 0 && index < queue.length ? queue[index] : null)
+  // A song's page (what `open` loads): only there its player runs. The home page shares the session, and
+  // a song kept there isn't one for it to start.
+  const onSongPage = () =>
+    Boolean(song()) && (location.pathname.startsWith('/song') || /(^|[#&?])hash=/.test(location.href))
   // Whether the app asked for the sound now: KuGou's own page sometimes pauses the element right after it
   // was asked to play (resuming after the game paused, a camera cut), leaving it stopped for good; while
   // this is true the player is asked to play again. A pause the app asked for clears it.
-  let wantPlaying = Boolean(song())
+  let wantPlaying = false
+  // The list finished (its last song ended, nothing more to play) until a song plays again: the host then
+  // stops asking it to play.
+  let done = false
   let lastResume = 0
 
   // --- Its page's player --------------------------------------------------------------------------
@@ -66,6 +73,7 @@
   const open = (at) => {
     index = at
     trouble = ''
+    done = false
     wantPlaying = true
     keep()
     const playing = song()
@@ -126,9 +134,13 @@
       open(shuffle ? shuffledFrom(0) : 0)
       return true
     }
-    // The list's end, it doesn't repeat: nothing more to play.
-    wantPlaying = false
-    report()
+    // The list's end, it doesn't repeat: nothing more to play. A Next pressed while the last song still
+    // plays leaves it playing (it's only done when that song played to its end).
+    if (media()?.ended) {
+      done = true
+      wantPlaying = false
+      report()
+    }
     return false
   }
 
@@ -173,6 +185,7 @@
       playing: !element.paused && !element.ended,
       ended: element.ended,
       loading: element.readyState < 3 && !element.paused,
+      done,
       position: element.currentTime,
       duration,
       volume: element.muted ? 0 : Math.round(element.volume * 100),
@@ -182,7 +195,7 @@
       index,
       said: trouble || undefined,
     }
-    const key = `${playback.playing}:${Math.round(playback.position)}:${playback.volume}:${playing.title}:${trouble}`
+    const key = `${playback.playing}:${playback.ended}:${playback.loading}:${done}:${Math.round(playback.position)}:${playback.volume}:${playing.title}:${trouble}`
     if (key === told) return
     told = key
     post({ type: 'playback', playback })
@@ -216,15 +229,27 @@
   const CONTROLS = {
     play: async (data) => {
       if (data.songs) return start(data)
+      // Only a song's page has a song's player; the home page runs none of this.
+      if (!onSongPage()) return
       wantPlaying = true
+      done = false
       const element = media()
       if (element) {
-        return element.play().catch((error) => {
+        // Once its own page gave a song that can't play, the address it held is no good: a page loaded
+        // anew asks for it afresh (pressing play again recovers it, as a song picked again does).
+        if (trouble === 'unplayable') {
+          trouble = ''
+          return open(index)
+        }
+        try {
+          await element.play()
+        } catch (error) {
           if (error?.name !== 'AbortError') {
             trouble = 'unplayable'
             report()
           }
-        })
+        }
+        return
       }
       // Still loading its player: the page's own start will play it (opening it again would reload it).
       if (song() && mediaWaitOver) return open(index)
@@ -299,8 +324,10 @@
   const begin = async () => {
     post({ ready: true })
     // A song's page, opened for the song the app asked for: its player starts it (no gesture of ours: the
-    // page's own player is asked as its own press would).
-    if (!song()) return
+    // page's own player is asked as its own press would). The home page keeps the session but plays nothing.
+    if (!onSongPage()) return
+    // What the app wants (play or pause) the host tells it again as the page says it's ready: a Pause that
+    // came while this page was loading is the one that counts (nothing plays under a paused game).
     const element = await waitForMedia()
     mediaWaitOver = true
     if (!element) {
@@ -323,11 +350,10 @@
         if (wantPlaying && element.paused && !element.ended) element.play().catch(() => {})
       }, 150)
     })
-    wantPlaying = true
     // The page's own player starts the song; a play() asked while it does is interrupted (that's not a song
     // that can't play). Only a song still paused after a moment is asked again, and said so if that won't play.
     await sleep(1200)
-    if (element.paused) {
+    if (element.paused && wantPlaying) {
       try {
         await element.play()
       } catch (error) {
@@ -347,7 +373,7 @@
     // A song the app wants playing that is paused and not ended (the page stopped it, or a resume was cut
     // off): asked again, at most once a second, until it sounds.
     const element = media()
-    if (wantPlaying && element && element.paused && !element.ended) {
+    if (wantPlaying && onSongPage() && element && element.paused && !element.ended) {
       const now = Date.now()
       if (now - lastResume >= 800) {
         lastResume = now

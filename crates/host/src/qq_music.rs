@@ -241,6 +241,9 @@ pub struct Playback {
     /// The song played to its end (`playing` false with this: nothing more to play unless the page moves on).
     #[serde(default)]
     pub ended: bool,
+    /// The whole list played out, it doesn't repeat: nothing more to play until another song starts.
+    #[serde(default)]
+    pub done: bool,
     /// Asked to play, the sound not yet there: the app counts no time.
     pub loading: bool,
     pub position: f64,
@@ -449,6 +452,7 @@ impl QQMusic {
                     for told in self.told.borrow().messages.iter().flatten() {
                         let _ = self.view.post_json(told);
                     }
+                    reports.push(Report::Ready);
                 }
                 Some(Message::Speakers(said)) => log!("[qq music] speakers: {said}"),
                 Some(Message::State(state)) => reports.push(Report::State(state)),
@@ -474,6 +478,8 @@ impl QQMusic {
 /// What QQ Music's page says (`qq_music.js`).
 #[derive(Debug, PartialEq)]
 pub enum Report {
+    /// Its page loaded anew: it's told the cab again, and the app's play or pause as it is now.
+    Ready,
     State(State),
     Playback(Option<Box<Playback>>),
     Answer(Box<Answer>),

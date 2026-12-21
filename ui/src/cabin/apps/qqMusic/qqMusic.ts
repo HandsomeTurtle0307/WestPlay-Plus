@@ -158,6 +158,7 @@ export function receivePlayback(playback: QqMusicPlayback | null): void {
   }
   const now = performance.now()
   const duration = playback.duration > 0 ? playback.duration : (playback.track?.duration ?? 0)
+  const before = useQqMusic.getState().playback
   const savedVolume = keptVolume()
   const volume = savedVolume ?? playback.volume
   useQqMusic.setState({
@@ -176,7 +177,12 @@ export function receivePlayback(playback: QqMusicPlayback | null): void {
       said: playback.said ?? null,
     },
   })
-  if (savedVolume !== null && playback.volume !== savedVolume) qqMusic({ action: 'volume', percent: savedVolume })
+  // The kept level is put back once per song (its own element starts at full): not on every report, which
+  // undid the fades with the game (and left the app asking for its level over and over).
+  const fresh = !before || before.track?.id !== playback.track?.id
+  if (fresh && savedVolume !== null && playback.volume !== savedVolume) {
+    qqMusic({ action: 'volume', percent: savedVolume })
+  }
 }
 
 // --- Its questions ----------------------------------------------------------------------------------------

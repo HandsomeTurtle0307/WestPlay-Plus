@@ -226,6 +226,9 @@ pub struct Playback {
     /// The song played to its end (`playing` false with this: nothing more to play unless the page moves on).
     #[serde(default)]
     pub ended: bool,
+    /// The whole list played out, it doesn't repeat: nothing more to play until another song starts.
+    #[serde(default)]
+    pub done: bool,
     pub loading: bool,
     pub position: f64,
     pub duration: f64,
