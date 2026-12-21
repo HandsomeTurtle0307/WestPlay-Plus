@@ -991,6 +991,8 @@
 }
 
 .yt-widget-volume {
+  /* Not stretched by the foot's column: its own row, as tall as its parts. */
+  flex: none;
   padding: 0 8px;
   color: #fff;
   --vol-fg: #fff;
@@ -1058,6 +1060,51 @@
 .yt-widget-full svg {
   width: 26px;
   height: 26px;
+}
+
+/* A narrow or short widget column (dashboard.css): the title one line and the controls and volume smaller, so
+   they all fit in the overlay (with the volume added, the full sizes could run past a short card). */
+@container widgets (max-width: 300px) or (max-height: 520px) {
+  .yt-widget-title {
+    font-size: calc(16px * var(--text-scale, 1));
+    -webkit-line-clamp: 1;
+  }
+
+  .yt-widget-foot {
+    gap: 4px;
+  }
+
+  .shell .yt-widget-controls button,
+  .shell .yt-widget-full {
+    width: 44px;
+    height: 44px;
+  }
+
+  .shell .yt-widget-controls button.main {
+    width: 52px;
+    height: 52px;
+  }
+
+  .yt-widget-controls button svg,
+  .yt-widget-controls button.main svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .yt-widget-full svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .yt-widget-volume .volume-slider-mute {
+    width: 30px;
+    height: 30px;
+  }
+
+  .yt-widget-volume .volume-slider-mute svg {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 /* The player's side of the top bar: Sign in (YouTube's blue, outlined), or their picture and its menu. */

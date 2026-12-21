@@ -22,15 +22,18 @@ export function VideoWidget() {
   const muted = useYouTube((store) => store.muted)
   const [controls, setControls] = useState(false)
   const [touched, setTouched] = useState(0)
+  // The volume bar held: the controls stay while it's dragged (they would otherwise go by themselves, taking
+  // it away mid-drag).
+  const [grabbing, setGrabbing] = useState(false)
   const touch = () => {
     setControls(true)
     setTouched((n) => n + 1)
   }
   useEffect(() => {
-    if (!controls || !playing) return
+    if (!controls || !playing || grabbing) return
     const timer = setTimeout(() => setControls(false), CONTROLS_MS)
     return () => clearTimeout(timer)
-  }, [controls, playing, touched])
+  }, [controls, playing, touched, grabbing])
 
   return (
     <article className="widget now-playing yt-widget" aria-label={current?.title}>
@@ -98,6 +101,7 @@ export function VideoWidget() {
                   label={text.youtube.volume}
                   muteLabel={text.player.mute}
                   unmuteLabel={text.player.unmute}
+                  onGrab={setGrabbing}
                 />
               </div>
               <button

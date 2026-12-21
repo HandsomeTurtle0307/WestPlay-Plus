@@ -30,6 +30,7 @@ export function VolumeSlider({
   unmuteLabel,
   className = '',
   step = 0.05,
+  onGrab,
 }: {
   /** 0 to 1. */
   volume: number
@@ -43,6 +44,9 @@ export function VolumeSlider({
   className?: string
   /** How far a step key (the arrows) moves it; 5% as the keybinds do. */
   step?: number
+  /** The bar taken hold of (true) and let go (false): where it sits in something that goes away by itself (the
+   * video widget's controls), it stays while it's dragged. */
+  onGrab?(grabbed: boolean): void
 }) {
   const bar = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -88,6 +92,7 @@ export function VolumeSlider({
           if (event.button !== 0) return
           event.currentTarget.setPointerCapture(event.pointerId)
           setDragging(true)
+          onGrab?.(true)
           onChange(shareAt(bar.current!, event))
         }}
         onPointerMove={(event) => {
@@ -98,8 +103,12 @@ export function VolumeSlider({
           if (!dragging) return
           onChange(shareAt(bar.current!, event), true)
           setDragging(false)
+          onGrab?.(false)
         }}
-        onPointerCancel={() => setDragging(false)}
+        onPointerCancel={() => {
+          setDragging(false)
+          onGrab?.(false)
+        }}
       >
         <span className="volume-slider-fill" />
       </div>
