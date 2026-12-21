@@ -41,6 +41,9 @@ export interface Words {
   position: string
   resume: string
   volume: string
+  /** The speaker: mutes it, or brings the last volume back. */
+  mute: string
+  unmute: string
   /** How many songs a list holds: `12 songs`. */
   songs(count: number): string
   playAll: string
@@ -108,6 +111,8 @@ const ENGLISH: Words = {
   position: 'Playback position',
   resume: 'Keep Playing',
   volume: 'Volume',
+  mute: 'Mute',
+  unmute: 'Unmute',
   songs: (count) => `${count} ${count === 1 ? 'song' : 'songs'}`,
   playAll: '▶ Play All',
   hotSongs: (count) => `${count} popular`,
@@ -166,6 +171,8 @@ const SIMPLIFIED: Partial<Words> = {
   position: '播放进度',
   resume: '继续播放',
   volume: '音量',
+  mute: '静音',
+  unmute: '取消静音',
   songs: (count) => `${count} 首`,
   playAll: '▶ 播放全部',
   hotSongs: (count) => `${count} 首热门`,
@@ -224,6 +231,8 @@ const TRADITIONAL: Partial<Words> = {
   position: '播放進度',
   resume: '繼續播放',
   volume: '音量',
+  mute: '靜音',
+  unmute: '取消靜音',
   songs: (count) => `${count} 首`,
   playAll: '▶ 播放全部',
   hotSongs: (count) => `${count} 首熱門`,

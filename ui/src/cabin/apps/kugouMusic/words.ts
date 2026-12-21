@@ -19,6 +19,9 @@ export interface Words {
   position: string
   resume: string
   volume: string
+  /** The speaker: mutes it, or brings the last volume back. */
+  mute: string
+  unmute: string
   pause: string
   play: string
   next: string
@@ -78,6 +81,8 @@ const ENGLISH: Words = {
   position: 'Playback position',
   resume: 'Resume',
   volume: 'Volume',
+  mute: 'Mute',
+  unmute: 'Unmute',
   pause: 'Pause',
   play: 'Play',
   next: 'Next',
@@ -130,6 +135,8 @@ const SIMPLIFIED: Partial<Words> = {
   position: '播放进度',
   resume: '继续播放',
   volume: '音量',
+  mute: '静音',
+  unmute: '取消静音',
   pause: '暂停',
   play: '播放',
   next: '下一首',
@@ -182,6 +189,8 @@ const TRADITIONAL: Partial<Words> = {
   position: '播放進度',
   resume: '繼續播放',
   volume: '音量',
+  mute: '靜音',
+  unmute: '取消靜音',
   pause: '暫停',
   play: '播放',
   next: '下一首',

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { go } from '../../state/store'
 import { useText } from '../../state/text'
+import { VolumeSlider } from '../VolumeSlider'
 import { FullScreenGlyph, NextGlyph, PauseGlyph, PlayGlyph, PreviousGlyph } from './glyphs'
 import { OverVideo, VideoHole } from './VideoHole'
-import { comingUp, command, nextVideo, play, positionNow, previousVideo, useYouTube } from './youtube'
+import { comingUp, command, nextVideo, play, positionNow, previousVideo, setVolume, useYouTube } from './youtube'
 
 /** How long the controls stay after the last press, ms. */
 const CONTROLS_MS = 3000
@@ -17,6 +18,8 @@ export function VideoWidget() {
   const current = useYouTube((store) => store.current)
   const playing = useYouTube((store) => store.state?.state === 1 && store.state.video === store.current?.video)
   const hasNext = useYouTube((store) => comingUp(store).length > 0)
+  const volume = useYouTube((store) => store.volume)
+  const muted = useYouTube((store) => store.muted)
   const [controls, setControls] = useState(false)
   const [touched, setTouched] = useState(0)
   const touch = () => {
@@ -45,42 +48,57 @@ export function VideoWidget() {
           {controls && current && (
             <>
               <span className="yt-widget-title">{current.title}</span>
-              <div className="yt-widget-controls">
-                <button
-                  type="button"
-                  aria-label={text.previous}
-                  onClick={() => {
+              <div className="yt-widget-foot">
+                <div className="yt-widget-controls">
+                  <button
+                    type="button"
+                    aria-label={text.previous}
+                    onClick={() => {
+                      touch()
+                      const before = previousVideo()
+                      if (positionNow() > 5 || !before) command({ action: 'seek', seconds: 0 })
+                      else play(before, false)
+                    }}
+                  >
+                    <PreviousGlyph />
+                  </button>
+                  <button
+                    type="button"
+                    className="main"
+                    aria-label={playing ? text.pause : text.play}
+                    onClick={() => {
+                      touch()
+                      command({ action: playing ? 'pause' : 'play' })
+                    }}
+                  >
+                    {playing ? <PauseGlyph /> : <PlayGlyph />}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={text.next}
+                    disabled={!hasNext}
+                    onClick={() => {
+                      touch()
+                      const next = nextVideo()
+                      if (next) play(next, false)
+                    }}
+                  >
+                    <NextGlyph />
+                  </button>
+                </div>
+                {/* With the controls, as they are: over the video only while they're up (not shown on it all
+                    the time, as a music app's Now Playing has its own). A press keeps them up while it's dragged. */}
+                <VolumeSlider
+                  className="yt-widget-volume"
+                  volume={muted ? 0 : volume / 100}
+                  onChange={(share) => {
                     touch()
-                    const before = previousVideo()
-                    if (positionNow() > 5 || !before) command({ action: 'seek', seconds: 0 })
-                    else play(before, false)
+                    setVolume(Math.round(share * 100))
                   }}
-                >
-                  <PreviousGlyph />
-                </button>
-                <button
-                  type="button"
-                  className="main"
-                  aria-label={playing ? text.pause : text.play}
-                  onClick={() => {
-                    touch()
-                    command({ action: playing ? 'pause' : 'play' })
-                  }}
-                >
-                  {playing ? <PauseGlyph /> : <PlayGlyph />}
-                </button>
-                <button
-                  type="button"
-                  aria-label={text.next}
-                  disabled={!hasNext}
-                  onClick={() => {
-                    touch()
-                    const next = nextVideo()
-                    if (next) play(next, false)
-                  }}
-                >
-                  <NextGlyph />
-                </button>
+                  label={text.youtube.volume}
+                  muteLabel={text.player.mute}
+                  unmuteLabel={text.player.unmute}
+                />
               </div>
               <button
                 type="button"

@@ -2,6 +2,7 @@ import { type CSSProperties, useState } from 'react'
 
 import type { Lyrics, QqMusicLine } from '../../../shared/host'
 import { LyricsLines } from '../Lyrics'
+import { VolumeSlider } from '../VolumeSlider'
 import { positionOf } from '../music/time'
 import {
   ChevronDownGlyph,
@@ -174,18 +175,17 @@ export function NowPlaying() {
             {repeat === 'one' ? <RepeatOneGlyph size={15} /> : <RepeatGlyph size={15} />}
           </button>
         </div>
-        <label className="qm-volume">
+        <div className="qm-volume">
           <span>{words.volume}</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            aria-label={words.volume}
-            value={playback.volume ?? 100}
-            onChange={(event) => setVolume(Number(event.currentTarget.value) / 100, true)}
+          <VolumeSlider
+            volume={(playback.volume ?? 100) / 100}
+            onChange={(share) => setVolume(share, true)}
+            label={words.volume}
+            muteLabel={words.mute}
+            unmuteLabel={words.unmute}
           />
           <output>{playback.volume ?? 100}%</output>
-        </label>
+        </div>
         {playback.queue > 1 && (
           <div className="qm-queue-note">
             {playback.index + 1} / {playback.queue}

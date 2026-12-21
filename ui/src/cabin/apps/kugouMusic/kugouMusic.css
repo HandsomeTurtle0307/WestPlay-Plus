@@ -825,15 +825,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(100%, 360px);
+  width: min(100%, 380px);
   color: #a5a5b0;
   font-size: calc(12px * var(--text-scale, 1));
-}
-
-.kg-volume input {
-  flex: 1;
-  min-width: 0;
-  accent-color: #0062ff;
+  --vol-fg: #b9b9c4;
+  --vol-fill: #0062ff;
+  --vol-track: #26262e;
 }
 
 .kg-volume output {

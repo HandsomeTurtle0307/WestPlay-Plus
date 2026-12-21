@@ -983,6 +983,35 @@
   padding-right: 44px;
 }
 
+/* The controls and the volume, one under the other at the foot of the card. */
+.yt-widget-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yt-widget-volume {
+  padding: 0 8px;
+  color: #fff;
+  --vol-fg: #fff;
+  --vol-fill: #fff;
+  --vol-track: rgb(255 255 255 / 0.32);
+}
+
+.yt-widget-volume .volume-slider-mute {
+  width: 40px;
+  height: 40px;
+}
+
+.yt-widget-volume .volume-slider-mute svg {
+  width: 28px;
+  height: 28px;
+}
+
+.yt-widget-volume .volume-slider-bar {
+  height: 5px;
+}
+
 .yt-widget-controls {
   display: flex;
   align-items: center;

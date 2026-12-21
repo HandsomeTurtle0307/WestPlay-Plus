@@ -691,15 +691,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(100%, 360px);
+  width: min(100%, 380px);
   color: #a5a5b0;
   font-size: 12px;
-}
-
-.qm-volume input {
-  flex: 1;
-  min-width: 0;
-  accent-color: #31c27c;
+  --vol-fg: #b9b9c4;
+  --vol-fill: #31c27c;
+  --vol-track: #26262e;
 }
 
 .qm-volume output {

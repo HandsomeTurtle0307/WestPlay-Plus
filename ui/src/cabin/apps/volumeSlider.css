@@ -1,0 +1,84 @@
+/* The volume control shared by the cab's players (VolumeSlider.tsx): speaker, then a bar dragged to a level.
+   Each place brings its own colours: --vol-fg (speaker), --vol-fill (the level), --vol-track (the rest). */
+.volume-slider {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--vol-fg, currentColor);
+}
+
+.volume-slider-mute {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.volume-slider-mute svg {
+  width: 22px;
+  height: 22px;
+}
+
+.volume-slider-bar {
+  position: relative;
+  flex: 1;
+  min-width: 40px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vol-track, color-mix(in srgb, currentColor 26%, transparent));
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  transition: height 120ms ease;
+}
+
+/* A taller grip than the drawn line. */
+.volume-slider-bar::before {
+  content: '';
+  position: absolute;
+  inset: -14px 0;
+}
+
+.volume-slider.dragging .volume-slider-bar {
+  height: 9px;
+}
+
+.volume-slider-bar:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vol-fill, currentColor) 70%, transparent);
+}
+
+.volume-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--share, 0) * 100%);
+  border-radius: inherit;
+  background: var(--vol-fill, currentColor);
+}
+
+/* The knob at the level's end (a little past it: centred on the end of the fill). */
+.volume-slider-fill::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vol-fill, currentColor);
+  transform: translateY(-50%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transition: scale 120ms ease;
+}
+
+.volume-slider.dragging .volume-slider-fill::after {
+  scale: 1.3;
+}

@@ -1,3 +1,4 @@
+import { VolumeSlider } from '../VolumeSlider'
 import { positionOf } from '../music/time'
 import { ChevronDownGlyph, NextGlyph, PauseGlyph, PlayGlyph, PreviousGlyph, RepeatGlyph, RepeatOneGlyph, ShuffleGlyph } from './glyphs'
 import { Cover, clock } from './parts'
@@ -112,18 +113,17 @@ export function NowPlaying() {
             {repeat === 'one' ? <RepeatOneGlyph size={15} /> : <RepeatGlyph size={15} />}
           </button>
         </div>
-        <label className="kg-volume">
+        <div className="kg-volume">
           <span>{words.volume}</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            aria-label={words.volume}
-            value={playback.volume ?? 100}
-            onChange={(event) => setVolume(Number(event.currentTarget.value) / 100, true)}
+          <VolumeSlider
+            volume={(playback.volume ?? 100) / 100}
+            onChange={(share) => setVolume(share, true)}
+            label={words.volume}
+            muteLabel={words.mute}
+            unmuteLabel={words.unmute}
           />
           <output>{playback.volume ?? 100}%</output>
-        </label>
+        </div>
         {playback.queue > 1 && (
           <div className="kg-queue-note">
             {playback.index + 1} / {playback.queue}
