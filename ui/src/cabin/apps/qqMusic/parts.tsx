@@ -118,18 +118,14 @@ export function TrackRow({
   const place = ranked && at < 3 ? ` qm-song-at-${at + 1}` : ''
   return (
     <button className="qm-song" onClick={() => playFrom(tracks, track)}>
-      <span className={`qm-song-at${place}`}>{at + 1}</span>
+      {ranked && <span className={`qm-song-at${place}`}>{at + 1}</span>}
       <span className="qm-song-words">
         <span className="qm-song-title">
           {track.title}
           {track.vip && <span className="qm-song-vip">VIP</span>}
         </span>
-        <span className="qm-song-by">
-          {track.artist}
-          {track.album ? ` · ${track.album}` : ''}
-        </span>
+        <span className="qm-song-by">{track.artist}</span>
       </span>
-      <span className="qm-song-time">{clock(track.duration)}</span>
     </button>
   )
 }

@@ -128,18 +128,14 @@ export function TrackRow({
   return (
     <div className="kg-song-row">
       <button className="kg-song" onClick={() => playFrom(tracks, track)}>
-        <span className={`kg-song-at${place}`}>{at + 1}</span>
+        {ranked && <span className={`kg-song-at${place}`}>{at + 1}</span>}
         <span className="kg-song-words">
           <span className="kg-song-title">
             {track.title}
             {track.vip && <span className="kg-song-vip">VIP</span>}
           </span>
-          <span className="kg-song-by">
-            {track.artist}
-            {track.album ? ` · ${track.album}` : ''}
-          </span>
+          <span className="kg-song-by">{track.artist}</span>
         </span>
-        <span className="kg-song-time">{clock(track.duration)}</span>
       </button>
       <button
         className={`kg-favorite${saved ? ' kg-favorite-on' : ''}`}
@@ -148,7 +144,7 @@ export function TrackRow({
         disabled={saving}
         onClick={() => void saveFavorite(track, !saved)}
       >
-        <FavoriteGlyph size={18} active={saved} />
+        <FavoriteGlyph size={22} active={saved} />
       </button>
     </div>
   )

@@ -6,7 +6,6 @@ import { go } from '../../state/store'
 import { BackGlyph, NextGlyph, PauseGlyph, PlayGlyph } from './glyphs'
 import { NowPlaying } from './NowPlaying'
 import { Favorites, Home, Page } from './pages'
-import { clock } from './parts'
 import {
   goBack,
   keepKugouMusic,
@@ -72,7 +71,7 @@ export function KugouMusicApp() {
       <header className="kg-top">
         {top && (
           <button className="kg-back" aria-label={words.back} onClick={back}>
-            <BackGlyph size={18} />
+            <BackGlyph size={22} />
           </button>
         )}
         {tabBar ? (
@@ -143,7 +142,6 @@ export function KugouMusicApp() {
             <span className="kg-mini-title">{playback.track.title}</span>
             <span className="kg-mini-by">{playback.track.artist}</span>
           </span>
-          <span className="kg-mini-time">{clock(playback.duration)}</span>
           <span
             className="kg-mini-play"
             role="button"
@@ -153,7 +151,7 @@ export function KugouMusicApp() {
               playOrPause()
             }}
           >
-            {playback.playing ? <PauseGlyph size={14} /> : <PlayGlyph size={14} />}
+            {playback.playing ? <PauseGlyph size={18} /> : <PlayGlyph size={18} />}
           </span>
           <span
             className="kg-mini-next"
@@ -164,7 +162,7 @@ export function KugouMusicApp() {
               next()
             }}
           >
-            <NextGlyph size={14} />
+            <NextGlyph size={18} />
           </span>
         </button>
       )}

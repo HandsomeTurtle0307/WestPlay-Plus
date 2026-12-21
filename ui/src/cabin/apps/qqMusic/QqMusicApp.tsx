@@ -6,7 +6,6 @@ import { go } from '../../state/store'
 import { BackGlyph, NextGlyph, PauseGlyph, PlayGlyph } from './glyphs'
 import { NowPlaying } from './NowPlaying'
 import { Home, Library, Page } from './pages'
-import { clock } from './parts'
 import {
   goBack,
   keepQqMusic,
@@ -70,7 +69,7 @@ export function QqMusicApp() {
       <header className="qm-top">
         {top && (
           <button className="qm-back" aria-label={words.back} onClick={back}>
-            <BackGlyph size={18} />
+            <BackGlyph size={22} />
           </button>
         )}
         {/* One row, as the cab's other players: the tabs while a tab is shown, what's open once a page is
@@ -143,7 +142,6 @@ export function QqMusicApp() {
             <span className="qm-mini-title">{playback.track.title}</span>
             <span className="qm-mini-by">{playback.track.artist}</span>
           </span>
-          <span className="qm-mini-time">{clock(playback.duration)}</span>
           <span
             className="qm-mini-play"
             role="button"
@@ -153,7 +151,7 @@ export function QqMusicApp() {
               playOrPause()
             }}
           >
-            {playback.playing ? <PauseGlyph size={14} /> : <PlayGlyph size={14} />}
+            {playback.playing ? <PauseGlyph size={18} /> : <PlayGlyph size={18} />}
           </span>
           <span
             className="qm-mini-next"
@@ -164,7 +162,7 @@ export function QqMusicApp() {
               next()
             }}
           >
-          <NextGlyph size={14} />
+          <NextGlyph size={18} />
           </span>
         </button>
       )}

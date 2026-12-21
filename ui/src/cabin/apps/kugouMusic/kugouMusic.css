@@ -887,3 +887,297 @@
   font-size: calc(13px * var(--text-scale, 1));
   font-weight: 600;
 }
+
+/* --- For the driver's seat: bigger words and targets, less to read on each row ---------------------- */
+
+.kg-top {
+  gap: 12px;
+  padding: 12px 22px;
+  min-height: 72px;
+}
+
+.kg-back {
+  width: 46px;
+  height: 46px;
+}
+
+.kg-top-title {
+  font-size: calc(22px * var(--text-scale, 1));
+}
+
+.kg-sign-in {
+  padding: 11px 24px;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.kg-tabs {
+  gap: 10px;
+}
+
+.kg-tab {
+  padding: 12px 26px;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.kg-body {
+  padding: 0 22px 16px;
+}
+
+.kg-page {
+  gap: 20px;
+  padding-bottom: 10px;
+}
+
+.kg-search-field {
+  padding: 4px 0 12px;
+}
+
+.kg-shelf {
+  gap: 10px;
+}
+
+.kg-shelf-title {
+  font-size: calc(20px * var(--text-scale, 1));
+}
+
+.kg-shelf-row {
+  gap: 16px;
+}
+
+.kg-card {
+  width: 184px;
+  gap: 10px;
+}
+
+.kg-cover-card {
+  width: 184px;
+  height: 184px;
+  border-radius: 16px;
+}
+
+.kg-cover-big {
+  width: 190px;
+  height: 190px;
+  border-radius: 20px;
+}
+
+.kg-card-title {
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.kg-card-by {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.kg-features {
+  gap: 16px;
+}
+
+.kg-feature {
+  min-height: 150px;
+  border-radius: 22px;
+  padding: 18px 24px;
+  gap: 4px;
+}
+
+.kg-feature-title {
+  font-size: calc(24px * var(--text-scale, 1));
+}
+
+.kg-feature-by {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.kg-head {
+  gap: 20px;
+  padding: 8px 0 4px;
+}
+
+.kg-head-kind {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.kg-head-title {
+  font-size: calc(28px * var(--text-scale, 1));
+}
+
+.kg-head-by {
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.kg-head-note {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.kg-description {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.kg-play-all {
+  margin-bottom: 8px;
+  padding: 12px 28px;
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.kg-songs {
+  gap: 4px;
+}
+
+.kg-song-row,
+.kg-song {
+  border-radius: 12px;
+}
+
+.kg-song {
+  gap: 14px;
+  padding: 12px 14px;
+  min-height: 76px;
+  box-sizing: border-box;
+}
+
+.kg-song-at {
+  width: 30px;
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.kg-song-title {
+  font-size: calc(19px * var(--text-scale, 1));
+}
+
+.kg-song-by {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.kg-song-vip {
+  padding: 2px 6px;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.kg-favorite {
+  width: 52px;
+  height: 52px;
+}
+
+.kg-favorites-refresh {
+  width: 44px;
+  height: 44px;
+}
+
+.kg-favorites-head .kg-shelf-title {
+  font-size: calc(22px * var(--text-scale, 1));
+}
+
+.kg-favorite-error,
+.kg-said {
+  padding: 10px 14px;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.kg-more,
+.kg-refresh,
+.kg-retry {
+  padding: 12px 26px;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.kg-none {
+  padding: 32px 14px;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.kg-hint {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.kg-mini {
+  gap: 12px;
+  margin: 8px 16px 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.kg-mini-cover {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+}
+
+.kg-mini-title {
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.kg-mini-by {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.kg-mini-play,
+.kg-mini-next {
+  width: 44px;
+  height: 44px;
+}
+
+/* Now Playing, over the pages */
+
+.kg-now-bar {
+  gap: 12px;
+  padding: 14px 22px 0;
+}
+
+.kg-now-down {
+  width: 46px;
+  height: 46px;
+}
+
+.kg-now-heading {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.kg-now-body {
+  column-gap: 30px;
+  row-gap: 12px;
+  padding: 10px 34px 24px;
+}
+
+.kg-title {
+  font-size: calc(26px * var(--text-scale, 1));
+}
+
+.kg-artist {
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.kg-progress {
+  height: 8px;
+}
+
+.kg-times {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.kg-controls {
+  gap: 18px;
+}
+
+.kg-button {
+  width: 52px;
+  height: 52px;
+}
+
+.kg-button-small {
+  width: 42px;
+  height: 42px;
+}
+
+.kg-button-main {
+  width: 66px;
+  height: 66px;
+}
+
+.kg-queue-note {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.kg-resume {
+  padding: 10px 22px;
+  font-size: calc(15px * var(--text-scale, 1));
+}

@@ -753,3 +753,264 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* --- For the driver's seat: bigger words and targets, less to read on each row ---------------------- */
+
+.qm-top {
+  gap: 12px;
+  padding: 12px 22px;
+  min-height: 72px;
+}
+
+.qm-back {
+  width: 46px;
+  height: 46px;
+}
+
+.qm-top-title {
+  font-size: 22px;
+}
+
+.qm-sign-in {
+  padding: 11px 24px;
+  font-size: 16px;
+}
+
+.qm-tabs {
+  gap: 10px;
+}
+
+.qm-tab {
+  padding: 12px 26px;
+  font-size: 18px;
+}
+
+.qm-body {
+  padding: 0 22px 16px;
+}
+
+.qm-page {
+  gap: 20px;
+  padding-bottom: 10px;
+}
+
+.qm-search-field {
+  padding: 4px 0 12px;
+}
+
+.qm-shelf {
+  gap: 10px;
+}
+
+.qm-shelf-title {
+  font-size: 20px;
+}
+
+.qm-shelf-row {
+  gap: 16px;
+}
+
+.qm-card {
+  width: 184px;
+  gap: 10px;
+}
+
+.qm-cover-card {
+  width: 184px;
+  height: 184px;
+  border-radius: 16px;
+}
+
+.qm-cover-big {
+  width: 190px;
+  height: 190px;
+  border-radius: 20px;
+}
+
+.qm-card-title {
+  font-size: 17px;
+}
+
+.qm-card-by {
+  font-size: 14px;
+}
+
+.qm-head {
+  gap: 20px;
+  padding: 8px 0 4px;
+}
+
+.qm-head-kind {
+  font-size: 14px;
+}
+
+.qm-head-title {
+  font-size: 28px;
+}
+
+.qm-head-by {
+  font-size: 16px;
+}
+
+.qm-head-note {
+  font-size: 14px;
+}
+
+.qm-description {
+  font-size: 15px;
+}
+
+.qm-play-all {
+  margin-bottom: 8px;
+  padding: 12px 28px;
+  font-size: 17px;
+}
+
+.qm-songs {
+  gap: 4px;
+}
+
+.qm-song {
+  gap: 14px;
+  padding: 12px 14px;
+  min-height: 72px;
+  box-sizing: border-box;
+  border-radius: 12px;
+}
+
+.qm-song-at {
+  width: 30px;
+  font-size: 17px;
+}
+
+.qm-song-title {
+  font-size: 19px;
+}
+
+.qm-song-by {
+  font-size: 14px;
+}
+
+.qm-song-vip {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.qm-more,
+.qm-refresh,
+.qm-retry {
+  padding: 12px 26px;
+  font-size: 16px;
+}
+
+.qm-none {
+  padding: 32px 14px;
+  font-size: 16px;
+}
+
+.qm-hint {
+  font-size: 14px;
+}
+
+.qm-said {
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+.qm-mini {
+  gap: 12px;
+  margin: 8px 16px 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+
+.qm-mini-cover {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+}
+
+.qm-mini-title {
+  font-size: 16px;
+}
+
+.qm-mini-by {
+  font-size: 13px;
+}
+
+.qm-mini-play,
+.qm-mini-next {
+  width: 44px;
+  height: 44px;
+}
+
+/* Now Playing, over the pages */
+
+.qm-now-bar {
+  gap: 12px;
+  padding: 14px 22px 0;
+}
+
+.qm-now-down,
+.qm-now-lyrics {
+  width: 46px;
+  height: 46px;
+}
+
+.qm-now-heading {
+  font-size: 15px;
+}
+
+.qm-now-body {
+  column-gap: 30px;
+  row-gap: 12px;
+  padding: 10px 34px 24px;
+}
+
+.qm-title {
+  font-size: 26px;
+}
+
+.qm-artist {
+  font-size: 16px;
+}
+
+.qm-progress {
+  height: 8px;
+}
+
+.qm-times {
+  font-size: 13px;
+}
+
+.qm-controls {
+  gap: 18px;
+}
+
+.qm-button {
+  width: 52px;
+  height: 52px;
+}
+
+.qm-button-small {
+  width: 42px;
+  height: 42px;
+}
+
+.qm-button-main {
+  width: 66px;
+  height: 66px;
+}
+
+.qm-volume {
+  font-size: 13px;
+}
+
+.qm-queue-note {
+  font-size: 13px;
+}
+
+.qm-resume {
+  padding: 10px 22px;
+  font-size: 15px;
+}

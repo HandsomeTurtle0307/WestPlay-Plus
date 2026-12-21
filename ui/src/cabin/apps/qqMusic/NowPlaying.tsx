@@ -67,7 +67,7 @@ export function NowPlaying() {
       <section className="qm-now-playing">
         <header className="qm-now-bar">
           <button className="qm-now-down" aria-label={words.collapse} onClick={close}>
-            <ChevronDownGlyph size={16} />
+            <ChevronDownGlyph size={20} />
           </button>
           <span className="qm-now-heading">{words.nowPlaying}</span>
         </header>
@@ -88,7 +88,7 @@ export function NowPlaying() {
     <section className="qm-now-playing" style={tint}>
       <header className="qm-now-bar">
         <button className="qm-now-down" aria-label={words.collapse} onClick={close}>
-          <ChevronDownGlyph size={16} />
+          <ChevronDownGlyph size={20} />
         </button>
         <span className="qm-now-heading">{words.nowPlaying}</span>
         <button
@@ -97,7 +97,7 @@ export function NowPlaying() {
           aria-pressed={showLyrics}
           onClick={() => setShowLyrics((shown) => !shown)}
         >
-          <LyricsGlyph size={16} />
+          <LyricsGlyph size={20} />
         </button>
       </header>
 
@@ -152,27 +152,27 @@ export function NowPlaying() {
             aria-pressed={playback.shuffle}
             onClick={() => setShuffle(!playback.shuffle)}
           >
-            <ShuffleGlyph size={15} />
+            <ShuffleGlyph size={18} />
           </button>
           <button className="qm-button" aria-label={words.previous} onClick={() => previous()}>
-            <PreviousGlyph size={18} />
+            <PreviousGlyph size={22} />
           </button>
           <button
             className="qm-button qm-button-main"
             aria-label={playback.playing ? words.pause : words.play}
             onClick={() => playOrPause()}
           >
-            {playback.playing ? <PauseGlyph size={24} /> : <PlayGlyph size={24} />}
+            {playback.playing ? <PauseGlyph size={30} /> : <PlayGlyph size={30} />}
           </button>
           <button className="qm-button" aria-label={words.next} onClick={() => next()}>
-            <NextGlyph size={18} />
+            <NextGlyph size={22} />
           </button>
           <button
             className={`qm-button qm-button-small${repeat !== 'off' ? ' qm-on' : ''}`}
             aria-label={repeat === 'one' ? words.repeatOne : repeat === 'all' ? words.repeatAll : words.repeatOff}
             onClick={() => setRepeat(repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off')}
           >
-            {repeat === 'one' ? <RepeatOneGlyph size={15} /> : <RepeatGlyph size={15} />}
+            {repeat === 'one' ? <RepeatOneGlyph size={18} /> : <RepeatGlyph size={18} />}
           </button>
         </div>
         <div className="qm-volume">

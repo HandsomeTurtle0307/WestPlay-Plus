@@ -30,7 +30,7 @@ export function NowPlaying() {
       <section className="kg-now-playing">
         <header className="kg-now-bar">
           <button className="kg-now-down" aria-label={words.collapse} onClick={close}>
-            <ChevronDownGlyph size={16} />
+            <ChevronDownGlyph size={20} />
           </button>
           <span className="kg-now-heading">{words.nowPlaying}</span>
         </header>
@@ -49,7 +49,7 @@ export function NowPlaying() {
     <section className="kg-now-playing">
       <header className="kg-now-bar">
         <button className="kg-now-down" aria-label={words.collapse} onClick={close}>
-          <ChevronDownGlyph size={16} />
+          <ChevronDownGlyph size={20} />
         </button>
         <span className="kg-now-heading">{words.nowPlaying}</span>
       </header>
@@ -90,27 +90,27 @@ export function NowPlaying() {
             aria-pressed={playback.shuffle}
             onClick={() => setShuffle(!playback.shuffle)}
           >
-            <ShuffleGlyph size={15} />
+            <ShuffleGlyph size={18} />
           </button>
           <button className="kg-button" aria-label={words.previous} onClick={() => previous()}>
-            <PreviousGlyph size={18} />
+            <PreviousGlyph size={22} />
           </button>
           <button
             className="kg-button kg-button-main"
             aria-label={playback.playing ? words.pause : words.play}
             onClick={() => playOrPause()}
           >
-            {playback.playing ? <PauseGlyph size={24} /> : <PlayGlyph size={24} />}
+            {playback.playing ? <PauseGlyph size={30} /> : <PlayGlyph size={30} />}
           </button>
           <button className="kg-button" aria-label={words.next} onClick={() => next()}>
-            <NextGlyph size={18} />
+            <NextGlyph size={22} />
           </button>
           <button
             className={`kg-button kg-button-small${repeat !== 'off' ? ' kg-on' : ''}`}
             aria-label={repeat === 'one' ? words.repeatOne : repeat === 'all' ? words.repeatAll : words.repeatOff}
             onClick={() => setRepeat(repeat === 'off' ? 'all' : repeat === 'all' ? 'one' : 'off')}
           >
-            {repeat === 'one' ? <RepeatOneGlyph size={15} /> : <RepeatGlyph size={15} />}
+            {repeat === 'one' ? <RepeatOneGlyph size={18} /> : <RepeatGlyph size={18} />}
           </button>
         </div>
         <div className="kg-volume">
