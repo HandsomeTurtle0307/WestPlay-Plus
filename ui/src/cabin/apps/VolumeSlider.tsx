@@ -31,6 +31,7 @@ export function VolumeSlider({
   className = '',
   step = 0.05,
   onGrab,
+  restore,
 }: {
   /** 0 to 1. */
   volume: number
@@ -47,12 +48,16 @@ export function VolumeSlider({
   /** The bar taken hold of (true) and let go (false): where it sits in something that goes away by itself (the
    * video widget's controls), it stays while it's dragged. */
   onGrab?(grabbed: boolean): void
+  /** A level above none the player still keeps while it's muted (muted from its own controls): where the speaker
+   * brings it back to, over what was last set here. */
+  restore?: number
 }) {
   const bar = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
   // The last level above none: the speaker puts it back as it unmutes.
   const before = useRef(volume > 0 ? volume : 0.5)
   if (volume > 0) before.current = volume
+  else if (restore !== undefined && restore > 0) before.current = restore
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
     let next: number | null = null
     if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = stepped(volume, 1, step)

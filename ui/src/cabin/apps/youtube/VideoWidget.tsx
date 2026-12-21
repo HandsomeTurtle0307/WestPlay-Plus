@@ -102,6 +102,9 @@ export function VideoWidget() {
                   muteLabel={text.player.mute}
                   unmuteLabel={text.player.unmute}
                   onGrab={setGrabbing}
+                  // Muted from YouTube's own player page, the volume it keeps (above none) is where unmuting here
+                  // brings it back to.
+                  restore={volume / 100}
                 />
               </div>
               <button
