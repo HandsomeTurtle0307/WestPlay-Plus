@@ -18,6 +18,7 @@ const ROLES: AppIconRole[] = [
   'weather',
   'youtube',
   'youtubeMusic',
+  'radio',
   'player',
   'safari',
 ]

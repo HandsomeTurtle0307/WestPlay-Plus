@@ -5,6 +5,7 @@ import { BRIGHTNESS_STEP, keybinds, stepped } from './apps/keybinds'
 import { oneAtATime } from './apps/oneAtATime'
 import { pauseQqMusicWithGame, qqMusicPlayer } from './apps/qqMusic/pauseWithGame'
 import { pauseKugouMusicWithGame, kugouMusicPlayer } from './apps/kugouMusic/pauseWithGame'
+import { pauseRadioWithGame, radioPlayer } from './apps/radio/pauseWithGame'
 import { pauseSpotifyWithGame, spotifyPlayer } from './apps/spotify/pauseWithGame'
 import { pauseYouTubeWithGame, youtubePlayer } from './apps/youtube/pauseWithGame'
 import { pauseYouTubeMusicWithGame, youtubeMusicPlayer } from './apps/youtubeMusic/pauseWithGame'
@@ -42,6 +43,7 @@ const PLAYERS = [
   youtubeMusicPlayer,
   qqMusicPlayer,
   kugouMusicPlayer,
+  radioPlayer,
   playerAppPlayer,
   safariPlayer,
 ]
@@ -57,6 +59,7 @@ export function CabinApp() {
   useEffect(() => pauseSpotifyWithGame(), [])
   useEffect(() => pauseQqMusicWithGame(), [])
   useEffect(() => pauseKugouMusicWithGame(), [])
+  useEffect(() => pauseRadioWithGame(), [])
   useEffect(() => pauseAppleMusicWithGame(), [])
   useEffect(() => pauseYouTubeMusicWithGame(), [])
   useEffect(() => pausePlayerWithGame(), [])

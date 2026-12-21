@@ -504,6 +504,7 @@ export const strings: Strings = {
     youtubeMusic: 'YouTube Music',
     qqMusic: 'QQ Music',
     kugouMusic: 'KuGou Music',
+    radio: 'Irratia',
     player: 'Player',
     safari: 'Safari',
     podcasts: 'Podcastak',

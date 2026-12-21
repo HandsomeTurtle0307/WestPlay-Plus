@@ -6,6 +6,7 @@ import { playOrPause as playOrPauseYouTubeMusic, useYouTubeMusicSource } from '.
 import { playOrPause as playOrPausePlayer, usePlayerSource } from '../apps/player/player'
 import { playOrPause as playOrPauseQqMusic, useQqMusicSource } from '../apps/qqMusic/qqMusic'
 import { playOrPause as playOrPauseKugouMusic, useKugouMusicSource } from '../apps/kugouMusic/kugouMusic'
+import { playOrPause as playOrPauseRadio, useRadioSource } from '../apps/radio/radio'
 import { type NowPlayingSource, shownSource } from './nowPlaying'
 
 /** What Now Playing last showed playing, kept while the screens showing it come and go (nowPlaying.ts). */
@@ -19,6 +20,7 @@ export function useNowPlaying() {
   const youtubeMusic = useYouTubeMusicSource()
   const qqMusic = useQqMusicSource()
   const kugouMusic = useKugouMusicSource()
+  const radio = useRadioSource()
   const player = usePlayerSource()
   const video = useYouTube((store) => store.current)
   const videoPlaying = useYouTube((store) => store.state?.state === 1 && store.state.video === store.current?.video)
@@ -29,6 +31,7 @@ export function useNowPlaying() {
     youtubeMusic: youtubeMusic?.source.status === 'playing',
     qqMusic: qqMusic?.source.status === 'playing',
     kugouMusic: kugouMusic?.source.status === 'playing',
+    radio: radio?.source.status === 'playing',
     player: player?.source.status === 'playing',
   }
   const has = {
@@ -38,6 +41,7 @@ export function useNowPlaying() {
     youtubeMusic: Boolean(youtubeMusic),
     qqMusic: Boolean(qqMusic),
     kugouMusic: Boolean(kugouMusic),
+    radio: Boolean(radio),
     player: Boolean(player),
   }
   const showing = shownSource(playing, has, lastPlayed)
@@ -45,7 +49,7 @@ export function useNowPlaying() {
   useEffect(() => {
     if (showing !== null && showingPlays) lastPlayed = showing
   }, [showing, showingPlays])
-  return { showing, playing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, player, video }
+  return { showing, playing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, radio, player, video }
 }
 
 /** The track Now Playing shows, as one line of a list draws it (the Equalizer's): its title, who it's by, its
@@ -57,7 +61,7 @@ export function useNowPlayingTrack(): {
   playing: boolean
   playPause: (() => void) | null
 } | null {
-  const { showing, playing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, player, video } = useNowPlaying()
+  const { showing, playing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, radio, player, video } = useNowPlaying()
   const music = (
     player: { source: { title: string; artist: string; controls: { playPause: boolean } }; artwork: string | null },
     playPause: () => void,
@@ -90,6 +94,8 @@ export function useNowPlayingTrack(): {
       return qqMusic ? music(qqMusic, playOrPauseQqMusic, playing.qqMusic) : null
     case 'kugouMusic':
       return kugouMusic ? music(kugouMusic, playOrPauseKugouMusic, playing.kugouMusic) : null
+    case 'radio':
+      return radio ? music(radio, playOrPauseRadio, playing.radio) : null
     case 'player':
       return player ? music(player, playOrPausePlayer, playing.player) : null
     default:

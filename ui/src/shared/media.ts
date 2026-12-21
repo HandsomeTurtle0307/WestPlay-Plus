@@ -3,7 +3,7 @@
  * Dashboard shows it, and its controls.
  */
 
-export type MusicService = 'appleMusic' | 'spotify' | 'youTubeMusic' | 'qqMusic' | 'kugouMusic' | 'player'
+export type MusicService = 'appleMusic' | 'spotify' | 'youTubeMusic' | 'qqMusic' | 'kugouMusic' | 'radio' | 'player'
 
 export interface MediaSource {
   /** Which player it is (`westplay-apple-music`). */

@@ -240,6 +240,10 @@ export type HostMessage =
   | { type: 'kugouMusicPlayback'; playback: KugouMusicPlayback | null }
   /** KuGou Music's answer to one of the app's questions (its `id` at the top). */
   | ({ type: 'kugouMusicAnswer' } & KugouMusicAnswer)
+  /** The radio catalogue's answer to one of the app's questions (its `id` at the top). */
+  | ({ type: 'radioAnswer' } & RadioAnswer)
+  /** The way to the radio stream playing now: latency in ms, lost connects in percent of the last samples. */
+  | { type: 'radioNetwork'; latencyMs: number | null; loss: number; samples: number }
   /** Apple Music's web player: whether it's signed in and playing (`null`: not running), and whether its
    * sign-in window is open on the PC. */
   | {
@@ -377,6 +381,8 @@ export type PageMessage =
   | { type: 'qqMusic'; command: QqMusicCommand }
   /** A command for KuGou Music's web player (`westplay_host::kugou_music::Command`). */
   | { type: 'kugouMusic'; command: KugouMusicCommand }
+  /** A question for the radio's catalogue, or watching a stream's network (`westplay_host::radio::Command`). */
+  | { type: 'radio'; command: RadioCommand }
   /** A command for Apple Music's web player (`westplay_host::apple_music::Command`). */
   | { type: 'appleMusic'; command: AppleMusicCommand }
   /** A command for YouTube Music's web player (`westplay_host::youtube_music::Command`). */
@@ -683,6 +689,62 @@ export interface QqMusicPlayback {
    * Music gave no address for it). The app says it rather than showing a song that never starts. */
   said?: string
 }
+
+// --- Radio (westplay_host::radio) -------------------------------------------------------------------------
+//
+// The catalogue (Radio Browser) is read by the host: it sends no CORS header. The sound is the page's own: a
+// station is a public stream address, played straight in an audio element.
+
+/** A country or region with stations (`westplay_host::radio::Region`). */
+export interface RadioRegion {
+  /** ISO 3166-1 alpha-2 (`CN`, `GB`). */
+  code: string
+  /** Its name as Radio Browser has it (in English; the cab shows it in its own language). */
+  name: string
+  /** How many stations it has. */
+  stations: number
+}
+
+/** A station, as the cab shows and plays it (`westplay_host::radio::Station`). */
+export interface RadioStation {
+  id: string
+  name: string
+  /** The stream's address. */
+  url: string
+  favicon: string | null
+  country: string
+  countryCode: string
+  tags: string[]
+  codec: string
+  /** kbps, 0 when Radio Browser doesn't say. */
+  bitrate: number
+  language: string
+  votes: number
+}
+
+/** The radio's answer to one question (`westplay_host::radio::Answer`). */
+export interface RadioAnswer {
+  id: number
+  regions?: RadioRegion[]
+  stations?: RadioStation[]
+  search?: RadioStation[]
+  /** Why it couldn't answer: the app says so. */
+  said?: string
+}
+
+/** What the app may ask of the radio (`westplay_host::radio::Question`). */
+export type RadioQuestion =
+  | { ask: 'regions' }
+  | { ask: 'stations'; code: string }
+  /** A station's name or frequency (`97.4`, `FM 97.4`), or a genre. */
+  | { ask: 'search'; query: string }
+
+/** A command for the radio (`westplay_host::radio::Command`). */
+export type RadioCommand =
+  | { action: 'ask'; id: number; question: RadioQuestion }
+  /** Watch the way to this stream (latency and loss), for `radioNetwork`. */
+  | { action: 'probe'; url: string }
+  | { action: 'probeStop' }
 
 // --- KuGou Music (westplay_host::kugou_music) -------------------------------------------------------------
 //

@@ -50,6 +50,10 @@ import {
   receiveState as receiveKugouMusicState,
 } from '../apps/kugouMusic/kugouMusic'
 import {
+  receiveAnswer as receiveRadioAnswer,
+  receiveNetwork as receiveRadioNetwork,
+} from '../apps/radio/radio'
+import {
   receiveAnswer as receiveYouTubeMusicAnswer,
   receivePlayback as receiveYouTubeMusicPlayback,
   receiveState as receiveYouTubeMusicState,
@@ -670,6 +674,12 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
         break
       case 'kugouMusicAnswer':
         receiveKugouMusicAnswer(message)
+        break
+      case 'radioAnswer':
+        receiveRadioAnswer(message)
+        break
+      case 'radioNetwork':
+        receiveRadioNetwork(message)
         break
       case 'spotifyPlayback':
         receivePlayback(message.playback)

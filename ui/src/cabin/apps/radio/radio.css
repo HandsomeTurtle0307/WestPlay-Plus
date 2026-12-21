@@ -1,0 +1,706 @@
+/* Radio (radio/RadioApp.tsx): the countries and regions, a country's or a search's stations, and Now Playing
+   over them. Sizes in the cab's own units, as the other apps' (apps.css). Its own dark colours, whatever the
+   screen's appearance, like the other players'. */
+
+.rd-app {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgb(255 90 60 / 0.1) 0%, rgb(12 11 13 / 0%) 60%),
+    #0c0b0d;
+  color: #f5f5f7;
+  --rd-accent: #ff5a3c;
+  --rd-card: #18171b;
+  --rd-line: #26242a;
+  --text: #f5f5f7;
+  --text-dim: rgb(255 255 255 / 0.68);
+  --field: rgb(255 255 255 / 0.1);
+}
+
+/* --- Top: the tabs (or one page's name), back: one row --------------------------------------------- */
+
+.rd-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  min-height: 72px;
+  box-sizing: border-box;
+  flex: none;
+}
+
+.rd-back {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #1c1b20;
+  color: #f5f5f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.rd-top-title {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(21px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-tabs {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rd-tab {
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #1a191e;
+  color: #b7b4bd;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.rd-tab-on {
+  background: var(--rd-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* --- The page, scrolling --------------------------------------------------------------------------- */
+
+.rd-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 22px 14px;
+  scrollbar-width: none;
+}
+
+.rd-body::-webkit-scrollbar {
+  width: 0;
+}
+
+.rd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 10px;
+}
+
+.rd-search-field {
+  padding: 4px 0 12px;
+  position: sticky;
+  top: 0;
+  background: #0c0b0d;
+  z-index: 2;
+}
+
+/* --- Home: countries and regions ------------------------------------------------------------------- */
+
+.rd-home-head {
+  padding: 4px 2px 2px;
+}
+
+.rd-home-title {
+  margin: 0;
+  font-size: calc(27px * var(--text-scale, 1));
+  font-weight: 650;
+}
+
+.rd-home-note {
+  margin: 5px 0 0;
+  color: #8e8a94;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.rd-regions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rd-region {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  min-height: 78px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--rd-card);
+  color: inherit;
+  text-align: left;
+}
+
+.rd-region:active {
+  background: #201e24;
+}
+
+.rd-region-code {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--rd-accent) 18%, #1d1c21);
+  color: #ffb09e;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.rd-region-words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rd-region-name {
+  font-size: calc(18px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-region-count {
+  font-size: calc(13px * var(--text-scale, 1));
+  color: #8e8a94;
+}
+
+/* --- Stations: rows of a country's or a search's stations ----------------------------------------- */
+
+.rd-list-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 4px 2px 0;
+  font-size: calc(24px * var(--text-scale, 1));
+  font-weight: 650;
+}
+
+.rd-list-count {
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  color: #8e8a94;
+}
+
+.rd-stations {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rd-station {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  min-height: 78px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--rd-card);
+  color: inherit;
+  text-align: left;
+}
+
+.rd-station:active {
+  background: #201e24;
+}
+
+.rd-station-on {
+  background: color-mix(in srgb, var(--rd-accent) 14%, #18171b);
+}
+
+.rd-station-mark {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.rd-station-live {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--rd-accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--rd-card);
+}
+
+.rd-station-words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rd-station-name {
+  font-size: calc(19px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-station-meta {
+  font-size: calc(14px * var(--text-scale, 1));
+  color: #8e8a94;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-station-bitrate {
+  flex: none;
+  font-size: calc(13px * var(--text-scale, 1));
+  color: #77737d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- A station's mark ----------------------------------------------------------------------------- */
+
+.rd-mark {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  color: rgb(255 255 255 / 0.92);
+}
+
+.rd-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rd-mark-row {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.rd-mark-card {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.rd-mark-big {
+  width: 190px;
+  height: 190px;
+  border-radius: 38px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.42);
+}
+
+.rd-mark-big img {
+  object-fit: contain;
+  padding: 16px;
+  box-sizing: border-box;
+  background: rgb(0 0 0 / 0.18);
+}
+
+.rd-mark-glyph {
+  display: grid;
+  place-items: center;
+}
+
+/* --- More, retry, nothing ------------------------------------------------------------------------- */
+
+.rd-retry {
+  align-self: center;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: #212027;
+  color: #e4e2e8;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.rd-none {
+  padding: 34px 14px;
+  text-align: center;
+  color: #8e8a94;
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.7;
+}
+
+.rd-hint {
+  font-size: calc(14px * var(--text-scale, 1));
+  color: #6e6a74;
+}
+
+.rd-search-start {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+/* --- The station playing under the pages ---------------------------------------------------------- */
+
+.rd-mini {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 18px 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #18171b;
+  color: inherit;
+  text-align: left;
+}
+
+.rd-mini-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rd-mini-title {
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rd-mini-by {
+  font-size: calc(13px * var(--text-scale, 1));
+  color: #8e8a94;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rd-mini-play {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #26242b;
+}
+
+/* --- Now Playing, over it all -------------------------------------------------------------------- */
+
+.rd-now-playing {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(110% 85% at 14% 0%, rgb(255 90 60 / 0.2) 0%, rgb(12 11 13 / 0%) 62%),
+    #0c0b0d;
+  --vol-fg: #c9c5cf;
+  --vol-fill: var(--rd-accent);
+  --vol-track: #2a282f;
+}
+
+.rd-now-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px 0;
+}
+
+.rd-now-down {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #1c1b20;
+  color: #f5f5f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rd-now-heading {
+  font-size: calc(15px * var(--text-scale, 1));
+  letter-spacing: 0.1em;
+  color: #8e8a94;
+}
+
+.rd-live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--rd-accent) 18%, transparent);
+  color: #ff9a86;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rd-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rd-accent);
+  animation: rd-live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes rd-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  50% {
+    opacity: 0.4;
+    scale: 0.8;
+  }
+}
+
+.rd-now-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: 34px;
+  row-gap: 14px;
+  align-content: center;
+  padding: 10px 40px 28px;
+}
+
+.rd-now-body > .rd-mark-big {
+  grid-column: 1;
+  grid-row: 1 / span 8;
+  align-self: center;
+}
+
+.rd-now-body > *:not(.rd-mark-big) {
+  grid-column: 2;
+}
+
+.rd-now-words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rd-now-title {
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 650;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.rd-now-facts {
+  font-size: calc(16px * var(--text-scale, 1));
+  color: #a29da8;
+}
+
+.rd-now-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rd-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1c1b20;
+  color: #a5a1ab;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+/* The network to the stream: two cards, the figures in large tabular numerals. */
+.rd-network {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 420px);
+}
+
+.rd-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #18171b;
+  border: 1px solid var(--rd-line);
+}
+
+.rd-stat-label {
+  font-size: calc(12px * var(--text-scale, 1));
+  color: #8e8a94;
+  letter-spacing: 0.04em;
+}
+
+.rd-stat-value {
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: #f5f5f7;
+}
+
+.rd-now-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-self: start;
+}
+
+.rd-button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #1f1e23;
+  color: #f5f5f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rd-button-main {
+  width: 66px;
+  height: 66px;
+  background: var(--rd-accent);
+  color: #fff;
+}
+
+.rd-now-note {
+  font-size: calc(14px * var(--text-scale, 1));
+  color: #a29da8;
+}
+
+.rd-now-said {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: calc(15px * var(--text-scale, 1));
+  color: #f0b39f;
+}
+
+.rd-now-said .rd-retry {
+  align-self: auto;
+  padding: 8px 18px;
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.rd-resume {
+  align-self: start;
+  justify-self: start;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #212027;
+  color: #e4e2e8;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.rd-volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 400px);
+  color: #a5a1ab;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.rd-volume output {
+  min-width: 38px;
+  color: #8e8a94;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rd-now-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rd-now-empty-glyph {
+  width: 108px;
+  height: 108px;
+  border-radius: 32px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--rd-accent) 16%, #18171b);
+  color: #ff9a86;
+  margin-bottom: 10px;
+}
+
+/* Narrow screens (the cab's smaller layouts): the mark above the words, centred. */
+@container carplay (max-width: 860px) {
+  .rd-regions {
+    grid-template-columns: 1fr;
+  }
+
+  .rd-now-body {
+    grid-template-columns: 1fr;
+    grid-auto-rows: min-content;
+    justify-items: center;
+    text-align: center;
+    row-gap: 12px;
+    padding: 8px 24px 20px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .rd-now-body::-webkit-scrollbar {
+    height: 0;
+    width: 0;
+  }
+
+  .rd-now-body > .rd-mark-big {
+    grid-column: 1;
+    grid-row: auto;
+    width: 140px;
+    height: 140px;
+    border-radius: 30px;
+  }
+
+  .rd-now-body > *:not(.rd-mark-big) {
+    grid-column: 1;
+  }
+
+  .rd-now-words,
+  .rd-now-tags,
+  .rd-now-controls,
+  .rd-resume,
+  .rd-now-said {
+    justify-content: center;
+    align-self: center;
+  }
+
+  .rd-network {
+    justify-self: center;
+  }
+}

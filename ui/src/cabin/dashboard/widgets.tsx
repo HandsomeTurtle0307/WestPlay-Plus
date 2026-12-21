@@ -30,6 +30,7 @@ import {
   useKugouMusic,
   useKugouMusicSource,
 } from '../apps/kugouMusic/kugouMusic'
+import { playOrPause as playOrPauseRadio, useRadio, useRadioSource } from '../apps/radio/radio'
 import type { MediaAction, MediaSource } from '../../shared/media'
 import { useLook } from '../state/hooks'
 import { go, useCabin } from '../state/store'
@@ -51,7 +52,7 @@ import { cabClock } from '../../shared/host'
  */
 export function NowPlayingWidget() {
   const shown = useCabin((state) => state.dashboardWidgets.nowPlaying)
-  const { showing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, player } = useNowPlaying()
+  const { showing, spotify, appleMusic, youtubeMusic, qqMusic, kugouMusic, radio, player } = useNowPlaying()
   return (
     <div className={`widget-slot${shown ? ' open' : ''}`}>
       {shown && showing === 'video' && <VideoWidget />}
@@ -60,6 +61,7 @@ export function NowPlayingWidget() {
       {shown && showing === 'youtubeMusic' && youtubeMusic && <YouTubeMusicWidget youtubeMusic={youtubeMusic} />}
       {shown && showing === 'qqMusic' && qqMusic && <QqMusicWidget qqMusic={qqMusic} />}
       {shown && showing === 'kugouMusic' && kugouMusic && <KugouMusicWidget kugouMusic={kugouMusic} />}
+      {shown && showing === 'radio' && radio && <RadioWidget radio={radio} />}
       {shown && showing === 'player' && player && <PlayerWidget player={player} />}
       {shown && showing === null && <MusicWidget source={null} artwork={null} onControl={() => {}} />}
     </div>
@@ -99,6 +101,24 @@ function KugouMusicWidget({ kugouMusic }: { kugouMusic: NonNullable<ReturnType<t
         if (action === 'playPause') playOrPauseKugouMusic()
         else if (action === 'next') skipKugouMusic(1)
         else if (action === 'previous') skipKugouMusic(-1)
+      }}
+    />
+  )
+}
+
+/** Radio's station: what plays, its controls (play / pause only: a live stream has no next or previous),
+ * opening Radio on Now Playing. */
+function RadioWidget({ radio }: { radio: NonNullable<ReturnType<typeof useRadioSource>> }) {
+  return (
+    <MusicWidget
+      source={radio.source}
+      artwork={radio.artwork}
+      onOpen={() => {
+        useRadio.setState({ nowPlaying: true })
+        go({ type: 'openApp', app: 'radio' })
+      }}
+      onControl={(action) => {
+        if (action === 'playPause') playOrPauseRadio()
       }}
     />
   )

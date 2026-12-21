@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="rdFace" x1="0" y1="48" x2="0" y2="975" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#303030"/>
+      <stop offset="0.5" stop-color="#222"/>
+      <stop offset="1" stop-color="#131313"/>
+    </linearGradient>
+    <linearGradient id="rdBody" x1="0" y1="340" x2="0" y2="736" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7f7fa"/>
+      <stop offset="1" stop-color="#b9bcc6"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="230" fill="url(#rdFace)"/>
+  <path d="M646 330 806 192" fill="none" stroke="#f2f2f6" stroke-width="42" stroke-linecap="round"/>
+  <circle cx="818" cy="182" r="34" fill="#ff6a45"/>
+  <rect x="214" y="340" width="596" height="396" rx="118" fill="url(#rdBody)"/>
+  <circle cx="376" cy="538" r="96" fill="none" stroke="#ff6a45" stroke-width="40"/>
+  <circle cx="376" cy="538" r="28" fill="#ff6a45"/>
+  <rect x="534" y="446" width="212" height="30" rx="15" fill="#ff8a5c"/>
+  <rect x="534" y="512" width="158" height="30" rx="15" fill="#8f939d"/>
+  <circle cx="566" cy="622" r="32" fill="#ff6a45"/>
+  <circle cx="670" cy="622" r="32" fill="#e2a696"/>
+  <rect x="350" y="808" width="324" height="40" rx="20" fill="#c9ccd4"/>
+</svg>

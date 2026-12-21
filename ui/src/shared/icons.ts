@@ -20,6 +20,7 @@ export type AppIconRole =
   | 'youtubeMusic'
   | 'qqMusic'
   | 'kugouMusic'
+  | 'radio'
   | 'player'
   | 'safari'
 
@@ -38,6 +39,7 @@ const FILES: Record<AppIconRole, string> = {
   youtubeMusic: 'youtube-music',
   qqMusic: 'qq-music',
   kugouMusic: 'kugou-music',
+  radio: 'radio',
   player: 'player',
   safari: 'safari',
 }

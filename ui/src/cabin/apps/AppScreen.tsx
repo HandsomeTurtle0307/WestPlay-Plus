@@ -10,6 +10,7 @@ import { KugouMusicApp } from './kugouMusic/KugouMusicApp'
 import { MusicApp } from './music/MusicApp'
 import { PlayerApp } from './player/PlayerApp'
 import { QqMusicApp } from './qqMusic/QqMusicApp'
+import { RadioApp } from './radio/RadioApp'
 import { SafariApp } from './safari/SafariApp'
 import { SettingsApp } from './settings/SettingsApp'
 import { SpotifyApp } from './spotify/SpotifyApp'
@@ -92,6 +93,8 @@ function AppContent({ app }: { app: AppId }) {
       return <QqMusicApp />
     case 'kugouMusic':
       return <KugouMusicApp />
+    case 'radio':
+      return <RadioApp />
     case 'settings':
       return <SettingsApp />
     case 'weather':

@@ -11,6 +11,7 @@ describe('the apps this release has', () => {
       'youtubeMusic',
       'qqMusic',
       'kugouMusic',
+      'radio',
       'player',
       'safari',
       'phone',

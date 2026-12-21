@@ -31,6 +31,7 @@ mod play_log;
 mod player;
 mod pointer;
 mod qq_music;
+mod radio;
 pub mod route;
 mod route_change;
 mod safari;
@@ -525,6 +526,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
     let mut startup_pending = true;
     let screen_frame_before = bridge.bridge().plugin.screen_frame.load(Ordering::Relaxed);
 
+    // Radio's answers and network samples (threads of their own), for the page.
+    let (radio_out, radio_in) = std::sync::mpsc::channel::<String>();
+    let mut radio_probe: Option<radio::Probe> = None;
     let mut browser_gone = false;
     let mut gpu_changed = false;
     let mut game_liveness = Liveness::default();
@@ -698,6 +702,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 game_running = running;
                 if !running {
                     players_closing = true;
+                    if let Some(probe) = radio_probe.take() {
+                        probe.stop();
+                    }
                     log!("the game closed: its web players are closed");
                 }
                 let _ = webview.post_json(&game_message(running));
@@ -949,6 +956,10 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
             weather_message = Some(message);
         }
 
+        while let Ok(message) = radio_in.try_recv() {
+            let _ = webview.post_json(&message);
+        }
+
         while let Ok(update) = map_watch.updates.try_recv() {
             if map_shown != (update.folder.clone(), update.built) {
                 map_shown = (update.folder.clone(), update.built);
@@ -989,6 +1000,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 // current state again (some of it is otherwise only sent when it changes).
                 Some(PageMessage::Ready) => {
                     // A page loaded anew asks again if it wants it.
+                    if let Some(probe) = radio_probe.take() {
+                        probe.stop();
+                    }
                     spectrum = false;
                     cursor_told = None;
                     startup::mark("page: running (its scripts loaded)");
@@ -1174,6 +1188,26 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                         }
                     }
                 }
+                Some(PageMessage::Radio { command }) => match command {
+                    radio::Command::Ask { id, question } => {
+                        let out = radio_out.clone();
+                        std::thread::spawn(move || {
+                            let answer = radio::answer(&question);
+                            let _ = out.send(radio::answer_message(id, &answer));
+                        });
+                    }
+                    radio::Command::Probe { url } => {
+                        if let Some(probe) = radio_probe.take() {
+                            probe.stop();
+                        }
+                        radio_probe = Some(radio::Probe::start(url, radio_out.clone()));
+                    }
+                    radio::Command::ProbeStop => {
+                        if let Some(probe) = radio_probe.take() {
+                            probe.stop();
+                        }
+                    }
+                },
                 Some(PageMessage::KugouMusic { command }) => {
                     if kugou_music.is_none()
                         && matches!(command, kugou_music::Command::Pause | kugou_music::Command::Stop)
@@ -2971,6 +3005,8 @@ enum PageMessage {
     QqMusic { command: qq_music::Command },
     /// A command for KuGou Music's web player (`kugouMusic`): its sign-in, a question, its controls.
     KugouMusic { command: kugou_music::Command },
+    /// A question for the radio's catalogue, or watching a stream's network (`radio`): its own threads.
+    Radio { command: radio::Command },
     /// A command for Apple Music's web player (`appleMusic`): its sign-in, a question, its controls.
     AppleMusic { command: apple_music::Command },
     /// A command for YouTube Music's web player (`youtubeMusic`): its sign-in, a question, its controls.

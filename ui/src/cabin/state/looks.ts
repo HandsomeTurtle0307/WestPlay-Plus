@@ -43,6 +43,7 @@ const ROLES: AppIconRole[] = [
   'youtubeMusic',
   'qqMusic',
   'kugouMusic',
+  'radio',
   'player',
   'safari',
 ]
