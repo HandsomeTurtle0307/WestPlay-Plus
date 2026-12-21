@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <b>Eesti</b> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Sileesia, baski ja gruusia on rakenduses toetatud, aga neil pole veel README-t: neisse keeltesse tehtud tõlget pole kellelgi olnud kontrollida. Kogu sisu on hoidla juures olevas ingliskeelses versioonis.</sub></p>
 <!-- english-only:end -->
 
@@ -26,20 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus paneb telefonistiilis ekraani sinu veoauto armatuurlauale, mängu sees: Euro Truck Simulator 2 või American Truck Simulator, üks ekraan mõlemale. Sinu marsruut sinu enda mängust joonistatud kaardil, sinu muusika, YouTube, ilm teel: täpselt seal, kus päris veoautol on oma ekraan, juhitav hiirega, hoides klahvi all.
-
-<!-- why:start -->
-
-## Miks ma selle tegin
-
-Alguses otsisin CarPlay modi, siis leidsin WestPlay ja avastasin, et see on väga hästi tehtud (tõesti, väga-väga hästi) — ainult optimeerimine oli kehv ja arvuti külmus ära. Nii otsustasin selle ise korda teha: võimsust lihvida ja paar uut funktsiooni lisada (seisan hiiglase õlgadel, hi hi~😊).
-
-<!-- easter-egg:start -->
-> On veel üks põhjus: varem, kui olin väga emotsionaalne, tegin asju (päris palju), mis mõjutasid teisi — eriti neid, keda ma tegelikult ei tahtnud haavata. Nüüd, kui selle peale mõtlen, tunnen süüd ja mul on väga raske, ja tulevik tundub segane (ka õpingud ja plaanid). Nii haarangi ainsast, mida saan kontrollida — programmeerimisest — ja sellega katan praegu valu mujal. Oh🥲 Mida edasi teha, seda ma ka ei tea, lähen samm-sammult :)‍💨
-<!-- easter-egg:end -->
-
-<!-- why:end -->
 
 ## Funktsioonid
 
@@ -69,7 +57,7 @@ WestPlay Plus joonistab oma ekraani oma brauseris sinu arvutis ja selle pistikpr
 
 WestPlay Plus ilmub kahel viisil: veoauto enda ekraanil või WestPlay Plusi tahvelarvutis.
 
-**Veoauto enda ekraanil.** Veoautodes, millel on CarPlay ka päriselt, võtab WestPlay Plus GPS-i koha armatuurlaua ekraanil ja kohandub selle kujuga. Midagi pole osta ega paigaldada: istud sisse ja see on juba seal. Euro Truck Simulator 2-s:
+**1. Veoauto enda ekraanil.** Veoautodes, millel on CarPlay ka päriselt, võtab WestPlay Plus GPS-i koha armatuurlaua ekraanil ja kohandub selle kujuga. Midagi pole osta ega paigaldada: istud sisse ja see on juba seal. Euro Truck Simulator 2-s:
 
 - **DAF** XF ja XG/XG+ 2021, XF Electric ja XD (ning Jasperi DAF 2021)
 - **Scania** S ja R, 7" ekraani või Smart Dashiga, ja S BEV
@@ -78,9 +66,9 @@ WestPlay Plus ilmub kahel viisil: veoauto enda ekraanil või WestPlay Plusi tahv
 - **Volvo** FH (2021 ja 2024)
 - **Coaches DLC:** Scania Touring ja MAN Lion's Coach (2024)
 - **Oyuncuyusbise bussid:** Mercedes-Benz Travego 16 SHD, MAN Lion's Coach ja Setra S 531 DT oma armatuurlaudadel
-- **Setra S 516 HD/2** (Oyuncuyusbiselt): bussi enda GPS-ekraanil, selle „Gps“-osal, mille paigaldad veoautode müüja juures: bussi enda ekraan, nagu selle mängijad palusid, aga selline, mille lisad ise
+- **Setra S 516 HD/2** (Oyuncuyusbiselt): bussi enda GPS-ekraanil, selle „Gps“-osal, mille paigaldad veoautode müüja juures
 
-**WestPlay Plusi tahvelarvutis.** Kõik teised veoautod, nii mängu kui ka modide omad, saavad WestPlay Plusi tahvelarvutis, mille paigaldad veoautode müüja juures: jaotises Tarvikud, rippuvate esemete hulgas või armatuurlaua komplektina. Veoauto enda ekraan säilitab mängu navigatsiooni. Tahvelarvuti on igas rippuvate esemetega veoautos, ka hiljem paigaldatud veoautomodides (need saavad selle järgmisel mängukäivitusel).
+**2. WestPlay Plusi tahvelarvutis.** Kõik veoautod, mis pole toetatud loendis, nii mängu kui ka modide omad, saavad WestPlay Plusi tahvelarvutis, mille paigaldad veoautode müüja juures: jaotises Tarvikud, rippuvate esemete hulgas või armatuurlaua komplektina. Veoauto enda ekraan säilitab veoauto algse ekraani.
 
 **American Truck Simulatoris** on WestPlay Plus praegu tahvelarvutis igas veoautos. Veoautod, mille päris vastetel on CarPlay, saavad WestPlay Plusi oma ekraanile hiljem.
 
@@ -158,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. WestPlay Plusiga kaasas olevad teegid säi
 
 WestPlay Plus on muudetud haru (fork) projektist [WestPlay](https://github.com/enes-less/WestPlay), suurepärane CarPlay-stiilis ekraanimod Euro Truck Simulator 2 ja American Truck Simulatori jaoks, mille tegi **enes-less**. Peaaegu kogu algne disain, kood ja materjalid on tema töö; see haru hoiab oma muudatusi selle peal ja on tänulik selle eest, mille ta üles ehitas. Kui projekt sulle meeldib, vaata ka originaali.
 
-Toeta ka originaalprojekti (ja kui saad, toeta ka mind 😭😭😭 – tarkvara tegemine pole lihtne~).
-
 <!-- translated:start -->
+
 <sub>See README on tõlgitud ingliskeelsest versioonist. Autor ei loomulikult räägi kõiki 43 keelt 😭😭, seega võib tõlge kohati puudulik olla. Vabandust~ Kui märkad oma keeles viga, anna teada, olen väga tänulik~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus on sõltumatu projekt, mis ei ole seotud Apple'i, SCS Software'i, Spotify, Google'i ega veoautotootjatega ega nende poolt heaks kiidetud. CarPlay, Apple Music, Spotify, YouTube, YouTube Music ning tootjate nimed ja logod on nende omanike kaubamärgid ja neid kasutatakse siin ainult selle nimetamiseks, millega WestPlay Plus töötab.</sub>

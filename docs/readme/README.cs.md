@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <b>Čeština</b> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Slezštinu, baskičtinu a gruzínštinu aplikace podporuje, ale README zatím nemají: na kontrolu překladu do těchto jazyků nebyl nikdo. Vše je v anglické verzi v kořeni repozitáře.</sub></p>
 <!-- english-only:end -->
 
@@ -26,16 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus dává obrazovku jako z telefonu na palubní desku tvého kamionu, přímo ve hře: Euro Truck Simulator 2 nebo American Truck Simulator, jedna obrazovka pro oba. Tvoje trasa na mapě nakreslené z tvé vlastní hry, tvoje hudba, YouTube, počasí na cestě: přesně tam, kde má opravdový kamion svou obrazovku, ovládaná myší, zatímco držíš klávesu.
-
-<!-- why:start -->
-
-## Proč jsem to udělal
-
-Nejdřív jsem hledal mod na CarPlay, až jsem narazil na WestPlay a zjistil, že je fakt hodně dobře udělaný (vážně, hodně moc dobře). Jen optimalizace byla slabá a zamrzla mi u toho celá bedna. Tak jsem se rozhodl si ho doladit sám: vyladit výkon a přidat pár nových funkcí (stojím na ramenou obra, hi hi~😊).
-
-<!-- why:end -->
 
 ## Funkce
 
@@ -65,7 +57,7 @@ WestPlay Plus kreslí svou obrazovku ve vlastním prohlížeči na tvém PC a je
 
 WestPlay Plus se objevuje dvěma způsoby: na vlastní obrazovce kamionu, nebo na tabletu WestPlay Plus.
 
-**Na vlastní obrazovce kamionu.** V kamionech, které mají CarPlay i ve skutečnosti, zaujímá WestPlay Plus místo GPS na obrazovce palubní desky a přizpůsobí se jejímu tvaru. Není co kupovat ani montovat: nastoupíš a je tam. V Euro Truck Simulator 2:
+**1. Na vlastní obrazovce kamionu.** V kamionech, které mají CarPlay i ve skutečnosti, zaujímá WestPlay Plus místo GPS na obrazovce palubní desky a přizpůsobí se jejímu tvaru. Není co kupovat ani montovat: nastoupíš a je tam. V Euro Truck Simulator 2:
 
 - **DAF** XF a XG/XG+ 2021, XF Electric a XD (a DAF 2021 od Jaspera)
 - **Scania** S a R, se 7" obrazovkou nebo se Smart Dash, a S BEV
@@ -74,9 +66,9 @@ WestPlay Plus se objevuje dvěma způsoby: na vlastní obrazovce kamionu, nebo n
 - **Volvo** FH (2021 a 2024)
 - **Coaches DLC:** Scania Touring a MAN Lion's Coach (2024)
 - **Autobusy Oyuncuyusbis:** Mercedes-Benz Travego 16 SHD, MAN Lion's Coach a Setra S 531 DT na jejich vlastních palubních deskách
-- **Setra S 516 HD/2** (od Oyuncuyusbis): na vlastní GPS obrazovce autobusu, jeho části „Gps“, kterou namontuješ v prodejně kamionů: vlastní obrazovka autobusu, jak si jeho hráči přáli, ale taková, kterou přidáš ty
+- **Setra S 516 HD/2** (od Oyuncuyusbis): na vlastní GPS obrazovce autobusu, jeho části „Gps“, kterou namontuješ v prodejně kamionů
 
-**Na tabletu WestPlay Plus.** Všechny ostatní kamiony, ze hry i z modů, dostávají WestPlay Plus na tabletu, který namontuješ v prodejně kamionů: v Příslušenství, mezi visícími předměty nebo jako sadu na palubní desku. Vlastní obrazovka kamionu si ponechá navigaci hry. Tablet je v každém kamionu s visícími předměty, včetně modů kamionů, které nainstaluješ později (dostanou ho při příštím spuštění hry).
+**2. Na tabletu WestPlay Plus.** Všechny kamiony mimo seznam podporovaných, ze hry i z modů, dostávají WestPlay Plus na tabletu, který namontuješ v prodejně kamionů: v Příslušenství, mezi visícími předměty nebo jako sadu na palubní desku. Vlastní obrazovka kamionu si ponechá vlastní původní obrazovku.
 
 **V American Truck Simulator** je WestPlay Plus zatím na tabletu v každém kamionu. Kamiony, jejichž skutečné protějšky mají CarPlay, dostanou WestPlay Plus na vlastní obrazovku později.
 
@@ -154,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. Knihovny dodávané s WestPlay Plus si zac
 
 WestPlay Plus je upravená větev (fork) projektu [WestPlay](https://github.com/enes-less/WestPlay), vynikajícího modu s obrazovkou ve stylu CarPlay pro Euro Truck Simulator 2 a American Truck Simulator, který vytvořil **enes-less**. Téměř celý původní design, kód a podklady jsou jeho práce; tato větev na nich drží své vlastní změny a je mu vděčná za to, co postavil. Pokud se ti projekt líbí, podívej se i na originál.
 
-Podpoř prosím také původní projekt (a pokud můžeš, podpoř i mě 😭😭😭 — vyvíjet software není snadné~).
-
 <!-- translated:start -->
+
 <sub>Tento README je překladem anglické verze. Autor samozřejmě neumí všech 43 jazyků 😭😭, takže překlad může být místy neúplný. Omlouvám se~ Pokud ve svém jazyce narazíte na chybu, dejte vědět, budu rád~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus je nezávislý projekt, nespojený s Apple, SCS Software, Spotify, Google ani výrobci kamionů a jimi neschválený. CarPlay, Apple Music, Spotify, YouTube, YouTube Music a názvy a loga výrobců jsou ochranné známky jejich vlastníků a jsou zde použity jen k pojmenování toho, s čím WestPlay Plus spolupracuje.</sub>

@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>シレジア語・バスク語・ジョージア語はアプリで対応していますが、README はまだありません。この3言語は訳文を確認できる人がいないためです。内容はリポジトリ直下の英語版にすべて載っています。</sub></p>
 <!-- english-only:end -->
 
@@ -26,20 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus は、ゲーム内のトラック自身のダッシュボード画面に、スマートフォン風のカースクリーンを映します。Euro Truck Simulator 2 でも American Truck Simulator でも、同じ 1 つの画面で。自分のゲームから描いた地図の上の走行ルート、音楽、YouTube、走行中の天気 — 本物のトラックにスクリーンがある、まさにその場所に。キーを押しながらマウスで操作します。
-
-<!-- why:start -->
-
-## なんでこれを作ったのか
-
-もともと CarPlay の MOD を探していて、そこで WestPlay を見つけたんです。これがもう本当によくできていて（ほんとに、ほんとにすごい）。ただ最適化がいまいちで、PC が落ちちゃいました。それで自分で手を入れることにしました。性能を詰めて、新機能もいくつか足して（巨人の肩に乗っかってるだけですけどね、えへへ~😊）。
-
-<!-- easter-egg:start -->
-> もうひとつ理由があって。前に気持ちが高ぶっていたときに、周りに（というか、たくさん）迷惑をかけることをしてしまって、しかも本当は傷つけたくなかった人まで巻き込んでしまいました。今思うと申し訳なくて、つらくて、この先のことも（進学も将来のことも）ずっと霞んでいます。だから、自分でコントロールできるこれ（そう、プログラミング）にすがって、ほかのところの苦しさを一時的にでも覆い隠している感じです。はあ🥲 この先どうすればいいのか、自分でもわからないけど、とりあえず一歩ずつかな :)‍💨
-<!-- easter-egg:end -->
-
-<!-- why:end -->
 
 ## 機能
 
@@ -69,7 +57,7 @@ WestPlay Plus は PC 上の専用ブラウザで画面を描き、プラグイ�
 
 WestPlay Plus の表示方法は 2 つ。トラック自身の画面に出すか、WestPlay Plus タブレットに出すかです。
 
-**トラック自身の画面に。** 現実でも CarPlay を備えるトラックでは、WestPlay Plus がダッシュボード画面の GPS の位置に入り、その形に合わせて表示されます。買うものも、取り付けるものもありません。乗り込めば、そこにあります。Euro Truck Simulator 2 の場合：
+**1. トラック自身の画面に。** 現実でも CarPlay を備えるトラックでは、WestPlay Plus がダッシュボード画面の GPS の位置に入り、その形に合わせて表示されます。買うものも、取り付けるものもありません。乗り込めば、そこにあります。Euro Truck Simulator 2 の場合：
 
 - **DAF** XF と XG/XG+ 2021、XF Electric、XD（および Jasper の DAF 2021）
 - **Scania** S と R（7 インチ画面または Smart Dash）、S BEV
@@ -78,9 +66,9 @@ WestPlay Plus の表示方法は 2 つ。トラック自身の画面に出すか
 - **Volvo** FH（2021 と 2024）
 - **Coaches DLC：** Scania Touring と MAN Lion's Coach（2024）
 - **Oyuncuyusbis のコーチ：** Mercedes-Benz Travego 16 SHD、MAN Lion's Coach、Setra S 531 DT を各車自身のダッシュボード画面に
-- **Setra S 516 HD/2**（Oyuncuyusbis）：コーチ自身の GPS 画面、つまり「Gps」パーツに表示されます。トラックショップで取り付ける必要があります。プレイヤーの要望どおりコーチ自身の画面を使いますが、追加するのは自分です
+- **Setra S 516 HD/2**（Oyuncuyusbis）：コーチ自身の GPS 画面、つまり「Gps」パーツに表示されます。トラックショップで取り付ける必要があります
 
-**WestPlay Plus タブレットに。** それ以外のすべてのトラック（ゲーム本物でも MOD でも）では、トラックショップで取り付けるタブレットに WestPlay Plus が出ます。アクセサリー内の吊り下げアイテム、またはダッシュボードセットとして。トラック自身の画面はゲームのナビを保ちます。タブレットは吊り下げアイテムのあるすべてのトラックに入り、後から導入したトラック MOD にも入ります（次回ゲーム起動時に付きます）。
+**2. WestPlay Plus タブレットに。** 対応リスト以外のすべてのトラック（ゲーム本物でも MOD でも）では、トラックショップで取り付けるタブレットに WestPlay Plus が出ます。アクセサリー内の吊り下げアイテム、またはダッシュボードセットとして。トラック自身の画面は元の画面のままです。
 
 **American Truck Simulator では**、今のところすべてのトラックでタブレットに表示されます。現実の対応車種が CarPlay を備えるトラックは、後に自身の画面に表示されるようになります。
 
@@ -158,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. WestPlay Plus に同梱されるライブ�
 
 WestPlay Plus は [WestPlay](https://github.com/enes-less/WestPlay) の改変ブランチ（フォーク）です。WestPlay は **enes-less** による、Euro Truck Simulator 2 と American Truck Simulator 向けの非常に優れた CarPlay 風スクリーン MOD です。元のデザイン、コード、素材のほとんどは氏の仕事です。このブランチはその上に独自の変更を重ねており、氏が築いたものに感謝しています。このプロジェクトを気に入っていただけたら、オリジナルもぜひご覧ください。
 
-ぜひオリジナルのプロジェクトも応援してください（できれば私も応援していただけると嬉しいです😭😭😭 ソフトウェア開発は楽じゃないんです~）。
-
 <!-- translated:start -->
+
 <sub>この README は英語版から翻訳したものです。作者は 43 言語すべてを話せるわけではもちろんなく😭😭、翻訳が不完全なところもあるかもしれません。ご容赦ください~ お使いの言語で不備を見つけたら、ぜひ教えてください~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus は独立したプロジェクトであり、Apple、SCS Software、Spotify、Google、各トラックメーカーとは提携しておらず、承認も受けていません。CarPlay、Apple Music、Spotify、YouTube、YouTube Music、および各トラックメーカーの名称・ロゴは、それぞれの所有者の商標であり、ここでは WestPlay Plus が対応する対象を示すためにのみ用いています。</sub>

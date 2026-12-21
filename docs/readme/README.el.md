@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <b>Ελληνικά</b> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Τα σιλεσικά, τα βασκικά και τα γεωργιανά υποστηρίζονται από την εφαρμογή, αλλά δεν έχουν ακόμη README: δεν υπήρχε κάποιος να ελέγξει μια μετάφραση σε αυτές τις γλώσσες. Όλο το περιεχόμενο υπάρχει στην αγγλική έκδοση στη ρίζα του αποθετηρίου.</sub></p>
 <!-- english-only:end -->
 
@@ -26,16 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-Το WestPlay Plus βάζει μια οθόνη σαν κινητού στο ταμπλό του δικού σου φορτηγού, μέσα στο παιχνίδι: Euro Truck Simulator 2 ή American Truck Simulator, μία οθόνη και για τα δύο. Η διαδρομή σου σε έναν χάρτη ζωγραφισμένο από το δικό σου παιχνίδι, η μουσική σου, το YouTube, ο καιρός στο ταξίδι σου: ακριβώς εκεί που ένα πραγματικό φορτηγό έχει την οθόνη του, με χειρισμό ποντικιού κρατώντας πατημένο ένα πλήκτρο.
-
-<!-- why:start -->
-
-## Γιατί το έφτιαξα
-
-Στην αρχή έψαχνα ένα mod για CarPlay, ώσπου έπεσα πάνω στο WestPlay και είδα ότι είναι πολύ καλά φτιαγμένο (αλήθεια, πάρα πολύ καλά). Μόνο που η βελτιστοποίηση δεν ήταν καλή και μου κόλλησε τον υπολογιστή. Έτσι αποφάσισα να το φτιάξω μόνος μου: έπιασα τις επιδόσεις και πρόσθεσα μερικές νέες λειτουργίες (πάνω στους ώμους ενός γίγαντα, χε χε~😊).
-
-<!-- why:end -->
 
 ## Δυνατότητες
 
@@ -65,7 +57,7 @@ flowchart LR
 
 Το WestPlay Plus εμφανίζεται με δύο τρόπους: στην οθόνη του ίδιου του φορτηγού ή στο tablet του WestPlay Plus.
 
-**Στην οθόνη του ίδιου του φορτηγού.** Στα φορτηγά που έχουν CarPlay στην πραγματικότητα, το WestPlay Plus παίρνει τη θέση του GPS στην οθόνη του ταμπλό, προσαρμοσμένο στο σχήμα της. Δεν υπάρχει τίποτα να αγοράσεις ή να τοποθετήσεις: μπαίνεις και είναι εκεί. Στο Euro Truck Simulator 2:
+**1. Στην οθόνη του ίδιου του φορτηγού.** Στα φορτηγά που έχουν CarPlay στην πραγματικότητα, το WestPlay Plus παίρνει τη θέση του GPS στην οθόνη του ταμπλό, προσαρμοσμένο στο σχήμα της. Δεν υπάρχει τίποτα να αγοράσεις ή να τοποθετήσεις: μπαίνεις και είναι εκεί. Στο Euro Truck Simulator 2:
 
 - **DAF** XF και XG/XG+ 2021, XF Electric και XD (και το DAF 2021 του Jasper)
 - **Scania** S και R, με την οθόνη 7" ή το Smart Dash, και το S BEV
@@ -74,9 +66,9 @@ flowchart LR
 - **Volvo** FH (2021 και 2024)
 - **Coaches DLC:** το Scania Touring και το MAN Lion's Coach (2024)
 - **Τα πούλμαν της Oyuncuyusbis:** το Mercedes-Benz Travego 16 SHD, το MAN Lion's Coach και το Setra S 531 DT στις δικές τους οθόνες ταμπλό
-- **Setra S 516 HD/2** (της Oyuncuyusbis): στην οθόνη GPS του ίδιου του πούλμαν, στο τμήμα του «Gps», που το τοποθετείς στην αντιπροσωπεία φορτηγών: η οθόνη του ίδιου του πούλμαν, όπως ζήτησαν οι παίκτες του, αλλά μια που την προσθέτεις εσύ
+- **Setra S 516 HD/2** (της Oyuncuyusbis): στην οθόνη GPS του ίδιου του πούλμαν, στο τμήμα του «Gps», που το τοποθετείς στην αντιπροσωπεία φορτηγών
 
-**Στο tablet του WestPlay Plus.** Κάθε άλλο φορτηγό, του παιχνιδιού και των mods, παίρνει το WestPlay Plus σε ένα tablet που τοποθετείς στην αντιπροσωπεία φορτηγών: στα Αξεσουάρ, στα κρεμαστά αντικείμενα ή ως σετ ταμπλό. Η οθόνη του ίδιου του φορτηγού κρατά την πλοήγηση του παιχνιδιού. Το tablet υπάρχει σε κάθε φορτηγό με κρεμαστά αντικείμενα, και στα mods φορτηγών που εγκαθιστάς αργότερα (το παίρνουν στην επόμενη εκκίνηση του παιχνιδιού).
+**2. Στο tablet του WestPlay Plus.** Κάθε φορτηγό εκτός της λίστας υποστήριξης, του παιχνιδιού και των mods, παίρνει το WestPlay Plus σε ένα tablet που τοποθετείς στην αντιπροσωπεία φορτηγών: στα Αξεσουάρ, στα κρεμαστά αντικείμενα ή ως σετ ταμπλό. Η οθόνη του ίδιου του φορτηγού κρατά την αρχική οθόνη του φορτηγού.
 
 **Στο American Truck Simulator**, προς το παρόν το WestPlay Plus είναι στο tablet σε κάθε φορτηγό. Τα φορτηγά των οποίων τα πραγματικά αντίστοιχα έχουν CarPlay θα πάρουν το WestPlay Plus στην οθόνη τους αργότερα.
 
@@ -154,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. Οι βιβλιοθήκες που δια�
 
 Το WestPlay Plus είναι ένας τροποποιημένος κλάδος (fork) του [WestPlay](https://github.com/enes-less/WestPlay), ενός εξαιρετικού mod οθόνης σε στυλ CarPlay για τα Euro Truck Simulator 2 και American Truck Simulator, φτιαγμένου από τον **enes-less**. Σχεδόν όλο το αρχικό design, ο κώδικας και τα assets είναι δική του δουλειά· αυτός ο κλάδος κρατά τις δικές του αλλαγές από πάνω και είναι ευγνώμων για ό,τι έχτισε. Αν σου αρέσει το έργο, ρίξε μια ματιά και στο πρωτότυπο.
 
-Στήριξε κι εσύ το αρχικό έργο (και αν μπορείς, στήριξε κι εμένα 😭😭😭 — δεν είναι εύκολο να φτιάχνεις λογισμικό~).
-
 <!-- translated:start -->
+
 <sub>Αυτό το README είναι μετάφραση της αγγλικής έκδοσης. Ο συγγραφέας, φυσικά, δεν μιλάει και τις 43 γλώσσες 😭😭, οπότε η μετάφραση μπορεί κατά τόπους να είναι ελλιπής. Συγγνώμη~ Αν εντοπίσετε λάθος στη γλώσσα σας, πείτε μου, θα το εκτιμούσα πολύ~</sub>
+
 <!-- translated:end -->
 
 <sub>Το WestPlay Plus είναι ανεξάρτητο έργο, χωρίς σχέση ή έγκριση από την Apple, τη SCS Software, το Spotify, τη Google ή τους κατασκευαστές φορτηγών. Τα CarPlay, Apple Music, Spotify, YouTube, YouTube Music καθώς και τα ονόματα και τα λογότυπα των κατασκευαστών είναι εμπορικά σήματα των ιδιοκτητών τους και χρησιμοποιούνται εδώ μόνο για να ονομάσουν εκείνα με τα οποία λειτουργεί το WestPlay Plus.</sub>

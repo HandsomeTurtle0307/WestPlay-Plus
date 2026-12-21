@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <b>English</b> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.zh-TW.md">繁體中文</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.de.md">Deutsch</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.fr-CA.md">Français (Canada)</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.es-419.md">Español (Latinoamérica)</a> · <a href="docs/readme/README.it.md">Italiano</a> · <a href="docs/readme/README.pt-BR.md">Português (Brasil)</a> · <a href="docs/readme/README.pt-PT.md">Português (Portugal)</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.pl.md">Polski</a> · <a href="docs/readme/README.nl.md">Nederlands</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.uk.md">Українська</a> · <a href="docs/readme/README.cs.md">Čeština</a> · <a href="docs/readme/README.sk.md">Slovenčina</a> · <a href="docs/readme/README.hu.md">Magyar</a> · <a href="docs/readme/README.ro.md">Română</a> · <a href="docs/readme/README.bg.md">Български</a> · <a href="docs/readme/README.hr.md">Hrvatski</a> · <a href="docs/readme/README.sr-Latn.md">Srpski (latinica)</a> · <a href="docs/readme/README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="docs/readme/README.sl.md">Slovenščina</a> · <a href="docs/readme/README.mk.md">Македонски</a> · <a href="docs/readme/README.el.md">Ελληνικά</a> · <a href="docs/readme/README.sv.md">Svenska</a> · <a href="docs/readme/README.da.md">Dansk</a> · <a href="docs/readme/README.no.md">Norsk</a> · <a href="docs/readme/README.fi.md">Suomi</a> · <a href="docs/readme/README.et.md">Eesti</a> · <a href="docs/readme/README.lt.md">Lietuvių</a> · <a href="docs/readme/README.lv.md">Latviešu</a> · <a href="docs/readme/README.ca.md">Català</a> · <a href="docs/readme/README.gl.md">Galego</a> · <a href="docs/readme/README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Silesian, Basque and Georgian are supported by the app but have no README yet: nobody has been able to check a translation in those languages. This English version covers everything.</sub></p>
 <!-- english-only:end -->
 
@@ -26,19 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus puts a phone-style car screen on your truck's own dashboard display, inside the game: Euro Truck
-Simulator 2 or American Truck Simulator, one screen for both. Your route on a map made from your own game, your
-music, YouTube, the weather on your drive: right where a real truck has its screen, used with the mouse while you
-hold a key.
-
-<!-- why:start -->
-
-## Why I built this
-
-I went looking for a CarPlay mod, found WestPlay, and saw it was genuinely excellent (really, really good). The only trouble was the optimisation: it froze my PC. So I decided to polish it up myself, tighten the performance and add a few new features (standing on the shoulders of a giant, hehe~😊).
-
-<!-- why:end -->
 
 ## Features
 
@@ -76,7 +65,7 @@ GPS's place, and its Vehicle Bar setting says whether the truck's bar stays besi
 
 WestPlay Plus shows up in two ways: on the truck's own screen, or on the WestPlay Plus tablet.
 
-**On the truck's own screen.** In the trucks that have CarPlay in real life, WestPlay Plus takes the GPS's place
+**1. On the truck's own screen.** In the trucks that have CarPlay in real life, WestPlay Plus takes the GPS's place
 on the dashboard screen, shaped to it. There's nothing to buy or fit: get in and it's there. In Euro Truck
 Simulator 2:
 
@@ -89,12 +78,11 @@ Simulator 2:
 - **Oyuncuyusbis' coaches:** the Mercedes-Benz Travego 16 SHD, the MAN Lion's Coach and the Setra S 531 DT on their
   dashboard screens
 - **Setra S 516 HD/2** (Oyuncuyusbis'): on the coach's own GPS screen, its "Gps" part, which you fit in the truck
-  shop: the coach's own screen, as its players asked, but one you add
+  shop
 
-**On the WestPlay Plus tablet.** Every other truck, the game's and mod trucks alike, gets WestPlay Plus on a
+**2. On the WestPlay Plus tablet.** Every truck outside the supported list, the game's and mod trucks alike, gets WestPlay Plus on a
 tablet you fit in the truck shop: under Accessories, in Hanging Items or as a dashboard set. The truck's own screen
-keeps the game's navigation. The tablet is in every truck with hanging items, including truck mods you install
-later (they get it the next time you start the game).
+keeps its original display.
 
 **In American Truck Simulator**, WestPlay Plus is on the tablet in every truck for now. The trucks whose real
 counterparts have CarPlay get WestPlay Plus on their own screens later.
@@ -188,10 +176,10 @@ CarPlay-style screen mod for Euro Truck Simulator 2 and American Truck Simulator
 of the original design, code and assets are his work; this branch keeps its own changes on top of it and is
 grateful for what he built. If you enjoy this project, please also have a look at the original.
 
-Please support the original project too (and if you can, support me as well 😭😭😭 — making software is not easy~).
-
 <!-- translated:start -->
+
 <sub>Every other language version of this README is translated from this one. The author does not speak all 43 languages 😭😭 — not even close — so those translations may be incomplete here and there. Sorry about that. If you speak one of them and spot something off, corrections are very welcome.</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus is an independent project, not affiliated with or endorsed by Apple, SCS Software, Spotify, Google or the truck makers. CarPlay, Apple Music, Spotify, YouTube, YouTube Music and the truck makers' names and logos are trademarks of their owners, used to name what WestPlay Plus works with.</sub>

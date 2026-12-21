@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <b>Latviešu</b> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Sileziešu, basku un gruzīnu valodas lietotne atbalsta, bet tām vēl nav README: nebija neviena, kas pārbaudītu tulkojumu šajās valodās. Viss saturs ir angļu versijā repozitorija saknē.</sub></p>
 <!-- english-only:end -->
 
@@ -26,20 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus liek telefona stila ekrānu uz tavas kravas automašīnas armatūras paneļa, pašā spēlē: Euro Truck Simulator 2 vai American Truck Simulator, viens ekrāns abiem. Tavs maršruts kartē, kas zīmēta no tavas paša spēles, tava mūzika, YouTube, laikapstākļi tavā braucienā: tieši tur, kur īstai kravas automašīnai ir savs ekrāns, vadāms ar peli, turot nospiestu taustiņu.
-
-<!-- why:start -->
-
-## Kāpēc es to uztaisīju
-
-Sākumā meklēju CarPlay modu, tad uzgāju WestPlay un sapratu, ka tas ir ļoti labi uztaisīts (tiešām, tiešām labi) — vienīgi optimizācija nebija laba, un dators man iekārās. Tāpēc nolēmu to paplašināt pats: pieslīpēt veiktspēju un pielikt pāris jaunas funkcijas (stāvu uz milža pleciem, hihi~😊).
-
-<!-- easter-egg:start -->
-> Ir vēl viens iemesls: agrāk, kad biju ļoti satraukts, es izdarīju lietas (var teikt, daudz), kas ietekmēja citus — īpaši tos, kurus es īsti negribēju sāpināt. Tagad, kad par to domāju, jūtos vainīgs un man ir ļoti smagi, un nākotne šķiet neskaidra (arī mācības un plāni). Tāpēc es pieķeros vienīgajam, ko varu kontrolēt — programmēšanai — un ar to pagaidām aizklāju sāpes citās lietās. Eh🥲 Ko darīt tālāk, es arī nezinu, iešu soli pa solim :)‍💨
-<!-- easter-egg:end -->
-
-<!-- why:end -->
 
 ## Funkcijas
 
@@ -69,7 +57,7 @@ WestPlay Plus zīmē savu ekrānu savā pārlūkā tavā datorā, un tā spraudn
 
 WestPlay Plus parādās divos veidos: uz pašas kravas automašīnas ekrāna vai uz WestPlay Plus planšetdatora.
 
-**Uz pašas kravas automašīnas ekrāna.** Kravas automašīnās, kurām CarPlay ir arī īstenībā, WestPlay Plus ieņem GPS vietu armatūras paneļa ekrānā un pielāgojas tā formai. Nekas nav jāpērk vai jāuzstāda: iekāp un tas jau ir tur. Euro Truck Simulator 2:
+**1. Uz pašas kravas automašīnas ekrāna.** Kravas automašīnās, kurām CarPlay ir arī īstenībā, WestPlay Plus ieņem GPS vietu armatūras paneļa ekrānā un pielāgojas tā formai. Nekas nav jāpērk vai jāuzstāda: iekāp un tas jau ir tur. Euro Truck Simulator 2:
 
 - **DAF** XF un XG/XG+ 2021, XF Electric un XD (un Jaspera DAF 2021)
 - **Scania** S un R, ar 7" ekrānu vai ar Smart Dash, un S BEV
@@ -78,9 +66,9 @@ WestPlay Plus parādās divos veidos: uz pašas kravas automašīnas ekrāna vai
 - **Volvo** FH (2021 un 2024)
 - **Coaches DLC:** Scania Touring un MAN Lion's Coach (2024)
 - **Oyuncuyusbis autobusi:** Mercedes-Benz Travego 16 SHD, MAN Lion's Coach un Setra S 531 DT savos armatūras paneļos
-- **Setra S 516 HD/2** (no Oyuncuyusbis): uz autobusa paša GPS ekrāna, tā daļā „Gps“, kas jāuzstāda pie kravas auto tirgotāja: paša autobusa ekrāns, kā lūdza tā spēlētāji, bet tāds, ko pievieno pats
+- **Setra S 516 HD/2** (no Oyuncuyusbis): uz autobusa paša GPS ekrāna, tā daļā „Gps“, kas jāuzstāda pie kravas auto tirgotāja
 
-**Uz WestPlay Plus planšetdatora.** Visas pārējās kravas automašīnas, gan no spēles, gan no modiem, saņem WestPlay Plus uz planšetdatora, ko uzstāda pie kravas auto tirgotāja: sadaļā Piederumi, starp piekaramajiem priekšmetiem vai kā armatūras paneļa komplektu. Pašas kravas automašīnas ekrāns saglabā spēles navigāciju. Planšetdators ir katrā kravas automašīnā ar piekaramajiem priekšmetiem, arī vēlāk instalētos kravas automašīnu modos (tie to saņem nākamajā spēles palaišanā).
+**2. Uz WestPlay Plus planšetdatora.** Visas kravas automašīnas, kas nav atbalstīto sarakstā, gan no spēles, gan no modiem, saņem WestPlay Plus uz planšetdatora, ko uzstāda pie kravas auto tirgotāja: sadaļā Piederumi, starp piekaramajiem priekšmetiem vai kā armatūras paneļa komplektu. Pašas kravas automašīnas ekrāns saglabā oriģinālo kravas automašīnas ekrānu.
 
 **American Truck Simulator** pagaidām WestPlay Plus ir uz planšetdatora katrā kravas automašīnā. Kravas automašīnas, kuru īstajiem analogiem ir CarPlay, vēlāk saņems WestPlay Plus savā ekrānā.
 
@@ -158,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. Kopā ar WestPlay Plus piegādātās bibli
 
 WestPlay Plus ir modificēts (fork) [WestPlay](https://github.com/enes-less/WestPlay) atzars – izcils CarPlay stila ekrāna mods priekš Euro Truck Simulator 2 un American Truck Simulator, ko veidojis **enes-less**. Gandrīz viss oriģinālais dizains, kods un resursi ir viņa darbs; šis atzars tur savas izmaiņas virsū un ir pateicīgs par to, ko viņš uzbūvēja. Ja tev patīk šis projekts, ieskaties arī oriģinālā.
 
-Atbalsti arī oriģinālo projektu (un ja vari, atbalsti arī mani 😭😭😭 – veidot programmatūru nav viegli~).
-
 <!-- translated:start -->
+
 <sub>Šis README ir tulkots no angļu versijas. Autors, protams, nezina visas 43 valodas 😭😭, tāpēc tulkojums vietām var būt nepilnīgs. Atvainojos~ Ja pamanāt kļūdu savā valodā, dodiet ziņu, būšu ļoti pateicīgs~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus ir neatkarīgs projekts, kas nav saistīts ar Apple, SCS Software, Spotify, Google vai kravas automašīnu ražotājiem un nav to apstiprināts. CarPlay, Apple Music, Spotify, YouTube, YouTube Music, kā arī ražotāju nosaukumi un logotipi ir to īpašnieku preču zīmes un šeit izmantotas tikai, lai nosauktu to, ar ko WestPlay Plus darbojas.</sub>

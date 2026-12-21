@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>西里西亞語、巴斯克語、喬治亞語在軟體裡都支援，但暫時沒有 README：這三種語言的譯文還沒人校對過。英文版在儲存庫首頁，內容一樣完整。</sub></p>
 <!-- english-only:end -->
 
@@ -26,20 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus 把一塊手機風格的車機螢幕，裝進遊戲裡卡車自己的儀表螢幕：《歐洲卡車模擬 2》和《美國卡車模擬》共用一塊。路線畫在一張用你自己的遊戲產生的地圖上，音樂、YouTube、路上的天氣，都擺在真車上裝螢幕的那個位置；按住一個鍵，就能用滑鼠操作。
-
-<!-- why:start -->
-
-## 為什麼要做這玩意
-
-本來我想找一個 CarPlay 的 mod，然後就翻到了 WestPlay，發現這個做得非常好（真的非常非常好），就是最佳化不太好，給我電腦卡崩了，所以我決定自己完善一下，最佳化最佳化效能，加點新功能啥的（也算是站在巨人的肩膀上啦，嘿嘿~😊）
-
-<!-- easter-egg:start -->
-> 其實還有一點原因，就是我之前情緒激動時做了一些（可以說是很多）影響到別人（特別是我本來並不想傷害的人）的事，現在想想很內疚很難受，並且對未來很迷茫（包括學習和將來的規劃），所以只能抓住這一點我可以掌握的東西（沒錯，就是程式設計），來暫時蓋住我在別的方面的痛苦，唉🥲之後我也不知道該怎麼辦，反正走一步看一步吧 :)‍💨
-<!-- easter-egg:end -->
-
-<!-- why:end -->
 
 ## 功能
 
@@ -69,7 +57,7 @@ WestPlay Plus 在自己的瀏覽器裡畫出畫面（就在你的 PC 上），�
 
 WestPlay Plus 有兩種出現方式：出現在卡車自己的螢幕上，或出現在 WestPlay Plus 平板上。
 
-**出現在卡車自己的螢幕上。** 現實裡本來就配備 CarPlay 的車型，WestPlay Plus 直接頂掉 GPS，順著螢幕的形狀鋪在儀表螢幕上。不用買、不用裝，上車就在那裡。以下是《歐洲卡車模擬 2》：
+**1. 出現在卡車自己的螢幕上。** 現實裡本來就配備 CarPlay 的車型，WestPlay Plus 直接頂掉 GPS，順著螢幕的形狀鋪在儀表螢幕上。不用買、不用裝，上車就在那裡。以下是《歐洲卡車模擬 2》：
 
 - **DAF** XF 與 XG/XG+ 2021、XF Electric 與 XD（以及 Jasper 的 DAF 2021）
 - **Scania** S 與 R，搭配 7 吋螢幕或 Smart Dash，以及 S BEV
@@ -78,9 +66,9 @@ WestPlay Plus 有兩種出現方式：出現在卡車自己的螢幕上，或出
 - **Volvo** FH（2021 與 2024）
 - **客車 DLC：** Scania Touring 與 MAN Lion's Coach（2024）
 - **Oyuncuyusbis 的客車：** Mercedes-Benz Travego 16 SHD、MAN Lion's Coach 與 Setra S 531 DT，畫面在它們自己的儀表螢幕上
-- **Setra S 516 HD/2**（Oyuncuyusbis 的）：走客車自己的 GPS 螢幕，也就是它的「Gps」部件。這個要你自己去卡車商店裝——依玩家要求，用客車自己的螢幕，但不預設幫你加
+- **Setra S 516 HD/2**（Oyuncuyusbis 的）：走客車自己的 GPS 螢幕，也就是它的「Gps」部件。這個要你自己去卡車商店裝
 
-**出現在 WestPlay Plus 平板上。** 其他所有卡車，不管是遊戲內建還是模組車，都用平板來看 WestPlay Plus。平板在卡車商店裡裝：配件（Accessories）裡的懸掛物品，或儀表台套組。卡車自己的螢幕繼續放遊戲導航。只要車上有懸掛物品，就有這塊平板；你後來才裝的模組車也有（下次進遊戲就出現了）。
+**2. 出現在 WestPlay Plus 平板上。** 在支援列表以外的所有卡車，不管是遊戲內建還是模組車，都用平板來顯示 WestPlay Plus。平板在卡車商店裡安裝，在配件裡的懸掛物品裡，或者儀表台套組裡。卡車自己的螢幕繼續放原車螢幕。
 
 **在《美國卡車模擬》裡**，目前所有卡車都是靠平板用 WestPlay Plus。現實中有 CarPlay 對應車型的，之後也會讓 WestPlay Plus 出現在它們自己的螢幕上。
 
@@ -160,10 +148,11 @@ WestPlay Plus 是 [WestPlay](https://github.com/enes-less/WestPlay) 的修改版
 
 本專案的絕大部分設計、程式碼與素材來自原專案 **WestPlay**（作者 [enes-less](https://github.com/enes-less/WestPlay)），
 這是一個極其優秀的歐卡 2 / 美卡車內中控螢幕模組。本分支只是在它之上做了一些最佳化與功能新增，並對原作者表達由衷感謝。
-建議同時支持原專案（如果可以的話能支持支持我嘛😭😭😭，開發軟體不易啊~）
 
 <!-- translated:start -->
+
 <sub>各個語言的 README 由英語版翻譯而來。因為作者能力有限（肯定不能全會 43 種語言😭😭），翻譯出的 README 可能有不完備的地方，請大家見諒~ 如果你是某種語言的使用者，並且發現翻譯得不完善，歡迎指正~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus 是一個獨立專案，跟 Apple、SCS Software、Spotify、Google 以及各家卡車製造商都沒有隸屬關係，也沒有得到它們的背書。CarPlay、Apple Music、Spotify、YouTube、YouTube Music 以及各卡車廠商的名稱和標誌，都是各自所有者的商標，這裡只是用來說明 WestPlay Plus 相容哪些東西。</sub>

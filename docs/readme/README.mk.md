@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <b>Македонски</b> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <a href="README.no.md">Norsk</a> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Шлезиски, баскиски и грузиски апликацијата ги поддржува, но сè уште немаат README: немаше кого да го провери преводот на тие јазици. Целата содржина е во англиската верзија во коренот на репозиториумот.</sub></p>
 <!-- english-only:end -->
 
@@ -26,20 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus става екран како на телефон на арматурната табла на твојот камион, внатре во играта: Euro Truck Simulator 2 или American Truck Simulator, еден екран за двата. Твојата рута на карта нацртана од твојата сопствена игра, твојата музика, YouTube, времето на твоето патување: точно таму каде што вистински камион ја има својата табла, управуван со глувчето додека држиш копче.
-
-<!-- why:start -->
-
-## Зошто го направив ова
-
-Најпрво барав мод за CarPlay, па налетав на WestPlay и видов дека е навистина добро направен (навистина, многу многу добро). Само оптимизацијата беше слаба и ми го замрзна компјутерот. Затоа решив сам да го дотерам: да ја подобрам брзината и да додадам неколку нови функции (стојам на рамениците на џин, хехе~😊).
-
-<!-- easter-egg:start -->
-> Има уште една причина: порано, кога бев многу вознемирен, направив работи (може да се каже, многу) што влијаеја на други — особено на некој што навистина не сакав да го повредам. Сега кога ќе помислам на тоа, се чувствувам виновен и многу ми е тешко, а иднината ми изгледа маглива (и учењето и плановите). Затоа се држам за единственото што можам да го контролирам — програмирањето — и со тоа засега ја покривам болката на други места. Ех🥲 Што да правам понатаму, ни јас не знам, ќе одам чекор по чекор :)‍💨
-<!-- easter-egg:end -->
-
-<!-- why:end -->
 
 ## Функции
 
@@ -69,7 +57,7 @@ WestPlay Plus го црта својот екран во сопствен пре
 
 WestPlay Plus се појавува на два начина: на сопствениот екран на камионот или на таблетот WestPlay Plus.
 
-**На сопствениот екран на камионот.** Во камионите што имаат CarPlay и во реалноста, WestPlay Plus го зазема местото на GPS-от на екранот на таблата, прилагоден на неговата форма. Нема што да се купува или монтира: се качуваш и е таму. Во Euro Truck Simulator 2:
+**1. На сопствениот екран на камионот.** Во камионите што имаат CarPlay и во реалноста, WestPlay Plus го зазема местото на GPS-от на екранот на таблата, прилагоден на неговата форма. Нема што да се купува или монтира: се качуваш и е таму. Во Euro Truck Simulator 2:
 
 - **DAF** XF и XG/XG+ 2021, XF Electric и XD (и DAF 2021 на Jasper)
 - **Scania** S и R, со 7" екран или со Smart Dash, и S BEV
@@ -78,9 +66,9 @@ WestPlay Plus се појавува на два начина: на сопств�
 - **Volvo** FH (2021 и 2024)
 - **Coaches DLC:** Scania Touring и MAN Lion's Coach (2024)
 - **Автобусите на Oyuncuyusbis:** Mercedes-Benz Travego 16 SHD, MAN Lion's Coach и Setra S 531 DT на нивните сопствени арматурни табли
-- **Setra S 516 HD/2** (од Oyuncuyusbis): на сопствениот GPS-екран на автобусот, неговиот дел „Gps“, што го монтираш кај продавачот на камиони: сопствениот екран на автобусот, како што побараа неговите играчи, но таков што ти го додаваш
+- **Setra S 516 HD/2** (од Oyuncuyusbis): на сопствениот GPS-екран на автобусот, неговиот дел „Gps“, што го монтираш кај продавачот на камиони
 
-**На таблетот WestPlay Plus.** Сите други камиони, од играта и од модовите, го добиваат WestPlay Plus на таблет што го монтираш кај продавачот на камиони: во Додатоци, меѓу висечките предмети или како комплет за арматурна табла. Сопствениот екран на камионот ја задржува навигацијата на играта. Таблетот е во секој камион со висечки предмети, вклучително модовите за камиони што ќе ги инсталираш подоцна (го добиваат при следното стартување на играта).
+**2. На таблетот WestPlay Plus.** Сите камиони надвор од списокот на поддржани, од играта и од модовите, го добиваат WestPlay Plus на таблет што го монтираш кај продавачот на камиони: во Додатоци, меѓу висечките предмети или како комплет за арматурна табла. Сопствениот екран на камионот го задржува оригиналниот екран на камионот.
 
 **Во American Truck Simulator** засега WestPlay Plus е на таблетот во секој камион. Камионите чии вистински пандани имаат CarPlay ќе го добијат WestPlay Plus на сопствениот екран подоцна.
 
@@ -158,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. Библиотеките што се до�
 
 WestPlay Plus е изменета гранка (fork) на [WestPlay](https://github.com/enes-less/WestPlay), извонреден мод со екран во стил на CarPlay за Euro Truck Simulator 2 и American Truck Simulator, направен од **enes-less**. Речиси целиот оригинален дизајн, код и ресурси се негова работа; оваа гранка ги држи своите измени одозгора и му е благодарна за тоа што го изгради. Ако ти се допаѓа проектот, погледни го и оригиналот.
 
-Поддржи го и оригиналниот проект (а ако можеш, поддржи и мене 😭😭😭 — не е лесно да се прави софтвер~).
-
 <!-- translated:start -->
+
 <sub>Овој README е превод на англиската верзија. Авторот, се разбира, не ги говори сите 43 јазици 😭😭, па преводот на места може да е нецелосен. Извинете~ Ако забележите грешка на вашиот јазик, кажете ми, ќе бидам многу благодарен~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus е независен проект, без врска со Apple, SCS Software, Spotify, Google или производителите на камиони и без нивно одобрување. CarPlay, Apple Music, Spotify, YouTube, YouTube Music, како и имињата и логоата на производителите, се трговски марки на своите сопственици и овде се користат само за да се именува тоа со што работи WestPlay Plus.</sub>

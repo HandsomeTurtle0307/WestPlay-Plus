@@ -3,12 +3,14 @@
 <h1 align="center">WestPlay Plus</h1>
 
 <!-- languages:start -->
+
 <p align="center">
   <a href="../../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.fr-CA.md">Français (Canada)</a> · <a href="README.es.md">Español</a> · <a href="README.es-419.md">Español (Latinoamérica)</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.pt-PT.md">Português (Portugal)</a> · <a href="README.ru.md">Русский</a> · <a href="README.pl.md">Polski</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a> · <a href="README.cs.md">Čeština</a> · <a href="README.sk.md">Slovenčina</a> · <a href="README.hu.md">Magyar</a> · <a href="README.ro.md">Română</a> · <a href="README.bg.md">Български</a> · <a href="README.hr.md">Hrvatski</a> · <a href="README.sr-Latn.md">Srpski (latinica)</a> · <a href="README.sr-Cyrl.md">Српски (ћирилица)</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.mk.md">Македонски</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.sv.md">Svenska</a> · <a href="README.da.md">Dansk</a> · <b>Norsk</b> · <a href="README.fi.md">Suomi</a> · <a href="README.et.md">Eesti</a> · <a href="README.lt.md">Lietuvių</a> · <a href="README.lv.md">Latviešu</a> · <a href="README.ca.md">Català</a> · <a href="README.gl.md">Galego</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 <!-- languages:end -->
 
 <!-- english-only:start -->
+
 <p align="center"><sub>Schlesisk, baskisk og georgisk støttes av appen, men har ennå ingen README: det har ikke vært noen som kunne gå gjennom en oversettelse til disse språkene. Alt innholdet finnes i den engelske versjonen i repoets rot.</sub></p>
 <!-- english-only:end -->
 
@@ -26,16 +28,6 @@
   <img alt="American Truck Simulator 1.62" src="https://img.shields.io/badge/ATS-1.62-2b2b2b?style=for-the-badge">
   <a href="../../LICENSE"><img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0-2b2b2b?style=for-the-badge"></a>
 </p>
-
-WestPlay Plus setter en telefonskjerm på dashbordet i din egen lastebil, inne i spillet: Euro Truck Simulator 2 eller American Truck Simulator, én skjerm for begge. Ruten din på et kart tegnet fra ditt eget spill, musikken din, YouTube, været på turen: akkurat der en ekte lastebil har skjermen sin, styrt med musa mens du holder en tast.
-
-<!-- why:start -->
-
-## Hvorfor jeg lagde dette
-
-Først lette jeg etter en CarPlay-mod, så snublet jeg over WestPlay og så at det er skikkelig godt laget (helt sant, veldig veldig bra). Det var bare optimaliseringen som var dårlig, og den fikk PC-en min til å fryse. Så jeg bestemte meg for å forbedre det selv: fikse ytelsen og legge til noen nye funksjoner (står på skuldrene til en kjempe, hihi~😊).
-
-<!-- why:end -->
 
 ## Funksjoner
 
@@ -65,7 +57,7 @@ WestPlay Plus tegner skjermen sin i en egen nettleser på PC-en din, og pluginen
 
 WestPlay Plus vises på to måter: på lastebilens egen skjerm, eller på WestPlay Plus-nettbrettet.
 
-**På lastebilens egen skjerm.** I lastebilene som har CarPlay i virkeligheten, tar WestPlay Plus GPS-ens plass på dashbordskjermen og former seg etter den. Ingenting å kjøpe eller montere: sett deg inn, og den er der. I Euro Truck Simulator 2:
+**1. På lastebilens egen skjerm.** I lastebilene som har CarPlay i virkeligheten, tar WestPlay Plus GPS-ens plass på dashbordskjermen og former seg etter den. Ingenting å kjøpe eller montere: sett deg inn, og den er der. I Euro Truck Simulator 2:
 
 - **DAF** XF og XG/XG+ 2021, XF Electric og XD (samt Jaspers DAF 2021)
 - **Scania** S og R, med 7"-skjermen eller Smart Dash, og S BEV
@@ -74,9 +66,9 @@ WestPlay Plus vises på to måter: på lastebilens egen skjerm, eller på WestPl
 - **Volvo** FH (2021 og 2024)
 - **Coaches DLC:** Scania Touring og MAN Lion's Coach (2024)
 - **Oyuncuyusbis-bussene:** Mercedes-Benz Travego 16 SHD, MAN Lion's Coach og Setra S 531 DT på sine egne dashbord
-- **Setra S 516 HD/2** (fra Oyuncuyusbis): på bussens egen GPS-skjerm, «Gps»-delen, som du monterer hos lastebilforhandleren: bussens egen skjerm, slik spillerne ba om, men en du legger til selv
+- **Setra S 516 HD/2** (fra Oyuncuyusbis): på bussens egen GPS-skjerm, «Gps»-delen, som du monterer hos lastebilforhandleren
 
-**På WestPlay Plus-nettbrettet.** Alle andre lastebiler, både spillets og moddenes, får WestPlay Plus på et nettbrett du monterer hos lastebilforhandleren: under Tilbehør, blant hengende gjenstander eller som dashboardsett. Lastebilens egen skjerm beholder spillets navigasjon. Nettbrettet sitter i hver lastebil med hengende gjenstander, også i lastebilmods du installerer senere (de får det neste gang du starter spillet).
+**2. På WestPlay Plus-nettbrettet.** Alle lastebiler utenfor den støttede listen, både spillets og moddenes, får WestPlay Plus på et nettbrett du monterer hos lastebilforhandleren: under Tilbehør, blant hengende gjenstander eller som dashboardsett. Lastebilens egen skjerm beholder lastebilens opprinnelige skjerm.
 
 **I American Truck Simulator** sitter WestPlay Plus foreløpig på nettbrettet i alle lastebiler. Lastebilene der de virkelige motstykkene har CarPlay, får WestPlay Plus på sin egen skjerm senere.
 
@@ -154,10 +146,10 @@ Copyright © 2026 HandsomeTurtle0307. Bibliotekene som følger med WestPlay Plus
 
 WestPlay Plus er en modifisert gren (fork) av [WestPlay](https://github.com/enes-less/WestPlay), en glimrende skjermmod i CarPlay-stil for Euro Truck Simulator 2 og American Truck Simulator, laget av **enes-less**. Nesten all den opprinnelige designen, koden og ressursene er hans arbeid; denne grenen har sine egne endringer oppå og er takknemlig for det han bygde. Liker du prosjektet, ta en titt på originalen også.
 
-Støtt gjerne originalprosjektet også (og hvis du kan, støtt meg også 😭😭😭 — det er ikke lett å lage programvare~).
-
 <!-- translated:start -->
+
 <sub>Denne README-en er oversatt fra den engelske versjonen. Forfatteren snakker selvsagt ikke alle 43 språk 😭😭, så oversettelsen kan være ufullstendig enkelte steder. Beklager~ Hvis du finner en feil på ditt språk, si fra, det settes stor pris på~</sub>
+
 <!-- translated:end -->
 
 <sub>WestPlay Plus er et uavhengig prosjekt, uten tilknytning til eller godkjenning fra Apple, SCS Software, Spotify, Google eller lastebilprodusentene. CarPlay, Apple Music, Spotify, YouTube, YouTube Music og produsentenes navn og logoer er varemerker som tilhører sine eiere, og brukes her bare for å navngi det WestPlay Plus virker med.</sub>
