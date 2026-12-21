@@ -18,6 +18,7 @@ import {
 } from '../../../shared/host'
 import type { MediaSource } from '../../../shared/media'
 import { createAsking } from '../asking'
+import { levelOf } from '../fade'
 import { positionOf } from '../music/time'
 import { previewAnswer } from './preview'
 
@@ -159,6 +160,11 @@ export function receiveState(signedIn: boolean | null): void {
   }
 }
 
+/** When the app last sent its level to the page: a report that still says another level (the page's own, set
+ * before the app's reached it) is answered with the app's again, at most this often (not a round of them). */
+let levelSentAt = 0
+const LEVEL_RESEND_MS = 700
+
 /** What it plays, as its page last said (the host reads it: `kugou_music.js`). */
 export function receivePlayback(playback: KugouMusicPlayback | null): void {
   if (!playback) {
@@ -167,7 +173,6 @@ export function receivePlayback(playback: KugouMusicPlayback | null): void {
   }
   const now = performance.now()
   const duration = playback.duration > 0 ? playback.duration : (playback.track?.duration ?? 0)
-  const before = useKugouMusic.getState().playback
   const savedVolume = keptVolume()
   const volume = savedVolume ?? playback.volume
   useKugouMusic.setState({
@@ -186,10 +191,18 @@ export function receivePlayback(playback: KugouMusicPlayback | null): void {
       said: playback.said ?? null,
     },
   })
-  // The kept level is put back once per song (a page loaded anew starts its own element at full): not on every
-  // report, which undid the fades with the game (and left the app asking for its level over and over).
-  const fresh = !before || before.track?.id !== playback.track?.id
-  if (fresh && savedVolume !== null && playback.volume !== savedVolume) {
+  // The app's level is the one that counts: a new song's page starts its element at KuGou's own level (and
+  // the level the app sent while that page loaded reached no element), so a report that says another level is
+  // answered with the app's. Not while a fade with the game is running: that level is the fade's, and the
+  // player's own comes back when it ends.
+  const nowMs = performance.now()
+  if (
+    savedVolume !== null &&
+    playback.volume !== savedVolume &&
+    levelOf('kugou music') === undefined &&
+    nowMs - levelSentAt >= LEVEL_RESEND_MS
+  ) {
+    levelSentAt = nowMs
     kugouMusic({ action: 'volume', percent: savedVolume })
   }
 }
@@ -354,6 +367,7 @@ export function setVolume(share: number, make = false): void {
     }
     useKugouMusic.setState((state) => (state.playback ? { playback: { ...state.playback, volume: percent } } : {}))
   }
+  levelSentAt = performance.now()
   kugouMusic({ action: 'volume', percent })
 }
 

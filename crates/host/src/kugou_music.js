@@ -26,14 +26,19 @@
       return {}
     }
   }
-  const keep = () => sessionStorage.setItem(KEPT, JSON.stringify({ queue, index, shuffle, repeat }))
-
   const was = kept()
   let queue = Array.isArray(was.queue) ? was.queue : []
   let index = Number.isInteger(was.index) ? was.index : -1
   let shuffle = Boolean(was.shuffle)
   let repeat = was.repeat === 'all' || was.repeat === 'one' ? was.repeat : 'off'
+  // The level the app asked for (0 to 1), kept across song pages: its own page sets the element's volume as
+  // it likes (a new song starts it at KuGou's level), so the app's own is put back whenever it differs.
+  let volumeWanted =
+    typeof was.volume === 'number' && Number.isFinite(was.volume) ? Math.min(1, Math.max(0, was.volume)) : null
   let trouble = ''
+
+  const keep = () =>
+    sessionStorage.setItem(KEPT, JSON.stringify({ queue, index, shuffle, repeat, volume: volumeWanted }))
 
   const song = () => (index >= 0 && index < queue.length ? queue[index] : null)
   // A song's page (what `open` loads): only there its player runs. The home page shares the session, and
@@ -52,6 +57,11 @@
   // --- Its page's player --------------------------------------------------------------------------
 
   const media = () => document.querySelector('audio')
+  // The element at the app's level (a page that changed it on its own is put back at once).
+  const applyVolume = (element = media()) => {
+    if (!element || volumeWanted === null) return
+    if (Math.abs(element.volume - volumeWanted) > 0.005) element.volume = volumeWanted
+  }
   const sounding = () => {
     const element = media()
     return Boolean(element && !element.paused && !element.ended)
@@ -265,11 +275,13 @@
       if (element && Number.isFinite(seconds)) element.currentTime = Math.max(0, Math.min(seconds, element.duration || seconds))
     },
     volume: async ({ percent }) => {
-      const element = media()
-      if (!element) return
-      const share = Math.max(0, Math.min(1, Number(percent) / 100))
-      // Only the level: flipping `muted` on at zero (the fades' start) made KuGou's page stop the song.
-      element.volume = share
+      const share = Math.min(1, Math.max(0, Number(percent) / 100))
+      if (!Number.isFinite(share)) return
+      // Only the level: flipping `muted` on at zero (the fades' start) made KuGou's page stop the song. Kept
+      // even before its player is there: the song's page applies it as its element comes.
+      volumeWanted = share
+      keep()
+      applyVolume()
     },
     shuffle: async ({ on }) => {
       shuffle = Boolean(on)
@@ -335,9 +347,16 @@
       report()
       return
     }
-    for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'volumechange']) {
+    applyVolume(element)
+    for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata']) {
       element.addEventListener(name, () => report())
     }
+    // KuGou's own player puts the element's volume to its own level (a new song's page, its player starting):
+    // the app's level goes back on at once, then it's reported.
+    element.addEventListener('volumechange', () => {
+      applyVolume(element)
+      report()
+    })
     // The song done: on to the next the queue has (a new page, which starts it), or quiet at the list's end.
     element.addEventListener('ended', () => {
       if (wantPlaying) next()
@@ -368,6 +387,7 @@
   else addEventListener('DOMContentLoaded', begin, { once: true })
 
   setInterval(() => {
+    applyVolume()
     report()
     tellState()
     // A song the app wants playing that is paused and not ended (the page stopped it, or a resume was cut

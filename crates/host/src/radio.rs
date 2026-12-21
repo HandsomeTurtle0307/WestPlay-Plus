@@ -10,20 +10,31 @@
 
 use std::collections::VecDeque;
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
+use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// Radio Browser's public mirrors, tried in turn (one being down or slow doesn't leave the app without a list).
-const MIRRORS: [&str; 5] = [
-    "https://de1.api.radio-browser.info",
-    "https://nl1.api.radio-browser.info",
+/// Radio Browser's public mirrors, raced (one being down or slow doesn't leave the app without a list: the
+/// quickest to answer is taken). Plain HTTP is raced beside HTTPS: the TLS handshake alone can take seconds on
+/// a slow line, and a mirror that answers over either is just as good.
+const MIRRORS: [&str; 10] = [
     "https://fi1.api.radio-browser.info",
+    "http://fi1.api.radio-browser.info",
+    "https://de2.api.radio-browser.info",
+    "http://de2.api.radio-browser.info",
+    "https://de1.api.radio-browser.info",
+    "http://de1.api.radio-browser.info",
     "https://at1.api.radio-browser.info",
+    "https://nl1.api.radio-browser.info",
     "https://all.api.radio-browser.info",
+    "http://all.api.radio-browser.info",
 ];
+
+/// How long a question waits for the first mirror to answer, seconds (a mirror still trying is left to time out
+/// on its own).
+const GET_WAIT: u64 = 15;
 
 /// What Radio Browser's operators ask a client to call itself.
 const AGENT: &str = "WestPlayPlus/2.4.2 (https://github.com/WestPlay)";
@@ -247,27 +258,58 @@ fn read_search(query: &str) -> Result<Vec<Station>, String> {
     if wanted.is_empty() {
         return Ok(Vec::new());
     }
+    // The name's terms first, then the genre: each asked at once (a search waits for the slowest mirror only
+    // once), merged with the name's finds first.
+    let mut filters: Vec<(u8, String)> = Vec::new();
+    for term in terms(wanted) {
+        filters.push((
+            0,
+            format!("name={}&hidebroken=true&order=votes&reverse=true&limit={LIMIT}", encoded(&term)),
+        ));
+    }
+    filters.push((1, format!("tag={}&hidebroken=true&order=votes&reverse=true&limit={LIMIT}", encoded(wanted))));
+
+    let total = filters.len();
+    let (found, heard) = std::sync::mpsc::channel::<(u8, Result<Vec<Station>, String>)>();
+    for (kind, filter) in filters {
+        let found = found.clone();
+        thread::spawn(move || {
+            let _ = found.send((kind, read_stations(&filter)));
+        });
+    }
+    drop(found);
+    let deadline = Instant::now() + Duration::from_secs(GET_WAIT);
+    // The genre's finds are a bonus over the name's: once a name's list is in, the rest gets a few seconds only
+    // (a slow tag query doesn't hold the search's results back).
+    let mut grace: Option<Instant> = None;
+    let mut ranked: Vec<(u8, Vec<Station>)> = Vec::new();
+    let mut last_error = None;
+    for _ in 0..total {
+        let until = grace.map_or(deadline, |grace| deadline.min(grace));
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            break;
+        }
+        match heard.recv_timeout(left) {
+            Ok((kind, Ok(list))) => {
+                if kind == 0 && grace.is_none() {
+                    grace = Some(Instant::now() + Duration::from_secs(3));
+                }
+                ranked.push((kind, list));
+            }
+            Ok((_, Err(error))) => last_error = Some(error),
+            Err(_) => break,
+        }
+    }
+    ranked.sort_by_key(|(kind, _)| *kind);
     let mut stations: Vec<Station> = Vec::new();
     let mut seen = std::collections::HashSet::new();
-    let mut add = |found: Vec<Station>| {
-        for station in found {
+    for (_, list) in ranked {
+        for station in list {
             if seen.insert(station.id.clone()) {
                 stations.push(station);
             }
         }
-    };
-    let mut last_error = None;
-    for term in terms(wanted) {
-        let filter = format!("name={}&hidebroken=true&order=votes&reverse=true&limit={LIMIT}", encoded(&term));
-        match read_stations(&filter) {
-            Ok(found) => add(found),
-            Err(error) => last_error = Some(error),
-        }
-    }
-    let tag = format!("tag={}&hidebroken=true&order=votes&reverse=true&limit={LIMIT}", encoded(wanted));
-    match read_stations(&tag) {
-        Ok(found) => add(found),
-        Err(error) => last_error = Some(error),
     }
     if stations.is_empty()
         && let Some(error) = last_error
@@ -354,37 +396,61 @@ fn station_of(row: &serde_json::Value) -> Option<Station> {
     })
 }
 
-/// A request to Radio Browser, trying each mirror until one answers.
+/// A request to Radio Browser: every mirror is asked at once, the first answer wins.
 fn get(path: &str) -> Result<serde_json::Value, String> {
-    let agent = client();
-    let mut last = String::from("radio: no mirror answered");
+    let (found, heard) = std::sync::mpsc::channel::<(String, Result<serde_json::Value, String>)>();
     for mirror in MIRRORS {
         let url = format!("{mirror}{path}");
-        match agent.get(&url).header("User-Agent", AGENT).header("Accept", "application/json").call() {
-            Ok(mut response) => match response.body_mut().read_to_string() {
-                Ok(said) => match serde_json::from_str(&said) {
-                    Ok(value) => return Ok(value),
-                    Err(_) => last = format!("radio: {mirror} didn't answer JSON"),
-                },
-                Err(error) => last = format!("radio: {mirror}: {error}"),
-            },
-            Err(error) => last = format!("radio: {mirror}: {error}"),
+        let found = found.clone();
+        thread::spawn(move || {
+            let _ = found.send((mirror.to_string(), fetch(&url)));
+        });
+    }
+    drop(found);
+    let deadline = Instant::now() + Duration::from_secs(GET_WAIT);
+    let mut last = String::from("radio: no mirror answered");
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            break;
+        }
+        match heard.recv_timeout(left) {
+            Ok((_, Ok(value))) => return Ok(value),
+            Ok((mirror, Err(error))) => last = format!("radio: {mirror}: {error}"),
+            Err(_) => break,
         }
     }
     Err(last)
 }
 
-fn client() -> ureq::Agent {
-    ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(8)))
-        .tls_config(
-            ureq::tls::TlsConfig::builder()
-                .provider(ureq::tls::TlsProvider::NativeTls)
-                .root_certs(ureq::tls::RootCerts::PlatformVerifier)
-                .build(),
-        )
-        .build()
-        .into()
+/// One mirror asked: its answer, read as JSON.
+fn fetch(url: &str) -> Result<serde_json::Value, String> {
+    let mut response = client()
+        .get(url)
+        .header("User-Agent", AGENT)
+        .header("Accept", "application/json")
+        .call()
+        .map_err(|error| error.to_string())?;
+    let said = response.body_mut().read_to_string().map_err(|error| error.to_string())?;
+    serde_json::from_str(&said).map_err(|_| "it didn't answer JSON".to_string())
+}
+
+/// The one HTTP agent every question shares (its connections and TLS sessions kept, so a mirror that answered
+/// once answers the next question sooner).
+fn client() -> &'static ureq::Agent {
+    static CLIENT: OnceLock<ureq::Agent> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(10)))
+            .tls_config(
+                ureq::tls::TlsConfig::builder()
+                    .provider(ureq::tls::TlsProvider::NativeTls)
+                    .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+                    .build(),
+            )
+            .build()
+            .into()
+    })
 }
 
 fn encoded(text: &str) -> String {
@@ -548,6 +614,25 @@ mod tests {
         }
         assert_eq!(network.samples as usize, PROBE_WINDOW);
         assert!(network.loss < 5.1);
+    }
+
+    #[test]
+    #[ignore = "asks Radio Browser over the network"]
+    fn live_catalogue_answers() {
+        let started = Instant::now();
+        let regions = read_regions().unwrap();
+        assert!(regions.len() > 50, "only {} regions", regions.len());
+        eprintln!("regions: {} in {:?}; first: {} ({} stations)", regions.len(), started.elapsed(), regions[0].name, regions[0].stations);
+        let started = Instant::now();
+        let stations = answer(&Question::Stations { code: "CN".into() });
+        let found = stations.stations.unwrap();
+        assert!(!found.is_empty());
+        eprintln!("CN stations: {} in {:?}; first: {}", found.len(), started.elapsed(), found[0].name);
+        let started = Instant::now();
+        let found = answer(&Question::Search { query: "jazz".into() });
+        let search = found.search.unwrap();
+        assert!(!search.is_empty());
+        eprintln!("jazz search: {} in {:?}; first: {}", search.len(), started.elapsed(), search[0].name);
     }
 
     #[test]
