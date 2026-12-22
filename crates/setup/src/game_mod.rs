@@ -107,7 +107,9 @@ const SHOWN_PARTS: &[(&str, ShownPart)] = &[
     ("volvo-fh", ShownPart { left: 0.0054, right: 0.9946, top: 0.0055, bottom: 0.9945 }),
     // Mod trucks' screens (2026-12-22), from each one's interior model `gps.tobj` piece (its corners' UVs):
     // Mercedes-Benz Actros MP6 (diesel and electric share the screen), its wide hyperscreen.
-    ("mercedes-mp6", ShownPart { left: 0.004, right: 0.994, top: 0.0, bottom: 0.993 }),
+    // Its screen is curved: the piece's outermost UVs are its edges curling away under the bezel; the face the
+    // driver sees is the quad between its corners (u 3.3%-96.5%, v 2.9%-98.1%).
+    ("mercedes-mp6", ShownPart { left: 0.033, right: 0.965, top: 0.019, bottom: 0.971 }),
     // MAN TG3 2020 (Gloover): the 12.3" screen and the 7" one (its own scripts, in the mod).
     ("man-tg3-123", ShownPart { left: 0.0003, right: 0.9997, top: 0.0029, bottom: 0.9971 }),
     ("man-tg3-7", ShownPart { left: 0.0038, right: 0.9961, top: 0.004, bottom: 0.996 }),
@@ -689,6 +691,13 @@ pub fn patch_gps_script(text: &str, texture: &str, shown: Option<&ShownPart>, ro
     let at = |value: f64| format!("{}", value.round() as i64);
     let (left, right, top, bottom) = (at(l + (r - l) * part.left), at(l + (r - l) * part.right), at(top), at(bottom));
     let element = "_nameless.westplay.screen";
+    // A black cover behind it, over the whole group: whatever of the original screen the shown part leaves out
+    // (a curved screen's edges, a script's screen-on group larger than its display) stays dark, not the game's.
+    let back = "_nameless.westplay.back";
+    // A part shown smaller than the group (a curved screen's face, the stock square's band) gets the cover too; a
+    // whole group's screen covers it itself.
+    let cover = shown.is_some();
+    let added = if cover { 2 } else { 1 };
 
     let mut body = Vec::new();
     let mut listed = false;
@@ -696,22 +705,57 @@ pub fn patch_gps_script(text: &str, texture: &str, shown: Option<&ShownPart>, ro
         let trimmed = line.trim();
         if trimmed.starts_with("my_children:") {
             listed = true;
-            body.push(format!(" my_children: {}", count + 1));
+            body.push(format!(" my_children: {}", count + added));
             if count == 0 {
-                body.push(format!(" my_children[0]: {element}"));
+                if cover {
+                    body.push(format!(" my_children[0]: {back}"));
+                }
+                body.push(format!(" my_children[{}]: {element}", usize::from(cover)));
             }
             continue;
         }
         body.push((*line).to_owned());
         if count > 0 && trimmed.starts_with(&format!("my_children[{}]:", count - 1)) {
-            body.push(format!(" my_children[{count}]: {element}"));
+            if cover {
+                body.push(format!(" my_children[{count}]: {back}"));
+            }
+            body.push(format!(" my_children[{}]: {element}", count + usize::from(cover)));
         }
     }
     // A group with no children of its own (the Actros MP6's GPS page) has no `my_children` line at all.
     if count == 0 && !listed {
-        body.insert(0, " my_children[0]: ".to_owned() + element);
-        body.insert(0, " my_children: 1".to_owned());
+        if cover {
+            body.insert(0, format!(" my_children[1]: {element}"));
+            body.insert(0, format!(" my_children[0]: {back}"));
+            body.insert(0, " my_children: 2".to_owned());
+        } else {
+            body.insert(0, " my_children[0]: ".to_owned() + element);
+            body.insert(0, " my_children: 1".to_owned());
+        }
     }
+    let underlay: Vec<String> = if cover {
+        vec![
+            String::new(),
+            format!("ui::text : {back} {{"),
+            " text: \"<img src=/material/ui/white.mat color=FF000000 xscale=stretch yscale=stretch>\"".into(),
+            format!(" coords_l: {}", at(l)),
+            format!(" coords_r: {}", at(r)),
+            format!(" coords_t: {}", at(t)),
+            format!(" coords_b: {}", at(b)),
+            " area_l: 1".into(),
+            " area_r: 0".into(),
+            " area_t: 0".into(),
+            " area_b: 1".into(),
+            " id: 0".into(),
+            format!(" layer: {}", SCREEN_LAYER - 1),
+            " tab: -1".into(),
+            " pointer: -1".into(),
+            format!(" my_parent: {}", group.name),
+            "}".into(),
+        ]
+    } else {
+        Vec::new()
+    };
     let screen = [
         String::new(),
         format!("ui::text : {element} {{"),
@@ -735,6 +779,7 @@ pub fn patch_gps_script(text: &str, texture: &str, shown: Option<&ShownPart>, ro
     let mut patched: Vec<String> = lines[..=group.start].iter().map(|line| (*line).to_owned()).collect();
     patched.extend(body);
     patched.extend(lines[group.end..=last_end].iter().map(|line| (*line).to_owned()));
+    patched.extend(underlay);
     patched.extend(screen);
     patched.extend(lines[last_end + 1..].iter().map(|line| (*line).to_owned()));
     let patched = patched.join(newline);
@@ -1540,6 +1585,22 @@ ui::text : _nameless._.map {
         let patched = patch_gps_script(script, "screen_mercedes_mp6", None, 1092).unwrap();
         assert!(patched.contains(" my_children: 1\n my_children[0]: _nameless.westplay.screen\n"), "{patched}");
         assert!(patched.contains("ui::text : _nameless.westplay.screen {"), "{patched}");
+    }
+
+    #[test]
+    fn the_actros_mp6s_curved_screen_draws_on_its_face_over_a_black_cover() {
+        // Its wide hyperscreen is curved: the image goes on the face between the piece's corners (u 3.3%-96.5%,
+        // v 2.9%-98.1%) and a black cover over the whole window hides what the original script drew around it.
+        let script = "SiiNunit\n{\nui::group : .page1 {\n fitting: false\n coords_l: 0\n coords_r: 1440\n coords_t: 540\n coords_b: 0\n id: 100\n layer: 0\n}\n}\n";
+        let shown = SHOWN_PARTS.iter().find(|(id, _)| *id == "mercedes-mp6").map(|(_, part)| part);
+        let patched = patch_gps_script(script, "screen_mercedes_mp6", shown, 1092).unwrap();
+        assert!(
+            patched.contains(" my_children: 2\n my_children[0]: _nameless.westplay.back\n my_children[1]: _nameless.westplay.screen\n"),
+            "{patched}"
+        );
+        assert!(patched.contains(" coords_l: 48\n coords_r: 1390\n coords_t: 530\n coords_b: 10\n"), "{patched}");
+        assert!(patched.contains("ui::text : _nameless.westplay.back {"), "{patched}");
+        assert!(patched.contains(" layer: 99\n"), "{patched}");
     }
 
     #[test]
