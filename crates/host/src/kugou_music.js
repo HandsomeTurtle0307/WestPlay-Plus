@@ -61,6 +61,8 @@
   const applyVolume = (element = media()) => {
     if (!element || volumeWanted === null) return
     if (Math.abs(element.volume - volumeWanted) > 0.005) element.volume = volumeWanted
+    // The page muted it on its own: the app's level is meant to be heard (the app mutes at zero by volume).
+    if (volumeWanted > 0 && element.muted) element.muted = false
   }
   const sounding = () => {
     const element = media()

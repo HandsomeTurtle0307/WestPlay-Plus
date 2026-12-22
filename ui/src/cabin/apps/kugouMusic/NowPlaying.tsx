@@ -30,7 +30,7 @@ export function NowPlaying() {
       <section className="kg-now-playing">
         <header className="kg-now-bar">
           <button className="kg-now-down" aria-label={words.collapse} onClick={close}>
-            <ChevronDownGlyph size={20} />
+            <ChevronDownGlyph size={28} />
           </button>
           <span className="kg-now-heading">{words.nowPlaying}</span>
         </header>
@@ -49,7 +49,7 @@ export function NowPlaying() {
     <section className="kg-now-playing">
       <header className="kg-now-bar">
         <button className="kg-now-down" aria-label={words.collapse} onClick={close}>
-          <ChevronDownGlyph size={20} />
+          <ChevronDownGlyph size={28} />
         </button>
         <span className="kg-now-heading">{words.nowPlaying}</span>
       </header>

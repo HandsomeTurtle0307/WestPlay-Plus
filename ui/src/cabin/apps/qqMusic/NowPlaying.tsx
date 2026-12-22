@@ -67,7 +67,7 @@ export function NowPlaying() {
       <section className="qm-now-playing">
         <header className="qm-now-bar">
           <button className="qm-now-down" aria-label={words.collapse} onClick={close}>
-            <ChevronDownGlyph size={20} />
+            <ChevronDownGlyph size={28} />
           </button>
           <span className="qm-now-heading">{words.nowPlaying}</span>
         </header>
@@ -88,7 +88,7 @@ export function NowPlaying() {
     <section className="qm-now-playing" style={tint}>
       <header className="qm-now-bar">
         <button className="qm-now-down" aria-label={words.collapse} onClick={close}>
-          <ChevronDownGlyph size={20} />
+          <ChevronDownGlyph size={28} />
         </button>
         <span className="qm-now-heading">{words.nowPlaying}</span>
         <button

@@ -24,7 +24,7 @@ export function NowPlaying() {
       <section className="rd-now-playing">
         <header className="rd-now-bar">
           <button className="rd-now-down" aria-label={words.collapse} onClick={close}>
-            <ChevronDownGlyph size={20} />
+            <ChevronDownGlyph size={28} />
           </button>
           <span className="rd-now-heading">{words.nowPlaying}</span>
         </header>
@@ -47,7 +47,7 @@ export function NowPlaying() {
     <section className="rd-now-playing">
       <header className="rd-now-bar">
         <button className="rd-now-down" aria-label={words.collapse} onClick={close}>
-          <ChevronDownGlyph size={20} />
+          <ChevronDownGlyph size={28} />
         </button>
         <span className="rd-now-heading">{words.nowPlaying}</span>
         {sounding && (

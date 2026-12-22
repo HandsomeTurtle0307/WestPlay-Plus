@@ -71,7 +71,7 @@ export function KugouMusicApp() {
       <header className="kg-top">
         {top && (
           <button className="kg-back" aria-label={words.back} onClick={back}>
-            <BackGlyph size={22} />
+            <BackGlyph size={28} />
           </button>
         )}
         {tabBar ? (

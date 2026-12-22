@@ -63,6 +63,7 @@
   padding: 16px 34px;
   min-height: 58px;
   box-sizing: border-box;
+  flex: none;
   border-radius: 999px;
   background: #1a191e;
   color: #b7b4bd;
@@ -430,9 +431,10 @@
 }
 
 .rd-now-down {
-  width: 46px;
-  height: 46px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
+  flex: none;
   background: #1c1b20;
   color: #f5f5f7;
   display: flex;
@@ -441,7 +443,7 @@
 }
 
 .rd-now-heading {
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(18px * var(--text-scale, 1));
   letter-spacing: 0.1em;
   color: #8e8a94;
 }

@@ -269,6 +269,7 @@ fn read_search(query: &str) -> Result<Vec<Station>, String> {
     }
     filters.push((1, format!("tag={}&hidebroken=true&order=votes&reverse=true&limit={LIMIT}", encoded(wanted))));
 
+    let name_terms = filters.iter().filter(|(kind, _)| *kind == 0).count();
     let total = filters.len();
     let (found, heard) = std::sync::mpsc::channel::<(u8, Result<Vec<Station>, String>)>();
     for (kind, filter) in filters {
@@ -279,8 +280,11 @@ fn read_search(query: &str) -> Result<Vec<Station>, String> {
     }
     drop(found);
     let deadline = Instant::now() + Duration::from_secs(GET_WAIT);
-    // The genre's finds are a bonus over the name's: once a name's list is in, the rest gets a few seconds only
-    // (a slow tag query doesn't hold the search's results back).
+    // The genre's finds are a bonus over the name's: once every name term has answered and something was
+    // found, the rest gets a few seconds only (a slow tag query doesn't hold the search's results back). With
+    // nothing found by name yet (a genre typed, say), the genre's answer is waited for to the deadline: it may
+    // be all there is.
+    let mut names_left = name_terms;
     let mut grace: Option<Instant> = None;
     let mut ranked: Vec<(u8, Vec<Station>)> = Vec::new();
     let mut last_error = None;
@@ -290,15 +294,23 @@ fn read_search(query: &str) -> Result<Vec<Station>, String> {
         if left.is_zero() {
             break;
         }
-        match heard.recv_timeout(left) {
-            Ok((kind, Ok(list))) => {
-                if kind == 0 && grace.is_none() {
-                    grace = Some(Instant::now() + Duration::from_secs(3));
-                }
-                ranked.push((kind, list));
-            }
-            Ok((_, Err(error))) => last_error = Some(error),
+        let (kind, result) = match heard.recv_timeout(left) {
+            Ok(answer) => answer,
             Err(_) => break,
+        };
+        if kind == 0 {
+            names_left = names_left.saturating_sub(1);
+        }
+        match result {
+            Ok(list) => ranked.push((kind, list)),
+            Err(error) => last_error = Some(error),
+        }
+        if kind == 0
+            && names_left == 0
+            && grace.is_none()
+            && ranked.iter().any(|(kind, list)| *kind == 0 && !list.is_empty())
+        {
+            grace = Some(Instant::now() + Duration::from_secs(3));
         }
     }
     ranked.sort_by_key(|(kind, _)| *kind);
@@ -628,11 +640,13 @@ mod tests {
         let found = stations.stations.unwrap();
         assert!(!found.is_empty());
         eprintln!("CN stations: {} in {:?}; first: {}", found.len(), started.elapsed(), found[0].name);
-        let started = Instant::now();
-        let found = answer(&Question::Search { query: "jazz".into() });
-        let search = found.search.unwrap();
-        assert!(!search.is_empty());
-        eprintln!("jazz search: {} in {:?}; first: {}", search.len(), started.elapsed(), search[0].name);
+        for query in ["jazz", "classical", "FM 97.4"] {
+            let started = Instant::now();
+            let found = answer(&Question::Search { query: query.into() });
+            let search = found.search.unwrap();
+            eprintln!("search {query}: {} in {:?}; first: {}", search.len(), started.elapsed(), search.first().map(|s| s.name.as_str()).unwrap_or("-"));
+            assert!(!search.is_empty(), "nothing for {query}");
+        }
     }
 
     #[test]

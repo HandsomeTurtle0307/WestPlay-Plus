@@ -195,14 +195,13 @@ export function receivePlayback(playback: KugouMusicPlayback | null): void {
   // the level the app sent while that page loaded reached no element), so a report that says another level is
   // answered with the app's. Not while a fade with the game is running: that level is the fade's, and the
   // player's own comes back when it ends.
-  const nowMs = performance.now()
   if (
     savedVolume !== null &&
     playback.volume !== savedVolume &&
     levelOf('kugou music') === undefined &&
-    nowMs - levelSentAt >= LEVEL_RESEND_MS
+    now - levelSentAt >= LEVEL_RESEND_MS
   ) {
-    levelSentAt = nowMs
+    levelSentAt = now
     kugouMusic({ action: 'volume', percent: savedVolume })
   }
 }

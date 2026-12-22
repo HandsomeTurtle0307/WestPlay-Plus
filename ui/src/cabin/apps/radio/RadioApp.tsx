@@ -56,7 +56,7 @@ export function RadioApp() {
       <header className="rd-top">
         {top && (
           <button className="rd-back" aria-label={words.back} onClick={back}>
-            <BackGlyph size={22} />
+            <BackGlyph size={28} />
           </button>
         )}
         {tabBar ? (

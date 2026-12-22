@@ -899,6 +899,7 @@
 .kg-back {
   width: 62px;
   height: 62px;
+  flex: none;
 }
 
 .kg-top-title {
@@ -918,6 +919,7 @@
   padding: 16px 34px;
   min-height: 58px;
   box-sizing: border-box;
+  flex: none;
   font-size: calc(21px * var(--text-scale, 1));
 }
 
@@ -1122,16 +1124,17 @@
 
 .kg-now-bar {
   gap: 12px;
-  padding: 14px 22px 0;
+  padding: 14px 26px 0;
 }
 
 .kg-now-down {
-  width: 46px;
-  height: 46px;
+  width: 60px;
+  height: 60px;
+  flex: none;
 }
 
 .kg-now-heading {
-  font-size: calc(15px * var(--text-scale, 1));
+  font-size: calc(18px * var(--text-scale, 1));
 }
 
 .kg-now-body {

@@ -69,7 +69,7 @@ export function QqMusicApp() {
       <header className="qm-top">
         {top && (
           <button className="qm-back" aria-label={words.back} onClick={back}>
-            <BackGlyph size={22} />
+            <BackGlyph size={28} />
           </button>
         )}
         {/* One row, as the cab's other players: the tabs while a tab is shown, what's open once a page is

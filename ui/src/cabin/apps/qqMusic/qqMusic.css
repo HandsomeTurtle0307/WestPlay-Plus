@@ -765,6 +765,7 @@
 .qm-back {
   width: 62px;
   height: 62px;
+  flex: none;
 }
 
 .qm-top-title {
@@ -784,6 +785,7 @@
   padding: 16px 34px;
   min-height: 58px;
   box-sizing: border-box;
+  flex: none;
   font-size: 21px;
 }
 
@@ -950,17 +952,18 @@
 
 .qm-now-bar {
   gap: 12px;
-  padding: 14px 22px 0;
+  padding: 14px 26px 0;
 }
 
 .qm-now-down,
 .qm-now-lyrics {
-  width: 46px;
-  height: 46px;
+  width: 60px;
+  height: 60px;
+  flex: none;
 }
 
 .qm-now-heading {
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .qm-now-body {
