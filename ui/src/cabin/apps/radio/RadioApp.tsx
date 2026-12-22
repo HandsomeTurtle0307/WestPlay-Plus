@@ -5,7 +5,7 @@ import { useKeyboard } from '../../keyboard/store'
 import { go } from '../../state/store'
 import { BackGlyph, PlayGlyph, PauseGlyph } from './glyphs'
 import { NowPlaying } from './NowPlaying'
-import { Home, Page } from './pages'
+import { Favorites, Home, Page } from './pages'
 import { StationMark } from './parts'
 import { useRegionName } from './names'
 import {
@@ -23,7 +23,7 @@ import './radio.css'
 
 const FIELD = 'radio-search'
 
-const TABS: Tab[] = ['home', 'search']
+const TABS: Tab[] = ['home', 'search', 'favorites']
 
 /**
  * Radio, as the cab shows it: Home (countries and regions), Search (a station's name or frequency), and the
@@ -73,7 +73,7 @@ export function RadioApp() {
                 className={`rd-tab${tab === each ? ' rd-tab-on' : ''}`}
                 onClick={() => openTab(each)}
               >
-                {each === 'home' ? words.home : words.search}
+                {each === 'home' ? words.home : each === 'search' ? words.search : words.favorites}
               </button>
             ))}
           </nav>
@@ -97,7 +97,15 @@ export function RadioApp() {
             />
           </div>
         )}
-        {top ? <Page view={top} /> : tab === 'home' ? <Home shown /> : <SearchStart query={query} />}
+        {top ? (
+          <Page view={top} />
+        ) : tab === 'home' ? (
+          <Home shown />
+        ) : tab === 'favorites' ? (
+          <Favorites />
+        ) : (
+          <SearchStart query={query} />
+        )}
       </main>
 
       {playback && !nowPlaying && (

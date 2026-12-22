@@ -8,6 +8,12 @@ export interface Words {
   back: string
   /** The home tab: stations by country or region. */
   home: string
+  /** The favorites tab: the stations kept on this computer. */
+  favorites: string
+  addFavorite: string
+  removeFavorite: string
+  noFavorites: string
+  favoritesHint: string
   /** The home page's heading over the countries. */
   regions: string
   regionsNote: string
@@ -47,6 +53,11 @@ export interface Words {
 const ENGLISH: Words = {
   back: 'Back',
   home: 'Countries',
+  favorites: 'Favorites',
+  addFavorite: 'Add to favorites',
+  removeFavorite: 'Remove from favorites',
+  noFavorites: 'No favorite stations yet.',
+  favoritesHint: 'Tap the heart on a station, or while it plays.',
   regions: 'Countries & regions',
   regionsNote: 'Pick where the station broadcasts from.',
   search: 'Search',
@@ -82,6 +93,11 @@ const ENGLISH: Words = {
 const SIMPLIFIED: Partial<Words> = {
   back: '返回',
   home: '国家 / 地区',
+  favorites: '收藏',
+  addFavorite: '收藏这个电台',
+  removeFavorite: '取消收藏',
+  noFavorites: '还没有收藏的电台。',
+  favoritesHint: '在电台列表里点爱心，或者播放的时候点一下。',
   regions: '国家 / 地区',
   regionsNote: '选一个电台所在的国家或地区。',
   search: '搜索',
@@ -117,6 +133,11 @@ const SIMPLIFIED: Partial<Words> = {
 const TRADITIONAL: Partial<Words> = {
   back: '返回',
   home: '國家 / 地區',
+  favorites: '收藏',
+  addFavorite: '收藏這個電台',
+  removeFavorite: '取消收藏',
+  noFavorites: '還沒有收藏的電台。',
+  favoritesHint: '在電台列表裡點愛心，或者播放的時候點一下。',
   regions: '國家 / 地區',
   regionsNote: '選一個電台所在的國家或地區。',
   search: '搜尋',

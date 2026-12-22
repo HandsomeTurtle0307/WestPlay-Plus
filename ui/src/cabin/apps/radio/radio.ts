@@ -40,7 +40,7 @@ export interface Network {
   samples: number
 }
 
-export type Tab = 'home' | 'search'
+export type Tab = 'home' | 'search' | 'favorites'
 
 /** A page opened over the tab's (Back goes through them). */
 export type View = { type: 'region'; region: RadioRegion } | { type: 'results'; query: string }
@@ -57,9 +57,12 @@ interface RadioState {
   /** The relay's port on 127.0.0.1 (`null` until the host says; `relayPortFailed` no such state: null is also
    * what a host that couldn't start it says). */
   relayPort: number | null
+  /** The stations kept on this computer (the newest first): no account, just the cab's own storage. */
+  favorites: RadioStation[]
 }
 
 const VOLUME_KEY = 'westplay.radio.volume'
+const FAVORITES_KEY = 'westplay.radio.favorites'
 
 function keptVolume(): number {
   try {
@@ -74,6 +77,44 @@ function keptVolume(): number {
   return 80
 }
 
+/** The favorites as they were kept (whatever was in the storage): the stations that make sense, each once. */
+export function favoritesIn(raw: unknown): RadioStation[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  const favorites: RadioStation[] = []
+  for (const each of raw) {
+    if (!each || typeof each !== 'object') continue
+    const station = each as Partial<RadioStation>
+    if (typeof station.id !== 'string' || !station.id || typeof station.name !== 'string' || !station.name) continue
+    if (typeof station.url !== 'string' || !/^https?:\/\//i.test(station.url)) continue
+    if (seen.has(station.id)) continue
+    seen.add(station.id)
+    favorites.push({
+      id: station.id,
+      name: station.name,
+      url: station.url,
+      favicon: typeof station.favicon === 'string' ? station.favicon : null,
+      country: typeof station.country === 'string' ? station.country : '',
+      countryCode: typeof station.countryCode === 'string' ? station.countryCode : '',
+      tags: Array.isArray(station.tags) ? station.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      codec: typeof station.codec === 'string' ? station.codec : '',
+      bitrate: typeof station.bitrate === 'number' && Number.isFinite(station.bitrate) ? station.bitrate : 0,
+      language: typeof station.language === 'string' ? station.language : '',
+      votes: typeof station.votes === 'number' && Number.isFinite(station.votes) ? station.votes : 0,
+    })
+  }
+  return favorites
+}
+
+function keptFavorites(): RadioStation[] {
+  try {
+    const stored = localStorage.getItem(FAVORITES_KEY)
+    return stored ? favoritesIn(JSON.parse(stored)) : []
+  } catch {
+    return []
+  }
+}
+
 export const useRadio = create<RadioState>()(() => ({
   tab: 'home',
   views: [],
@@ -82,6 +123,7 @@ export const useRadio = create<RadioState>()(() => ({
   volume: keptVolume(),
   network: null,
   relayPort: null,
+  favorites: keptFavorites(),
 }))
 
 /** A command for the radio's host side (`crates/host/src/radio.rs`). */
@@ -339,6 +381,24 @@ export function receiveNetwork(network: Network): void {
 }
 
 // --- The app's own pages ----------------------------------------------------------------------------------
+
+/** Whether `station` is among the favorites. */
+export function isFavorite(station: RadioStation): boolean {
+  return useRadio.getState().favorites.some((each) => each.id === station.id)
+}
+
+/** Adds `station` to the favorites, or takes it out: kept on this computer (no account), the newest first. */
+export function toggleFavorite(station: RadioStation): void {
+  const { favorites } = useRadio.getState()
+  const saved = favorites.some((each) => each.id === station.id)
+  const next = saved ? favorites.filter((each) => each.id !== station.id) : [station, ...favorites]
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next))
+  } catch {
+    // Storage may be unavailable in the cabin's WebView: kept for this run at least.
+  }
+  useRadio.setState({ favorites: next })
+}
 
 /** A tab: its pages put away. */
 export function openTab(tab: Tab): void {

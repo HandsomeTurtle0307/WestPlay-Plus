@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import type { RadioStation } from '../../../shared/host'
 import { useRegionName } from './names'
-import { imageUrl, playStation, useRadio } from './radio'
-import { PauseGlyph, PlayGlyph, TowerGlyph } from './glyphs'
+import { imageUrl, playStation, toggleFavorite, useRadio } from './radio'
+import { FavoriteGlyph, PauseGlyph, PlayGlyph, TowerGlyph } from './glyphs'
 import { useRadioWords } from './words'
 
 /**
@@ -43,34 +43,46 @@ export function StationMark({
   )
 }
 
-/** A station in a list: pressed, it plays (Now Playing up). While it's the one playing, its mark says so. */
+/** A station in a list: pressed, it plays (Now Playing up); beside it, the heart keeps it in the favorites.
+ * While it's the one playing, its mark says so. */
 export function StationRow({ station }: { station: RadioStation }) {
   const words = useRadioWords()
   const regionName = useRegionName()
   const playing = useRadio((state) => state.playback?.station.id === station.id)
   const sounding = useRadio((state) => state.playback?.station.id === station.id && state.playback.playing)
+  const saved = useRadio((state) => state.favorites.some((each) => each.id === station.id))
   const where = regionName(station.countryCode, station.country)
   const meta = [where, ...station.tags.slice(0, 3)].filter(Boolean).join(' · ')
   return (
-    <button
-      className={`rd-station${playing ? ' rd-station-on' : ''}`}
-      aria-label={`${words.play}: ${station.name}`}
-      onClick={() => playStation(station)}
-    >
-      <span className="rd-station-mark">
-        <StationMark station={station} size="row" />
-        {playing && (
-          <span className="rd-station-live" aria-hidden="true">
-            {sounding ? <PauseGlyph size={11} /> : <PlayGlyph size={11} />}
-          </span>
-        )}
-      </span>
-      <span className="rd-station-words">
-        <span className="rd-station-name">{station.name}</span>
-        {meta && <span className="rd-station-meta">{meta}</span>}
-      </span>
-      {station.bitrate > 0 && <span className="rd-station-bitrate">{station.bitrate} kbps</span>}
-    </button>
+    <div className={`rd-station-row${playing ? ' rd-station-on' : ''}`}>
+      <button
+        className="rd-station"
+        aria-label={`${words.play}: ${station.name}`}
+        onClick={() => playStation(station)}
+      >
+        <span className="rd-station-mark">
+          <StationMark station={station} size="row" />
+          {playing && (
+            <span className="rd-station-live" aria-hidden="true">
+              {sounding ? <PauseGlyph size={11} /> : <PlayGlyph size={11} />}
+            </span>
+          )}
+        </span>
+        <span className="rd-station-words">
+          <span className="rd-station-name">{station.name}</span>
+          {meta && <span className="rd-station-meta">{meta}</span>}
+        </span>
+        {station.bitrate > 0 && <span className="rd-station-bitrate">{station.bitrate} kbps</span>}
+      </button>
+      <button
+        className={`rd-fav${saved ? ' rd-fav-on' : ''}`}
+        aria-label={saved ? words.removeFavorite : words.addFavorite}
+        aria-pressed={saved}
+        onClick={() => toggleFavorite(station)}
+      >
+        <FavoriteGlyph size={24} active={saved} />
+      </button>
+    </div>
   )
 }
 

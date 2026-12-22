@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { useAsked, openRegion, type View } from './radio'
+import { openRegion, useAsked, useRadio, type View } from './radio'
 import { useRegionName } from './names'
 import { StationRow, Waiting } from './parts'
 import { useRadioWords } from './words'
@@ -82,6 +82,34 @@ export function Results({ query }: { query: string }) {
       <div className="rd-stations">
         {answer.map((station, at) => (
           <StationRow key={`${station.id}:${at}`} station={station} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Favorites: the stations kept on this computer, the newest first (nothing asked of the catalogue: they're
+ * held here). */
+export function Favorites() {
+  const words = useRadioWords()
+  const favorites = useRadio((state) => state.favorites)
+  if (!favorites.length) {
+    return (
+      <div className="rd-none">
+        <p>{words.noFavorites}</p>
+        <p className="rd-hint">{words.favoritesHint}</p>
+      </div>
+    )
+  }
+  return (
+    <div className="rd-page">
+      <h2 className="rd-list-title">
+        {words.favorites}
+        <span className="rd-list-count">{words.stations(favorites.length)}</span>
+      </h2>
+      <div className="rd-stations">
+        {favorites.map((station) => (
+          <StationRow key={station.id} station={station} />
         ))}
       </div>
     </div>

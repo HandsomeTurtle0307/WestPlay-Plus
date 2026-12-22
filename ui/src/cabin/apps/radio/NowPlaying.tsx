@@ -1,9 +1,9 @@
 import { VolumeSlider } from '../VolumeSlider'
-import { ChevronDownGlyph, PauseGlyph, PlayGlyph, TowerGlyph } from './glyphs'
+import { ChevronDownGlyph, FavoriteGlyph, PauseGlyph, PlayGlyph, TowerGlyph } from './glyphs'
 import { useRegionName } from './names'
 import { formatLatency, formatLoss } from './network'
 import { StationMark } from './parts'
-import { playOrPause, reconnect, setVolume, useRadio } from './radio'
+import { playOrPause, reconnect, setVolume, toggleFavorite, useRadio } from './radio'
 import { useRadioWords } from './words'
 
 /**
@@ -17,6 +17,7 @@ export function NowPlaying() {
   const playback = useRadio((state) => state.playback)
   const volume = useRadio((state) => state.volume)
   const network = useRadio((state) => state.network)
+  const favorites = useRadio((state) => state.favorites)
   const close = () => useRadio.setState({ nowPlaying: false })
 
   if (!playback) {
@@ -43,6 +44,7 @@ export function NowPlaying() {
   const where = regionName(station.countryCode, station.country)
   const facts = [where, station.bitrate > 0 ? `${station.bitrate} kbps` : '', station.codec].filter(Boolean)
   const sounding = playback.playing && !playback.loading
+  const saved = favorites.some((each) => each.id === station.id)
   return (
     <section className="rd-now-playing">
       <header className="rd-now-bar">
@@ -93,6 +95,14 @@ export function NowPlaying() {
             onClick={() => playOrPause()}
           >
             {playback.playing ? <PauseGlyph size={30} /> : <PlayGlyph size={30} />}
+          </button>
+          <button
+            className={`rd-button rd-fav-now${saved ? ' rd-fav-on' : ''}`}
+            aria-label={saved ? words.removeFavorite : words.addFavorite}
+            aria-pressed={saved}
+            onClick={() => toggleFavorite(station)}
+          >
+            <FavoriteGlyph size={26} active={saved} />
           </button>
         </div>
 
