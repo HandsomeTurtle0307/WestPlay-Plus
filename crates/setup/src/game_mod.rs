@@ -107,9 +107,10 @@ const SHOWN_PARTS: &[(&str, ShownPart)] = &[
     ("volvo-fh", ShownPart { left: 0.0054, right: 0.9946, top: 0.0055, bottom: 0.9945 }),
     // Mod trucks' screens (2026-12-22), from each one's interior model `gps.tobj` piece (its corners' UVs):
     // Mercedes-Benz Actros MP6 (diesel and electric share the screen), its wide hyperscreen.
-    // Its screen is curved: the piece's outermost UVs are its edges curling away under the bezel; the face the
-    // driver sees is the quad between its corners (u 3.3%-96.5%, v 2.9%-98.1%).
-    ("mercedes-mp6", ShownPart { left: 0.033, right: 0.965, top: 0.019, bottom: 0.971 }),
+    // Its bezel (the model's piece 39, the glossy cover in front of the gps piece) leaves an aperture of u 7.5-92.5%,
+    // v 13.5-88.5% (the original script keeps its own UI inside u 8.9-91.1%, v 16.9-83.0%): those are the UVs the
+    // driver sees, 2.997:1 (crates/shared `page_height`). The image goes inside them with a little margin.
+    ("mercedes-mp6", ShownPart { left: 0.085, right: 0.915, top: 0.13, bottom: 0.845 }),
     // MAN TG3 2020 (Gloover): the 12.3" screen and the 7" one (its own scripts, in the mod).
     ("man-tg3-123", ShownPart { left: 0.0003, right: 0.9997, top: 0.0029, bottom: 0.9971 }),
     ("man-tg3-7", ShownPart { left: 0.0038, right: 0.9961, top: 0.004, bottom: 0.996 }),
@@ -1588,9 +1589,10 @@ ui::text : _nameless._.map {
     }
 
     #[test]
-    fn the_actros_mp6s_curved_screen_draws_on_its_face_over_a_black_cover() {
-        // Its wide hyperscreen is curved: the image goes on the face between the piece's corners (u 3.3%-96.5%,
-        // v 2.9%-98.1%) and a black cover over the whole window hides what the original script drew around it.
+    fn the_actros_mp6s_screen_draws_in_its_bezels_aperture_over_a_black_cover() {
+        // Its wide hyperscreen's bezel leaves an aperture of u 7.5-92.5%, v 13.5-88.5%; the image goes inside it
+        // (u 8.5-91.5%, v 15.5-87%) and a black cover over the whole window hides what the original script drew
+        // around it.
         let script = "SiiNunit\n{\nui::group : .page1 {\n fitting: false\n coords_l: 0\n coords_r: 1440\n coords_t: 540\n coords_b: 0\n id: 100\n layer: 0\n}\n}\n";
         let shown = SHOWN_PARTS.iter().find(|(id, _)| *id == "mercedes-mp6").map(|(_, part)| part);
         let patched = patch_gps_script(script, "screen_mercedes_mp6", shown, 1092).unwrap();
@@ -1598,7 +1600,7 @@ ui::text : _nameless._.map {
             patched.contains(" my_children: 2\n my_children[0]: _nameless.westplay.back\n my_children[1]: _nameless.westplay.screen\n"),
             "{patched}"
         );
-        assert!(patched.contains(" coords_l: 48\n coords_r: 1390\n coords_t: 530\n coords_b: 10\n"), "{patched}");
+        assert!(patched.contains(" coords_l: 122\n coords_r: 1318\n coords_t: 470\n coords_b: 79\n"), "{patched}");
         assert!(patched.contains("ui::text : _nameless.westplay.back {"), "{patched}");
         assert!(patched.contains(" layer: 99\n"), "{patched}");
     }

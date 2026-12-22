@@ -62,7 +62,7 @@ const PAGE_HEIGHTS: Partial<Record<ScreenLayoutId, number>> = {
   'ob-gps': 1115,
   'scania-touring': 1095,
   'man-lions-24': 1176,
-  'mercedes-mp6': 758,
+  'mercedes-mp6': 641,
   'man-tg3-123': 729,
   'man-tg3-7': 1137,
   'sanax-volvo-fh-2022': 1087,

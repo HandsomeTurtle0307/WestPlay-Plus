@@ -93,9 +93,10 @@ pub fn page_height(index: usize) -> u32 {
         Some("ob-gps") => 1115,
         Some("scania-touring") => 1095,
         Some("man-lions-24") => 1176,
-        // Mod trucks' own screens (2026-12-22): 1920 x 758 is 2.533:1 (the Actros MP6's 2.534), 729 2.634 (MAN TG3
-        // 12.3"'s 2.633), 1137 1.689 (its 7" 1.689), 1087 1.766 (Sanax's Volvo FH 2022 1.767).
-        Some("mercedes-mp6") => 758,
+        // Mod trucks' own screens (2026-12-22): 1920 x 641 is 2.995:1 (the Actros MP6's bezel aperture in its
+        // model, `SHOWN_PARTS`), 729 2.634 (MAN TG3 12.3"'s 2.633), 1137 1.689 (its 7" 1.689), 1087 1.766 (Sanax's
+        // Volvo FH 2022 1.767).
+        Some("mercedes-mp6") => 641,
         Some("man-tg3-123") => 729,
         Some("man-tg3-7") => 1137,
         Some("sanax-volvo-fh-2022") => 1087,
@@ -1058,9 +1059,9 @@ mod tests {
         // The Coaches DLC's: 1920 x 1095 is 1.753:1 (the Scania Touring's 1.754), 1176 1.633 (the MAN Lion's Coach's).
         assert_eq!(page_height(index("scania-touring")), 1095);
         assert_eq!(page_height(index("man-lions-24")), 1176);
-        // Mod trucks' own screens: the Actros MP6's hyperscreen (2.534:1) and MAN TG3's 12.3" (2.633:1) are wide,
-        // the TG3's 7" (1.689:1) and Sanax's Volvo FH 2022 (1.767:1) closer to 16:9.
-        assert_eq!(page_height(index("mercedes-mp6")), 758);
+        // Mod trucks' own screens: the Actros MP6's hyperscreen aperture (2.997:1) and MAN TG3's 12.3" (2.633:1)
+        // are wide, the TG3's 7" (1.689:1) and Sanax's Volvo FH 2022 (1.767:1) closer to 16:9.
+        assert_eq!(page_height(index("mercedes-mp6")), 641);
         assert_eq!(page_height(index("man-tg3-123")), 729);
         assert_eq!(page_height(index("man-tg3-7")), 1137);
         assert_eq!(page_height(index("sanax-volvo-fh-2022")), 1087);
