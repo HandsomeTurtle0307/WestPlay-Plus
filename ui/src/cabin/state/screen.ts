@@ -19,6 +19,10 @@ export const SCREEN_LAYOUT_IDS = [
   'scania-touring',
   'man-lions-24',
   'renault-etech-t',
+  'mercedes-mp6',
+  'man-tg3-123',
+  'man-tg3-7',
+  'sanax-volvo-fh-2022',
 ] as const
 
 export type ScreenLayoutId = (typeof SCREEN_LAYOUT_IDS)[number]
@@ -58,6 +62,10 @@ const PAGE_HEIGHTS: Partial<Record<ScreenLayoutId, number>> = {
   'ob-gps': 1115,
   'scania-touring': 1095,
   'man-lions-24': 1176,
+  'mercedes-mp6': 758,
+  'man-tg3-123': 729,
+  'man-tg3-7': 1137,
+  'sanax-volvo-fh-2022': 1087,
 }
 
 /** Frame pixels (SCREEN_WIDTH x SCREEN_HEIGHT, as a screen's script and the truck's strip are measured) as the
@@ -224,6 +232,14 @@ const PROFILES: readonly ProfileEntry[] = [
   // (owner 2026-11-12, 13). At 1.2, chosen by eye in the cab preview: three columns of apps. Two sidebar apps (owner
   // 2026-11-13, after seeing three).
   { layout: 'man-lions-24', profile: { name: "MAN Lion's Coach (2024)", oemStrip: null, scale: 1.2, recents: 2 } },
+  // The mod trucks' own screens (2026-12-22), each at the DAF's sizing until tuned in the cab: the Actros MP6's
+  // hyperscreen (30.0 x 11.85 cm) and the MAN TG3's 12.3" (29.5 x 11.2 cm) are wide displays (2.53:1, 2.63:1), where
+  // 1 would crop the page vertically: smaller, as CarPlay on a big screen, fitting the page's short height. The MAN
+  // TG3's 7" (15.2 x 9.0 cm) is about the Scania's 7" display: larger, as its own (1.7).
+  { layout: 'mercedes-mp6', profile: { name: 'Mercedes-Benz Actros MP6', oemStrip: null, scale: 0.66 } },
+  { layout: 'man-tg3-123', profile: { name: 'MAN TG3 12.3"', oemStrip: null, scale: 0.66 } },
+  { layout: 'man-tg3-7', profile: { name: 'MAN TG3 7"', oemStrip: null, scale: 1.6 } },
+  { layout: 'sanax-volvo-fh-2022', profile: { name: 'Volvo FH 2022 (Sanax)', oemStrip: null, scale: 1 } },
 ]
 
 /** The sidebar's buttons on every screen: the tablet's twice their first size (owner 2026-11-11: smaller than a finger

@@ -105,6 +105,14 @@ const SHOWN_PARTS: &[(&str, ShownPart)] = &[
     ("renault-t-2024", ShownPart { left: 0.005, right: 0.995, top: 0.005, bottom: 0.995 }),
     ("renault-etech-t", ShownPart { left: 0.005, right: 0.995, top: 0.005, bottom: 0.995 }),
     ("volvo-fh", ShownPart { left: 0.0054, right: 0.9946, top: 0.0055, bottom: 0.9945 }),
+    // Mod trucks' screens (2026-12-22), from each one's interior model `gps.tobj` piece (its corners' UVs):
+    // Mercedes-Benz Actros MP6 (diesel and electric share the screen), its wide hyperscreen.
+    ("mercedes-mp6", ShownPart { left: 0.004, right: 0.994, top: 0.0, bottom: 0.993 }),
+    // MAN TG3 2020 (Gloover): the 12.3" screen and the 7" one (its own scripts, in the mod).
+    ("man-tg3-123", ShownPart { left: 0.0003, right: 0.9997, top: 0.0029, bottom: 0.9971 }),
+    ("man-tg3-7", ShownPart { left: 0.0038, right: 0.9961, top: 0.004, bottom: 0.996 }),
+    // Volvo FH 2022 (Sanax): its own GPS script, the display showing 0.2%-99.8% of it.
+    ("sanax-volvo-fh-2022", ShownPart { left: 0.002, right: 0.998, top: 0.002, bottom: 0.998 }),
 ];
 
 /// A screen of the game's own whose script is a bare window (no "screen on" group): WestPlay's image goes on the part
@@ -307,6 +315,18 @@ pub fn build(
     mod_trucks: &[crate::tablet::Spot],
     cab_marks: &cab_mark::Marks,
 ) -> Result<(Vec<u8>, Built), BuildError> {
+    build_with_mods(game, mod_trucks, cab_marks, &[])
+}
+
+/// [`build`] with the installed mods mounted alone (`mods`): the screens of mod trucks whose GPS scripts are the
+/// mods' own (Mercedes-Benz Actros MP6, MAN TG3 2020, Sanax's Volvo FH 2022) are patched from the mods' scripts,
+/// put in WestPlay's mod at the same paths (it is mounted first, so its copies win over the mods').
+pub fn build_with_mods(
+    game: &GameFiles,
+    mod_trucks: &[crate::tablet::Spot],
+    cab_marks: &cab_mark::Marks,
+    mods: &[GameFiles],
+) -> Result<(Vec<u8>, Built), BuildError> {
     let mut files: Vec<(String, Vec<u8>)> = vec![
         ("manifest.sii".into(), manifest().into_bytes()),
         ("description.txt".into(), b"WestPlay screens. Requires the WestPlay app and plugin.\n".to_vec()),
@@ -354,8 +374,9 @@ pub fn build(
             }
             continue;
         }
-        // Each of its scripts the game has (a layout whose scripts it has none of is missing).
-        let scripts = game_screen_scripts(game, index)?;
+        // Each of its scripts the game (or an installed mod, for a mod truck's own screen) has: a layout whose
+        // scripts it has none of is missing.
+        let scripts = game_screen_scripts(game, index, mods)?;
         if scripts.is_empty() {
             built.missing.push(layout.id);
         } else {
@@ -401,16 +422,51 @@ pub fn build(
     Ok((zip(&files), built))
 }
 
+/// A mod's script at `path` (a mod's zip may keep its files under `base/`, as these ones do): the first installed
+/// mod that has it.
+fn mod_script(mods: &[GameFiles], path: &str) -> Option<Vec<u8>> {
+    mods.iter().find_map(|files| {
+        files.read(path).ok().flatten().or_else(|| files.read(&format!("base/{path}")).ok().flatten())
+    })
+}
+
+/// The installed mods' files, each mounted alone (folders or archives), those that can be read, the newest first
+/// (a truck mod's two versions installed: the newer one's scripts are patched).
+pub fn mounted_mods(paths: &[PathBuf]) -> Vec<GameFiles> {
+    let mut entries: Vec<(std::time::SystemTime, GameFiles)> = paths
+        .iter()
+        .filter_map(|path| {
+            let when = std::fs::metadata(path).and_then(|metadata| metadata.modified()).unwrap_or(std::time::UNIX_EPOCH);
+            let mount = if path.is_dir() {
+                Mount::Folder(path.clone())
+            } else {
+                Mount::Archive(Archive::open(path).ok()?)
+            };
+            Some((when, GameFiles::new(vec![mount])))
+        })
+        .collect();
+    entries.sort_by(|a, b| b.0.cmp(&a.0));
+    entries.into_iter().map(|(_, files)| files).collect()
+}
+
 /// The layout at `index`'s GPS scripts as the mod has them, of a screen the game draws itself (not the tablet, a mod
 /// vehicle's or one of WestPlay's own making): each script the game has, patched; a window screen's, WestPlay's own
-/// window where the game has none. None: the game has none of them (a DLC not installed).
-fn game_screen_scripts(game: &GameFiles, index: usize) -> Result<Vec<(String, Vec<u8>)>, BuildError> {
+/// window where the game has none; a mod truck's own script (`mods`, the installed mods mounted alone) where the
+/// game has none either. None: the game has none of them (a DLC not installed, a mod not installed).
+fn game_screen_scripts(
+    game: &GameFiles,
+    index: usize,
+    mods: &[GameFiles],
+) -> Result<Vec<(String, Vec<u8>)>, BuildError> {
     let layout = &screen_layouts()[index];
     let (texture, rows) = (texture_name(layout), ScreenLayout::texture_height(index));
     let window = WINDOW_SCREENS.iter().find(|screen| screen.layout == layout.id);
     let mut files = Vec::new();
     for &script in layout.gps_scripts {
-        let original = game.read(script).map_err(|error| BuildError::Read(error.to_string()))?;
+        let mut original = game.read(script).map_err(|error| BuildError::Read(error.to_string()))?;
+        if original.is_none() {
+            original = mod_script(mods, script);
+        }
         let text = match (original, window) {
             (Some(original), _) => String::from_utf8(original)
                 .map_err(|_| BuildError::Script { script, problem: "not UTF-8 text".into() })?,
@@ -458,13 +514,18 @@ fn bus_screens_files(game: &GameFiles, patched: &[&str]) -> (Vec<(String, Vec<u8
 /// the mod was made (a player's Coaches DLC, 2026-11-15: the coaches showed the game's navigation), or a game update
 /// changes a script.
 pub fn game_screens_current(game: &GameFiles, built: &Path) -> bool {
+    game_screens_current_with_mods(game, built, &[])
+}
+
+/// [`game_screens_current`] with the installed mods (`mods`), for the mod trucks' own screens (`build_with_mods`).
+pub fn game_screens_current_with_mods(game: &GameFiles, built: &Path, mods: &[GameFiles]) -> bool {
     let Ok(archive) = Archive::open(built) else { return false };
     let ours = GameFiles::new(vec![Mount::Archive(archive)]);
     let same = |path: &str, bytes: Option<&Vec<u8>>| ours.read(path).ok().flatten().as_ref() == bytes;
     let mut patched = Vec::new();
     for index in (0..screen_layouts().len()).filter(|&index| game_screen(index)) {
         let layout = &screen_layouts()[index];
-        let Ok(files) = game_screen_scripts(game, index) else { return false };
+        let Ok(files) = game_screen_scripts(game, index, mods) else { return false };
         let made = |script: &str| files.iter().find(|(path, _)| path == script).map(|(_, bytes)| bytes);
         if !layout.gps_scripts.iter().all(|&script| same(script, made(script))) {
             return false;
@@ -604,9 +665,14 @@ pub fn patch_gps_script(text: &str, texture: &str, shown: Option<&ShownPart>, ro
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let lines: Vec<&str> = text.split(newline).collect();
     let blocks = blocks(&lines);
+    // The "screen on" group: usually a group; some mods' scripts (MAN TG3 2020's 12.3") make the screen's window
+    // itself id 100.
     let group = blocks
         .iter()
         .find(|block| block.kind == "ui::group" && field(&lines, block, "id") == Some(SCREEN_ON_GROUP))
+        .or_else(|| {
+            blocks.iter().find(|block| block.kind == "ui::window" && field(&lines, block, "id") == Some(SCREEN_ON_GROUP))
+        })
         .ok_or("no group with id 100")?;
     let count: usize =
         field(&lines, group, "my_children").unwrap_or("0").parse().map_err(|_| "my_children isn't a count")?;
@@ -625,22 +691,26 @@ pub fn patch_gps_script(text: &str, texture: &str, shown: Option<&ShownPart>, ro
     let element = "_nameless.westplay.screen";
 
     let mut body = Vec::new();
+    let mut listed = false;
     for line in &lines[group.start + 1..group.end] {
         let trimmed = line.trim();
-        let line = if trimmed.starts_with("my_children:") {
-            format!(" my_children: {}", count + 1)
-        } else {
-            (*line).to_owned()
-        };
-        let after = if count == 0 {
-            trimmed.starts_with("my_children:")
-        } else {
-            trimmed.starts_with(&format!("my_children[{}]:", count - 1))
-        };
-        body.push(line);
-        if after {
+        if trimmed.starts_with("my_children:") {
+            listed = true;
+            body.push(format!(" my_children: {}", count + 1));
+            if count == 0 {
+                body.push(format!(" my_children[0]: {element}"));
+            }
+            continue;
+        }
+        body.push((*line).to_owned());
+        if count > 0 && trimmed.starts_with(&format!("my_children[{}]:", count - 1)) {
             body.push(format!(" my_children[{count}]: {element}"));
         }
+    }
+    // A group with no children of its own (the Actros MP6's GPS page) has no `my_children` line at all.
+    if count == 0 && !listed {
+        body.insert(0, " my_children[0]: ".to_owned() + element);
+        body.insert(0, " my_children: 1".to_owned());
     }
     let screen = [
         String::new(),
@@ -1459,6 +1529,38 @@ ui::text : _nameless._.map {
  coords_t: 1001
  coords_b: -13
 "), "{own}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn puts_the_screen_in_a_screen_on_group_with_no_children_yet() {
+        // The Actros MP6's GPS page is an empty group (id 100, no `my_children` line at all): it gets the count
+        // and the screen.
+        let script = "SiiNunit\n{\nui::group : .page1 {\n fitting: false\n coords_l: 0\n coords_r: 1440\n coords_t: 540\n coords_b: 0\n id: 100\n layer: 0\n}\n}\n";
+        let patched = patch_gps_script(script, "screen_mercedes_mp6", None, 1092).unwrap();
+        assert!(patched.contains(" my_children: 1\n my_children[0]: _nameless.westplay.screen\n"), "{patched}");
+        assert!(patched.contains("ui::text : _nameless.westplay.screen {"), "{patched}");
+    }
+
+    #[test]
+    fn puts_the_screen_in_a_window_that_is_the_screen_on_group() {
+        // The MAN TG3 2020's 12.3" script makes its window itself id 100 (not a group).
+        let script = "SiiNunit\n{\nui::window : _nameless.w {\n my_children: 1\n my_children[0]: _nameless.a\n coords_l: 0\n coords_r: 1440\n coords_t: 540\n coords_b: 0\n id: 100\n layer: 0\n my_parent: null\n}\n\nui::text : _nameless.a {\n my_parent: _nameless.w\n}\n}\n";
+        let patched = patch_gps_script(script, "screen_man_tg3_123", None, 1093).unwrap();
+        assert!(patched.contains(" my_children: 2\n my_children[0]: _nameless.a\n my_children[1]: _nameless.westplay.screen\n"), "{patched}");
+        assert!(patched.contains(" my_parent: _nameless.w\n"), "{patched}");
+    }
+
+    #[test]
+    fn reads_a_mod_trucks_screen_from_the_mod_even_under_base() {
+        let root = std::env::temp_dir().join(format!("westplay-mod-screen-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let path = root.join("base/ui/dashboard/volvo_2022_gps.sii");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "SiiNunit\n{\n}\n").unwrap();
+        let mods = vec![GameFiles::new(vec![Mount::Folder(root.clone())])];
+        assert_eq!(mod_script(&mods, "ui/dashboard/volvo_2022_gps.sii").as_deref(), Some(&b"SiiNunit\n{\n}\n"[..]));
+        assert_eq!(mod_script(&mods, "ui/dashboard/none.sii"), None);
         let _ = std::fs::remove_dir_all(&root);
     }
 

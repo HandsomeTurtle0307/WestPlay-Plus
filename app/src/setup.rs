@@ -295,10 +295,12 @@ pub async fn check_game(dir: PathBuf, store: State<'_, SetupStore>) -> Result<Ga
             })
             .collect();
         let files = GameFiles::install(&game.dir).map_err(|e| e.to_string())?;
-        let (patched, mod_problem) = match game_mod::build(&files, &[], &cab_mark::Marks::default()) {
-            Ok((_, built)) => (built.patched, None),
-            Err(problem) => (Vec::new(), Some(problem.to_string())),
-        };
+        let mod_files = game_mod::mounted_mods(&installed_mod_files(&game));
+        let (patched, mod_problem) =
+            match game_mod::build_with_mods(&files, &[], &cab_mark::Marks::default(), &mod_files) {
+                Ok((_, built)) => (built.patched, None),
+                Err(problem) => (Vec::new(), Some(problem.to_string())),
+            };
         let trucks = trucks::fit(game.kind, &files, &patched, &all_profiles, &installed)
             .into_iter()
             .map(|(truck, fit)| TruckCheck {
@@ -352,8 +354,10 @@ fn build_mod(game: &Game) -> Result<(Vec<u8>, game_mod::Built, Vec<u64>), String
     let (mod_trucks, apart) = tablet::mod_trucks_and_marks(&mods);
     log!("setup: the mod: the trucks' dashboard scripts ({} of the mods' trucks' slots)", mod_trucks.len());
     let marks = cab_mark::for_tablet(&files, &mods, &mod_trucks, &profiles_mods(game));
+    let mod_files = game_mod::mounted_mods(&mods);
     log!("setup: the mod: made");
-    let (bytes, built) = game_mod::build(&files, &mod_trucks, &marks).map_err(|e| e.to_string())?;
+    let (bytes, built) =
+        game_mod::build_with_mods(&files, &mod_trucks, &marks, &mod_files).map_err(|e| e.to_string())?;
     log!("setup: the mod: made, {} bytes", bytes.len());
     Ok((bytes, built, apart))
 }
@@ -451,6 +455,7 @@ fn look_at_game_mods(game: &Game, looked: &mut HashMap<PathBuf, ModsStamp>) {
         Err(error) => return log!("setup: the installed mods: the game can't be read: {error}"),
     };
     let (mod_trucks, apart) = tablet::mod_trucks_and_marks(&mods);
+    let mod_files = game_mod::mounted_mods(&mods);
     // The vehicles the tablet shows nothing in, as the installed mods have them now (the plugin reads them as the
     // truck changes).
     if let Some(dir) = ours.parent()
@@ -468,14 +473,14 @@ fn look_at_game_mods(game: &Game, looked: &mut HashMap<PathBuf, ModsStamp>) {
     let present = tablet::trucks_in_mod(&ours);
     // The game's own screens as it has them now (a DLC installed since, as the Coaches DLC's coaches, or a script a
     // game update changed).
-    let game_screens_current = game_mod::game_screens_current(&files, &ours);
+    let game_screens_current = game_mod::game_screens_current_with_mods(&files, &ours, &mod_files);
     let marks = cab_mark::for_tablet(&files, &mods, &mod_trucks, &profiles_mods(game));
     let marks_current = cab_mark::current(&marks, &ours);
     if wanted != present || !game_screens_current || !marks_current {
         if !game_screens_current {
             log!("setup: the game's screens in WestPlay's mod aren't as the game has them (a DLC since, an update)");
         }
-        let made = game_mod::build(&files, &mod_trucks, &marks).map_err(|error| error.to_string());
+        let made = game_mod::build_with_mods(&files, &mod_trucks, &marks, &mod_files).map_err(|error| error.to_string());
         let made = made.and_then(|(bytes, built)| {
             let dir = ours.parent().ok_or("no folder")?;
             game_mod::install(&bytes, dir, game.kind).map_err(|error| error.to_string())?;

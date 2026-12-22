@@ -88,6 +88,41 @@ pub const TRUCKS: &[Truck] = &[
         source: Source::Game("renault.etech_t"),
         layout: Some("renault-etech-t"),
     },
+    // Mod trucks whose own screens WestPlay draws on (owner 2026-12-22): Mercedes-Benz Actros MP6 (ErikTrucksModel's
+    // mod; its diesel and electric trucks share the screen), MAN TG3 2020 (Gloover's mod: the 12.3" and 7" screens,
+    // each its own layout), Sanax's Volvo FH 2022. MAN TGX E6 by Gloover has no screen of its own to draw on (its
+    // interiors name the stock /ui/gps.sii, but its models have no piece that shows it: only a toy tablet accessory
+    // with its own UI script).
+    Truck {
+        id: "mercedes-actros-mp6",
+        name: "Mercedes-Benz Actros MP6",
+        source: Source::Mod(&["mp6"]),
+        layout: Some("mercedes-mp6"),
+    },
+    Truck {
+        id: "mercedes-eactros-mp6",
+        name: "Mercedes-Benz eActros MP6",
+        source: Source::Mod(&["mp6"]),
+        layout: Some("mercedes-mp6"),
+    },
+    Truck {
+        id: "man-tg3-123",
+        name: "MAN TG3 2020 – 12.3\" screen",
+        source: Source::Mod(&["tg3"]),
+        layout: Some("man-tg3-123"),
+    },
+    Truck {
+        id: "man-tg3-7",
+        name: "MAN TG3 2020 – 7\" screen",
+        source: Source::Mod(&["tg3"]),
+        layout: Some("man-tg3-7"),
+    },
+    Truck {
+        id: "sanax-volvo-fh-2022",
+        name: "Volvo FH 2022 (Sanax)",
+        source: Source::Mod(&["sanax"]),
+        layout: Some("sanax-volvo-fh-2022"),
+    },
     Truck {
         id: "volvo-fh-2021",
         name: "Volvo FH (2021)",
@@ -343,6 +378,29 @@ mod tests {
         assert_eq!(of("any-truck-tablet"), Fit::Ready);
         // None of ETS2's.
         assert!(fits.iter().all(|(truck, _)| !truck.id.starts_with("daf-")));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_mod_trucks_screens_are_found_by_their_mods() {
+        let (files, root) = game_with(&[]);
+        let names = ["MercedesBenz MP6 New v2.3.56", "Add-On Definition MAN TG3 2020 by Gloover", "Sanax_volvo_fh_2022_p_DEF"];
+        let installed: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
+        let patched = ["mercedes-mp6", "man-tg3-123", "man-tg3-7", "sanax-volvo-fh-2022"];
+        let fits = fit(Kind::Ets2, &files, &patched, &[], &installed);
+        let of = |id: &str| fits.iter().find(|(truck, _)| truck.id == id).unwrap().1;
+        assert_eq!(of("mercedes-actros-mp6"), Fit::Ready);
+        assert_eq!(of("mercedes-eactros-mp6"), Fit::Ready);
+        assert_eq!(of("man-tg3-123"), Fit::Ready);
+        assert_eq!(of("man-tg3-7"), Fit::Ready);
+        assert_eq!(of("sanax-volvo-fh-2022"), Fit::Ready);
+        // Without the mod installed (or active in a profile): not in the game.
+        let none = fit(Kind::Ets2, &files, &patched, &[], &[]);
+        assert_eq!(none.iter().find(|(truck, _)| truck.id == "mercedes-actros-mp6").unwrap().1, Fit::NotInGame);
+        assert_eq!(none.iter().find(|(truck, _)| truck.id == "sanax-volvo-fh-2022").unwrap().1, Fit::NotInGame);
+        // Its script wasn't in WestPlay's mod yet (the mod installed after the build): not yet.
+        let unpatched = fit(Kind::Ets2, &files, &["mercedes-mp6"], &[], &installed);
+        assert_eq!(unpatched.iter().find(|(truck, _)| truck.id == "man-tg3-7").unwrap().1, Fit::NotYet);
         let _ = std::fs::remove_dir_all(&root);
     }
 

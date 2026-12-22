@@ -43,3 +43,12 @@ man-lions-24      ui/dashboard/man_lions_24_gps.sii
 # Renault Trucks E-Tech T (the Renault Trucks E-Tech T DLC): its own script, the 2024 Renault T's interior moved
 # into the E-Tech's own model (its display the same 0.5%-99.5% of the screen on every side, 16:9).
 renault-etech-t   ui/dashboard/renault_etech_t_gps.sii
+# Mercedes-Benz Actros MP6 (ErikTrucksModel's mod; the diesel Actros and the electric eActros share the screen): its
+# own GPS script, the MBUX hyperscreen (30.0 x 11.85 cm, 2.534:1), shown whole bar a thin edge.
+mercedes-mp6      ui/dashboard/mercedes_actros_2019_gps.sii
+# MAN TG3 2020 (Gloover's mod): the 12.3" screen (29.5 x 11.2 cm, 2.633:1) and the 7" one (15.2 x 9.0 cm, 1.689:1),
+# each its own script and layout.
+man-tg3-123       ui/dashboard/12_3_tg3_gps.sii
+man-tg3-7         ui/dashboard/7_tg3_gps.sii
+# Volvo FH 2022 (Sanax's mod): its own GPS script, the 20.4 x 11.5 cm display (1.767:1), shown whole bar a thin edge.
+sanax-volvo-fh-2022 ui/dashboard/volvo_2022_gps.sii
