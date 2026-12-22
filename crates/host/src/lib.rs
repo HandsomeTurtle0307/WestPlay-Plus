@@ -1207,6 +1207,10 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             probe.stop();
                         }
                     }
+                    radio::Command::Relay => {
+                        let message = serde_json::json!({ "type": "radioRelay", "port": radio::relay_port() });
+                        let _ = webview.post_json(&message.to_string());
+                    }
                 },
                 Some(PageMessage::KugouMusic { command }) => {
                     if kugou_music.is_none()

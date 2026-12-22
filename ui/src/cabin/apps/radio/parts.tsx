@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import type { RadioStation } from '../../../shared/host'
 import { useRegionName } from './names'
-import { playStation, useRadio } from './radio'
+import { imageUrl, playStation, useRadio } from './radio'
 import { PauseGlyph, PlayGlyph, TowerGlyph } from './glyphs'
 import { useRadioWords } from './words'
 
@@ -27,11 +27,13 @@ export function StationMark({
   size?: 'row' | 'card' | 'big'
 }) {
   const [broken, setBroken] = useState(false)
-  const show = Boolean(station.favicon) && !broken
+  const relayPort = useRadio((state) => state.relayPort)
+  const logo = imageUrl(station.favicon, relayPort)
+  const show = Boolean(logo) && !broken
   return (
     <span className={`rd-mark rd-mark-${size}`} style={{ background: tint(station.id || station.name) }}>
       {show ? (
-        <img src={station.favicon ?? undefined} alt="" loading="lazy" onError={() => setBroken(true)} />
+        <img src={logo ?? undefined} alt="" loading="lazy" onError={() => setBroken(true)} />
       ) : (
         <span className="rd-mark-glyph">
           <TowerGlyph size={size === 'big' ? 64 : size === 'card' ? 34 : 24} />

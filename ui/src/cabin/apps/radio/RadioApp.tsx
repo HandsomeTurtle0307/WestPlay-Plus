@@ -12,6 +12,7 @@ import {
   goBack,
   openTab,
   playOrPause,
+  requestRelay,
   searchFor,
   type Tab,
   useRadio,
@@ -45,6 +46,11 @@ export function RadioApp() {
   useEffect(() => {
     if (typing) useRadio.setState({ tab: 'search' })
   }, [typing])
+  // The host's relay (plain-HTTP stations and HLS go through it): its port asked for again as the app opens,
+  // in case the page loaded before the host answered.
+  useEffect(() => {
+    requestRelay()
+  }, [])
 
   const back = () => {
     if (!goBack()) go({ type: 'pressHome' })

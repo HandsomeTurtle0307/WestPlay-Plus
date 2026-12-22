@@ -244,6 +244,9 @@ export type HostMessage =
   | ({ type: 'radioAnswer' } & RadioAnswer)
   /** The way to the radio stream playing now: latency in ms, lost connects in percent of the last samples. */
   | { type: 'radioNetwork'; latencyMs: number | null; loss: number; samples: number }
+  /** The radio relay's port on 127.0.0.1 (`null`: it couldn't start): plain-HTTP stations and HLS playlists go
+   * through it (the cabin page is served over HTTPS). */
+  | { type: 'radioRelay'; port: number | null }
   /** Apple Music's web player: whether it's signed in and playing (`null`: not running), and whether its
    * sign-in window is open on the PC. */
   | {
@@ -745,6 +748,8 @@ export type RadioCommand =
   /** Watch the way to this stream (latency and loss), for `radioNetwork`. */
   | { action: 'probe'; url: string }
   | { action: 'probeStop' }
+  /** Ask for the relay's port, answered with `radioRelay`. */
+  | { action: 'relay' }
 
 // --- KuGou Music (westplay_host::kugou_music) -------------------------------------------------------------
 //

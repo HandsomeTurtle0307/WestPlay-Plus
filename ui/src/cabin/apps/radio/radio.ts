@@ -1,3 +1,4 @@
+import Hls from 'hls.js'
 import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 
@@ -53,6 +54,9 @@ interface RadioState {
   /** The level chosen (0 to 100): kept for the next station and the next run. */
   volume: number
   network: Network | null
+  /** The relay's port on 127.0.0.1 (`null` until the host says; `relayPortFailed` no such state: null is also
+   * what a host that couldn't start it says). */
+  relayPort: number | null
 }
 
 const VOLUME_KEY = 'westplay.radio.volume'
@@ -77,6 +81,7 @@ export const useRadio = create<RadioState>()(() => ({
   playback: null,
   volume: keptVolume(),
   network: null,
+  relayPort: null,
 }))
 
 /** A command for the radio's host side (`crates/host/src/radio.rs`). */
@@ -84,11 +89,60 @@ function radio(command: RadioCommand): void {
   postToHost({ type: 'radio', command })
 }
 
+/** Asks the host for its relay's port (the page is served over HTTPS: the relay on 127.0.0.1 is how it
+ * reaches plain-HTTP stations and HLS playlists). Asked by the app as it opens. */
+export function requestRelay(): void {
+  if (isInHost()) radio({ action: 'relay' })
+}
+
+/** The relay's port (`radioRelay`), from the host. */
+export function receiveRelay(port: number | null): void {
+  useRadio.setState({ relayPort: port })
+}
+
 // --- The sound: one audio element for the app, alive while the app is closed (as the other players) ---------
 
 let audio: HTMLAudioElement | null = null
 /** The station address the audio element was last given: its events are ignored once another took over. */
 let activeUrl: string | null = null
+/** hls.js's player for an HLS station (`.m3u8`) while one plays: the WebView's own media element can't play a
+ * playlist by itself, and most Chinese stations are HLS. */
+let hls: Hls | null = null
+
+function stopHls(): void {
+  if (!hls) return
+  const player = hls
+  hls = null
+  player.destroy()
+}
+
+/** Whether a station's address is an HLS playlist (played by hls.js). */
+export function isHlsUrl(url: string): boolean {
+  return url.split(/[?#]/)[0].toLowerCase().endsWith('.m3u8')
+}
+
+/** Where the page reaches `url`: an HTTPS stream straight; a plain-HTTP one, or an HLS playlist (its parts
+ * included), through the host's relay on 127.0.0.1 (a browser blocks plain HTTP on an HTTPS page as mixed
+ * content; loopback is excepted). Without a relay's port, the address is left as it is. */
+function relayed(url: string, kind: 'stream' | 'hls'): string {
+  const port = useRadio.getState().relayPort
+  if (port === null) return url
+  if (kind === 'hls' || url.toLowerCase().startsWith('http://')) {
+    return `http://127.0.0.1:${port}/${kind}?url=${encodeURIComponent(url)}`
+  }
+  return url
+}
+
+/** A station's logo as the page can load it (a plain-HTTP one through the relay), `null` where it can't. */
+export function imageUrl(url: string | null, port: number | null): string | null {
+  if (!url) return null
+  const lower = url.toLowerCase()
+  if (lower.startsWith('https://') || lower.startsWith('data:')) return url
+  if (lower.startsWith('http://')) {
+    return port === null ? null : `http://127.0.0.1:${port}/stream?url=${encodeURIComponent(url)}`
+  }
+  return url
+}
 
 function element(): HTMLAudioElement {
   if (audio) return audio
@@ -118,10 +172,9 @@ function element(): HTMLAudioElement {
     stopProbe()
   })
   made.addEventListener('error', () => {
-    const playback = current()
-    if (!playback) return
-    useRadio.setState({ playback: { ...playback, playing: false, loading: false, said: 'unplayable' } })
-    stopProbe()
+    if (!current()) return
+    stopHls()
+    failed()
   })
   audio = made
   return made
@@ -139,6 +192,14 @@ function stopProbe(): void {
   if (isInHost()) radio({ action: 'probeStop' })
 }
 
+/** This station can't play: said so (with a way to try again), the probing stopped. */
+function failed(): void {
+  const playback = useRadio.getState().playback
+  if (!playback) return
+  useRadio.setState({ playback: { ...playback, playing: false, loading: false, said: 'unplayable' } })
+  stopProbe()
+}
+
 function begin(made: HTMLAudioElement): void {
   const played = made.play()
   if (!played) return
@@ -146,37 +207,55 @@ function begin(made: HTMLAudioElement): void {
     if (error instanceof DOMException && error.name === 'AbortError') return
     const playback = useRadio.getState().playback
     if (!playback || playback.station.url !== activeUrl) return
-    useRadio.setState({ playback: { ...playback, playing: false, loading: false, said: 'unplayable' } })
-    stopProbe()
+    stopHls()
+    failed()
   })
+}
+
+/** Starts the station at `url` from the top (it's live): an HLS playlist by hls.js, anything else straight in
+ * the audio element (through the relay where the page couldn't reach it itself). */
+function start(made: HTMLAudioElement, url: string): void {
+  if (isHlsUrl(url)) {
+    if (!Hls.isSupported()) {
+      failed()
+      return
+    }
+    const source = relayed(url, 'hls')
+    const player = new Hls({ backBufferLength: 30 })
+    hls = player
+    player.on(Hls.Events.MEDIA_ATTACHED, () => player.loadSource(source))
+    player.on(Hls.Events.MANIFEST_PARSED, () => {
+      if (hls === player) begin(made)
+    })
+    player.on(Hls.Events.ERROR, (_event, data) => {
+      if (!data.fatal || hls !== player) return
+      // hls.js has done its own retries (a part that failed, a playlist that didn't answer): given up.
+      stopHls()
+      failed()
+    })
+    player.attachMedia(made)
+    return
+  }
+  made.src = relayed(url, 'stream')
+  made.load()
+  begin(made)
 }
 
 /** Play a station: its stream from the top (live), Now Playing up. */
 export function playStation(station: RadioStation, reload = false): void {
   const made = element()
-  const before = useRadio.getState().playback
-  const same = before?.station.url === station.url && activeUrl === station.url && made.src !== ''
   activeUrl = station.url
-  if (same && !reload) {
-    // Paused (or failed) on this station: on with it again.
-    useRadio.setState({
-      nowPlaying: true,
-      playback: { ...before, station, playing: true, loading: true, said: null },
-    })
-    startProbe(station.url)
-    begin(made)
-    return
-  }
+  stopHls()
+  const before = useRadio.getState().playback
+  const same = before?.station.url === station.url && !reload
   useRadio.setState({
     nowPlaying: true,
-    network: null,
+    network: same ? useRadio.getState().network : null,
     playback: { station, playing: true, loading: true, said: null },
   })
   made.volume = levelOf(useRadio.getState().volume)
-  made.src = station.url
-  made.load()
   startProbe(station.url)
-  begin(made)
+  start(made, station.url)
 }
 
 /** Play again a station that failed (a fresh connection). */
@@ -189,6 +268,7 @@ export function pause(): void {
   const made = audio
   const playback = useRadio.getState().playback
   if (made && !made.paused) made.pause()
+  stopHls()
   if (playback) useRadio.setState({ playback: { ...playback, playing: false, loading: false } })
   stopProbe()
 }
@@ -196,14 +276,8 @@ export function pause(): void {
 export function resume(): void {
   const { playback } = useRadio.getState()
   if (!playback) return
-  if (playback.said || !audio || audio.src === '') {
-    playStation(playback.station, true)
-    return
-  }
-  activeUrl = playback.station.url
-  useRadio.setState({ playback: { ...playback, playing: true, loading: true, said: null } })
-  startProbe(playback.station.url)
-  begin(audio)
+  // A live stream has nothing to carry on with: back at its live edge, from the top.
+  playStation(playback.station, true)
 }
 
 export function playOrPause(): void {

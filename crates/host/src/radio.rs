@@ -7,14 +7,23 @@
 //! While a station plays, a small thread in the host measures the way to it: a TCP connect to the stream's
 //! host and port every two seconds, timed (latency) and counted (loss: connects that failed, of the last
 //! twenty), passed to the page as `radioNetwork`.
+//!
+//! A small relay on the loopback interface (`/stream?url=`, `/hls?url=`) is what the page reaches stations
+//! through that it couldn't by itself: the cabin page is served over HTTPS, so a station that only speaks
+//! plain HTTP is blocked as mixed content (loopback isn't), and HLS playlists (`.m3u8`: most of the Chinese
+//! ones) are played by hls.js in the page, whose parts' addresses the relay rewrites to go through itself
+//! too (and a browser UA is sent, as some stations turn away anything else).
 
 use std::collections::VecDeque;
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
+
+use ureq::ResponseExt;
 
 /// Radio Browser's public mirrors, raced (one being down or slow doesn't leave the app without a list: the
 /// quickest to answer is taken). Plain HTTP is raced beside HTTPS: the TLS handshake alone can take seconds on
@@ -57,6 +66,9 @@ pub enum Command {
     Probe { url: String },
     /// Stop watching (nothing of it is playing any more).
     ProbeStop,
+    /// The relay's port on the loopback interface, answered with `radioRelay` (so the page can reach plain
+    /// HTTP stations and HLS through it).
+    Relay,
 }
 
 /// What the app may ask of the radio (`radio.rs`).
@@ -519,6 +531,331 @@ fn probe_once(host: &str, port: u16) -> Option<u32> {
     None
 }
 
+// --- The relay: streams and HLS playlists for a page that is itself served over HTTPS ----------------------
+
+/// Who the relay says it is upstream: a browser's, as some stations refuse anything else.
+const BROWSER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) \
+                             Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+
+/// How much of a playlist is read at most, bytes.
+const PLAYLIST_LIMIT: u64 = 4 * 1024 * 1024;
+
+/// Where the relay listens (loopback, a port the system picks): started the first time it's asked for, one
+/// for the whole run.
+pub fn relay_port() -> Option<u16> {
+    static PORT: OnceLock<Option<u16>> = OnceLock::new();
+    *PORT.get_or_init(|| {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).ok()?;
+        let port = listener.local_addr().ok()?.port();
+        thread::spawn(move || {
+            for stream in listener.incoming() {
+                if let Ok(stream) = stream {
+                    thread::spawn(move || {
+                        let _ = serve(stream);
+                    });
+                }
+            }
+        });
+        log!("[radio] relay on 127.0.0.1:{port}");
+        Some(port)
+    })
+}
+
+/// What a relay path asks to be fetched.
+#[derive(Debug, PartialEq)]
+enum Route {
+    /// A stream (or a media segment, a key, an init part): its bytes copied as they come.
+    Stream,
+    /// An HLS playlist: its parts' addresses rewritten to go through the relay in turn.
+    Hls,
+}
+
+/// Parses `/stream?url=...` or `/hls?url=...` into the route and the target (http or https only).
+fn route_of(path: &str) -> Option<(Route, String)> {
+    let (route, query) = if let Some(query) = path.strip_prefix("/stream?") {
+        (Route::Stream, query)
+    } else if let Some(query) = path.strip_prefix("/hls?") {
+        (Route::Hls, query)
+    } else {
+        return None;
+    };
+    let value = query.split('&').find_map(|part| part.strip_prefix("url="))?;
+    let target = decoded(value);
+    let lower = target.to_lowercase();
+    if !(lower.starts_with("http://") || lower.starts_with("https://")) {
+        return None;
+    }
+    Some((route, target))
+}
+
+fn serve(mut stream: TcpStream) -> std::io::Result<()> {
+    stream.set_read_timeout(Some(Duration::from_secs(10)))?;
+    let mut head = Vec::new();
+    let mut buffer = [0u8; 2048];
+    loop {
+        let read = stream.read(&mut buffer)?;
+        if read == 0 {
+            return Ok(());
+        }
+        head.extend_from_slice(&buffer[..read]);
+        if head.windows(4).any(|window| window == b"\r\n\r\n") || head.len() > 16 * 1024 {
+            break;
+        }
+    }
+    let said = String::from_utf8_lossy(&head);
+    let first = said.lines().next().unwrap_or_default();
+    let mut parts = first.split_whitespace();
+    let method = parts.next().unwrap_or_default();
+    let path = parts.next().unwrap_or_default();
+    if method == "OPTIONS" {
+        return reply(&mut stream, 204, "No Content", "text/plain", b"");
+    }
+    if method != "GET" {
+        return reply(&mut stream, 405, "Method Not Allowed", "text/plain", b"only GET");
+    }
+    let Some((route, target)) = route_of(path) else {
+        return reply(&mut stream, 400, "Bad Request", "text/plain", b"stream?url=http(s)://... expected");
+    };
+    // A byte range the player asked for (a segment of an `#EXT-X-BYTERANGE` playlist): passed upstream.
+    let range = said.lines().skip(1).find_map(|line| {
+        let (name, value) = line.split_once(':')?;
+        name.trim().eq_ignore_ascii_case("range").then(|| value.trim().to_string())
+    });
+    match route {
+        Route::Stream => relay_stream(&mut stream, &target, range.as_deref()),
+        Route::Hls => relay_playlist(&mut stream, &target),
+    }
+}
+
+fn reply(stream: &mut TcpStream, status: u16, reason: &str, content_type: &str, body: &[u8]) -> std::io::Result<()> {
+    let head = format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n\
+         Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, OPTIONS\r\n\
+         Access-Control-Allow-Headers: *\r\nAccess-Control-Allow-Private-Network: true\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all(head.as_bytes())?;
+    stream.write_all(body)?;
+    stream.flush()
+}
+
+/// Copies a stream's bytes to the page as they come (an endless stream: no total timeout, only a stall one).
+fn relay_stream(client: &mut TcpStream, target: &str, range: Option<&str>) -> std::io::Result<()> {
+    let mut request = stream_client().get(target).header("User-Agent", BROWSER_AGENT);
+    if let Some(range) = range {
+        request = request.header("Range", range);
+    }
+    let mut response = match request.call() {
+        Ok(response) => response,
+        Err(error) => {
+            log!("[radio] relay: {target}: {error}");
+            return reply(client, 502, "Bad Gateway", "text/plain", b"the station didn't answer");
+        }
+    };
+    let status = response.status().as_u16();
+    if !(200..300).contains(&status) {
+        log!("[radio] relay: {target}: the station said {status}");
+        return reply(client, 502, "Bad Gateway", "text/plain", b"the station refused");
+    }
+    let content_type = response
+        .headers()
+        .get("content-type")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("audio/mpeg")
+        .to_string();
+    let content_range = response
+        .headers()
+        .get("content-range")
+        .and_then(|value| value.to_str().ok())
+        .map(|value| format!("Content-Range: {value}\r\n"))
+        .unwrap_or_default();
+    let reason = if status == 206 { "Partial Content" } else { "OK" };
+    let head = format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\n{content_range}Cache-Control: no-store\r\n\
+         Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nConnection: close\r\n\r\n"
+    );
+    client.write_all(head.as_bytes())?;
+    let mut reader = response.body_mut().as_reader();
+    let mut chunk = [0u8; 8192];
+    loop {
+        match reader.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(read) => {
+                // The page went away (another station picked): done.
+                if client.write_all(&chunk[..read]).and_then(|()| client.flush()).is_err() {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
+    }
+    Ok(())
+}
+
+/// An HLS playlist, fetched and rewritten: every part's address becomes an absolute one on this relay.
+fn relay_playlist(client: &mut TcpStream, target: &str) -> std::io::Result<()> {
+    let mut response = match stream_client().get(target).header("User-Agent", BROWSER_AGENT).call() {
+        Ok(response) => response,
+        Err(error) => {
+            log!("[radio] relay: {target}: {error}");
+            return reply(client, 502, "Bad Gateway", "text/plain", b"the station didn't answer");
+        }
+    };
+    let status = response.status().as_u16();
+    if !(200..300).contains(&status) {
+        log!("[radio] relay: {target}: the playlist said {status}");
+        return reply(client, 502, "Bad Gateway", "text/plain", b"the station refused");
+    }
+    let base = response.get_uri().to_string();
+    let said = response.body_mut().with_config().limit(PLAYLIST_LIMIT).read_to_string();
+    match said {
+        Ok(text) => {
+            let rewritten = rewrite_playlist(&text, &base);
+            let head = "HTTP/1.1 200 OK\r\nContent-Type: application/vnd.apple.mpegurl\r\nCache-Control: no-store\r\n\
+                        Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nConnection: close\r\n\r\n";
+            client.write_all(head.as_bytes())?;
+            client.write_all(rewritten.as_bytes())?;
+            client.flush()
+        }
+        Err(error) => {
+            log!("[radio] relay: {target}: {error}");
+            reply(client, 502, "Bad Gateway", "text/plain", b"the playlist couldn't be read")
+        }
+    }
+}
+
+/// Every address in `text` (a playlist) made absolute, on the relay: playlists under `/hls`, everything else
+/// (segments, keys, init parts) under `/stream`.
+fn rewrite_playlist(text: &str, base: &str) -> String {
+    let mut out = String::with_capacity(text.len() * 2);
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        if line.starts_with('#') {
+            out.push_str(&rewrite_attributes(line, base));
+        } else {
+            out.push_str(&relay_url(&resolve(base, line)));
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// An `#EXT-X-...` line's `URI="..."` attributes (a key's, a map's, an alternative rendition's) rewritten.
+fn rewrite_attributes(line: &str, base: &str) -> String {
+    let mut out = String::with_capacity(line.len() * 2);
+    let mut rest = line;
+    while let Some(at) = rest.find("URI=\"") {
+        let after = &rest[at + 5..];
+        let Some(end) = after.find('"') else { break };
+        out.push_str(&rest[..at + 5]);
+        out.push_str(&relay_url(&resolve(base, &after[..end])));
+        out.push('"');
+        rest = &after[end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// A resolved absolute address as the relay's own path: a playlist's under `/hls`, anything else `/stream`.
+fn relay_url(url: &str) -> String {
+    let path = url.split(['?', '#']).next().unwrap_or(url).to_lowercase();
+    let route = if path.ends_with(".m3u8") { "hls" } else { "stream" };
+    format!("/{route}?url={}", escaped(url))
+}
+
+/// `reference` (a playlist's line or attribute) resolved against `base` (the playlist's own address).
+fn resolve(base: &str, reference: &str) -> String {
+    let reference = reference.trim();
+    if reference.starts_with("http://") || reference.starts_with("https://") {
+        return reference.to_string();
+    }
+    let (scheme, rest) = base.split_once("://").unwrap_or(("http", base));
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    let after = &rest[authority_end..];
+    if let Some(protocol_relative) = reference.strip_prefix("//") {
+        return format!("{scheme}://{protocol_relative}");
+    }
+    if reference.starts_with('/') {
+        return format!("{scheme}://{authority}{reference}");
+    }
+    let path_end = after.find(['?', '#']).unwrap_or(after.len());
+    let path = &after[..path_end];
+    if reference.starts_with('?') || reference.starts_with('#') {
+        return format!("{scheme}://{authority}{path}{reference}");
+    }
+    let directory = match path.rfind('/') {
+        Some(at) => &path[..=at],
+        None => "/",
+    };
+    format!("{scheme}://{authority}{directory}{reference}")
+}
+
+/// `text` percent-encoded for a query value (`encodeURIComponent`'s set: everything else escaped).
+fn escaped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() * 2);
+    for byte in text.as_bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(*byte as char),
+            other => out.push_str(&format!("%{other:02X}")),
+        }
+    }
+    out
+}
+
+/// `text` percent-decoded (a query value the page sent).
+fn decoded(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] == b'%'
+            && at + 2 < bytes.len()
+            && let (Some(high), Some(low)) = (hex(bytes[at + 1]), hex(bytes[at + 2]))
+        {
+            out.push(high * 16 + low);
+            at += 3;
+            continue;
+        }
+        out.push(bytes[at]);
+        at += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+/// The HTTP agent the relay fetches with: no total timeout (a stream never ends), a stall timeout, and status
+/// codes handed back as they are (not errors).
+fn stream_client() -> &'static ureq::Agent {
+    static CLIENT: OnceLock<ureq::Agent> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        ureq::Agent::config_builder()
+            .http_status_as_error(false)
+            .timeout_connect(Some(Duration::from_secs(8)))
+            .timeout_recv_response(Some(Duration::from_secs(15)))
+            .timeout_per_read(Some(Duration::from_secs(20)))
+            .tls_config(
+                ureq::tls::TlsConfig::builder()
+                    .provider(ureq::tls::TlsProvider::NativeTls)
+                    .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+                    .build(),
+            )
+            .build()
+            .into()
+    })
+}
+
 /// Its answer, as the cabin page takes it.
 pub fn answer_message(id: u32, answer: &Answer) -> String {
     let mut message = serde_json::to_value(answer).unwrap_or_default();
@@ -629,6 +966,39 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "fetches real stations through the relay"]
+    fn live_relay_streams_and_rewrites_hls() {
+        let port = relay_port().unwrap();
+        let agent = stream_client();
+        let playlist = format!(
+            "http://127.0.0.1:{port}/hls?url={}",
+            escaped("https://ls-hw.qtfm.cn/live/4804/64k.m3u8?format=aac")
+        );
+        let said = agent.get(&playlist).call().unwrap().body_mut().read_to_string().unwrap();
+        eprintln!("playlist://n{said}");
+        assert!(said.contains("#EXTM3U"));
+        let part = said
+            .lines()
+            .find(|line| line.starts_with("/stream?url="))
+            .expect("a part's rewritten address");
+        let part = format!("http://127.0.0.1:{port}{part}");
+        let mut response = agent.get(&part).call().unwrap();
+        assert_eq!(response.status().as_u16(), 200);
+        let mut reader = response.body_mut().as_reader();
+        let mut bytes = [0u8; 4096];
+        let mut got = 0;
+        while got < bytes.len() {
+            let read = reader.read(&mut bytes[got..]).unwrap();
+            if read == 0 {
+                break;
+            }
+            got += read;
+        }
+        assert!(got > 1000, "only {got} bytes of the part");
+        eprintln!("part: {got} bytes through the relay");
+    }
+
+    #[test]
     #[ignore = "asks Radio Browser over the network"]
     fn live_catalogue_answers() {
         let started = Instant::now();
@@ -647,6 +1017,50 @@ mod tests {
             eprintln!("search {query}: {} in {:?}; first: {}", search.len(), started.elapsed(), search.first().map(|s| s.name.as_str()).unwrap_or("-"));
             assert!(!search.is_empty(), "nothing for {query}");
         }
+    }
+
+    #[test]
+    fn reads_a_relay_path_and_refuses_anything_else() {
+        assert_eq!(
+            route_of("/stream?url=https%3A%2F%2Flhttp.qtfm.cn%2Flive%2F4804%2F64k.mp3"),
+            Some((Route::Stream, "https://lhttp.qtfm.cn/live/4804/64k.mp3".into()))
+        );
+        assert_eq!(
+            route_of("/hls?url=http%3A%2F%2Fstream3.hndt.com%2Fnow%2FXWfN89gh%2Fplaylist.m3u8"),
+            Some((Route::Hls, "http://stream3.hndt.com/now/XWfN89gh/playlist.m3u8".into()))
+        );
+        assert_eq!(route_of("/stream?url=file%3A%2F%2FC%3A%2Fsecret"), None);
+        assert_eq!(route_of("/stream?url=javascript%3Aalert(1)"), None);
+        assert_eq!(route_of("/stream"), None);
+        assert_eq!(route_of("/other?url=https%3A%2F%2Fexample.com"), None);
+        assert_eq!(decoded("a%2Bb%20c%2F"), "a+b c/");
+        assert_eq!(escaped("http://a.b/c m?x=1&y=+"), "http%3A%2F%2Fa.b%2Fc%20m%3Fx%3D1%26y%3D%2B");
+    }
+
+    #[test]
+    fn resolves_playlist_addresses_against_the_playlists_own() {
+        let base = "https://ls-hw.qtfm.cn/live/4804/64k.m3u8?format=aac";
+        assert_eq!(resolve(base, "seg1.aac"), "https://ls-hw.qtfm.cn/live/4804/seg1.aac");
+        assert_eq!(resolve(base, "/other/seg.aac"), "https://ls-hw.qtfm.cn/other/seg.aac");
+        assert_eq!(resolve(base, "//cdn.example/seg.aac"), "https://cdn.example/seg.aac");
+        assert_eq!(resolve(base, "https://x.example/seg.aac"), "https://x.example/seg.aac");
+        assert_eq!(resolve(base, "?token=1"), "https://ls-hw.qtfm.cn/live/4804/64k.m3u8?token=1");
+    }
+
+    #[test]
+    fn rewrites_a_playlists_parts_onto_the_relay() {
+        let playlist = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:6\n#EXT-X-KEY:METHOD=AES-128,URI=\"key.bin\"\n#EXTINF:6.0,\nseg1.aac?x=1\n#EXTINF:6.0,\nhttps://cdn.example/seg2.aac\n";
+        let base = "http://radio.example/live/playlist.m3u8";
+        let rewritten = rewrite_playlist(playlist, base);
+        let stream = "http%3A%2F%2Fradio.example%2Flive%2Fseg1.aac%3Fx%3D1";
+        assert!(rewritten.contains(&format!("#EXT-X-KEY:METHOD=AES-128,URI=\"/stream?url=http%3A%2F%2Fradio.example%2Flive%2Fkey.bin\"")), "{rewritten}");
+        assert!(rewritten.contains(&format!("/stream?url={stream}\n")), "{rewritten}");
+        assert!(rewritten.contains("/stream?url=https%3A%2F%2Fcdn.example%2Fseg2.aac\n"), "{rewritten}");
+
+        // A master playlist: its variants stay playlists (through `/hls`).
+        let master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000\nlow/index.m3u8\n";
+        let rewritten = rewrite_playlist(master, base);
+        assert!(rewritten.contains("/hls?url=http%3A%2F%2Fradio.example%2Flive%2Flow%2Findex.m3u8\n"), "{rewritten}");
     }
 
     #[test]

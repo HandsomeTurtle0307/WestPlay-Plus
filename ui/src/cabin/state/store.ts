@@ -52,6 +52,7 @@ import {
 import {
   receiveAnswer as receiveRadioAnswer,
   receiveNetwork as receiveRadioNetwork,
+  receiveRelay as receiveRadioRelay,
 } from '../apps/radio/radio'
 import {
   receiveAnswer as receiveYouTubeMusicAnswer,
@@ -680,6 +681,9 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
         break
       case 'radioNetwork':
         receiveRadioNetwork(message)
+        break
+      case 'radioRelay':
+        receiveRadioRelay(message.port)
         break
       case 'spotifyPlayback':
         receivePlayback(message.playback)

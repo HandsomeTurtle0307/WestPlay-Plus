@@ -310,6 +310,7 @@ each printed once with the libraries it covers. Written for each release by the 
 | csstype | 3.2.3 | MIT | npm package |
 | earcut | 3.2.4 | ISC | npm package |
 | gl-matrix | 3.4.4 | MIT | npm package |
+| hls.js | 1.7.5 | Apache-2.0 | npm package |
 | json-stringify-pretty-compact | 4.0.0 | MIT | npm package |
 | kdbush | 4.1.0 | ISC | npm package |
 | maplibre-gl | 5.24.0 | BSD-3-Clause | npm package |
