@@ -46,7 +46,7 @@ const MIRRORS: [&str; 10] = [
 const GET_WAIT: u64 = 15;
 
 /// What Radio Browser's operators ask a client to call itself.
-const AGENT: &str = "WestPlayPlus/2.4.2 (https://github.com/WestPlay)";
+const AGENT: &str = "WestPlayPlus/2.5.0 (https://github.com/WestPlay)";
 
 /// How many stations a country or a search returns at most.
 const LIMIT: u32 = 100;

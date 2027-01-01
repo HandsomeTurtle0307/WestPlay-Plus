@@ -3,6 +3,21 @@
 What changed in each release of WestPlay. The newest release's notes are what the app shows when it offers the
 update.
 
+## 2.5.0 (2027-01-01)
+- Internet Radio: stations by country/region, or searched by name or frequency, playing through the host (HLS
+  streams and plain HTTP alike, with their logos). Now Playing shows the stream's live latency and packet loss;
+  volume is kept, there is no shuffle or repeat, and the station resumes after the truck powers off. A Favorites
+  tab keeps the stations on this computer, with a heart on every station row and in Now Playing.
+- KuGou Music joins QQ Music in the cab: daily recommendations, the "I like" list synced with the account, and a
+  sign-in window; both apps' pages are easier to use on the road (larger targets and type, calmer song rows, bigger
+  tabs, back and play-all buttons, hearts and Now Playing). One volume control — speaker mute, draggable bar and
+  arrow keys — is shared by KuGou, QQ and the YouTube widget, and the Dashboard's Now Playing shows both. The song
+  that was playing resumes once the electrics come back, and keeps playing through pauses and camera cuts.
+- WestPlay on more trucks' own screens: the Mercedes-Benz Actros MP6 (diesel and eActros), the MAN TG3 2020's 12.3"
+  and 7" displays, the Volvo FH 2022 (Sanax), and the Renault Trucks E-Tech T.
+- A 1920 x 1080 screen, Chinese typed as pinyin, and an installer that asks which language to use.
+- The READMEs in 38 languages, refreshed.
+
 ## 2.4.2 (2026-11-19)
 - A Performance group on the Truck Screen page, for weaker graphics cards (an Intel Iris Xe ran the game at 40 fps
   alone and fell to about 20 with WestPlay Plus): the frames sent to the game (60, or 30 a second), the look the
