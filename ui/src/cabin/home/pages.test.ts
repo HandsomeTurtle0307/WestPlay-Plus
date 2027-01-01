@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CELL, cellHeight, pagesOf, pageSize, rowLayout, settlePage } from './pages'
+import { CELL, cellHeight, pagesOf, pageSize, PORTRAIT_ROWS, rowLayout, settlePage } from './pages'
 
 describe('pageSize', () => {
   it('fits 4 x 2 on the DAF and 5 x 2 on the Scania Smart Dash', () => {
@@ -31,6 +31,14 @@ describe('pageSize', () => {
     // The DAF's Home at twice the text (1034 x 553, the sidebar wider): its full-size icons, not the compact ones.
     expect(pageSize(1034, 553, 2)).toEqual({ columns: 3, rows: 2, compact: false })
     expect(pageSize(551, 402, 2).compact).toBe(true)
+  })
+
+  it('holds five rows of three columns on a portrait screen, as many as the tall page takes', () => {
+    // The Ram 1500's area between the status bar and the dock at its 1.3 scale: 953 x 1328, the default Text Size
+    // (1.24): three columns; five rows (more than a landscape screen's two), the fifteen apps on one page.
+    expect(pageSize(953, 1328, 1.24, PORTRAIT_ROWS)).toEqual({ columns: 3, rows: 5, compact: false })
+    // The landscape screens keep their two rows without asking for more.
+    expect(pageSize(1078, 1200, 0.8)).toEqual({ columns: 5, rows: 2, compact: false })
   })
 
   it('never has fewer than one column or row', () => {

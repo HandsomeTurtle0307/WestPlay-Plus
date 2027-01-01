@@ -2,11 +2,23 @@ import { type PointerEvent as ReactPointerEvent, useLayoutEffect, useRef, useSta
 import { useAppIcon } from '../state/hooks'
 import { type AppId, APPS, RELEASED_APP_IDS } from '../state/apps'
 import { useLaunchStyle } from '../state/launch'
-import { go, useCabin } from '../state/store'
+import { isPortrait } from '../state/screen'
+import { go, useCabin, useLive } from '../state/store'
 import { useText } from '../state/text'
 import { textScale } from '../state/textSize'
 import { DRAG_FROM, releaseSpeed } from '../shell/dragScroll'
-import { CELL, COMPACT_CELL, EDGE_GIVE, LABEL_LINES, pagesOf, pageSize, rowLayout, settlePage } from './pages'
+import {
+  CELL,
+  COMPACT_CELL,
+  EDGE_GIVE,
+  LABEL_LINES,
+  MOST_ROWS,
+  PORTRAIT_ROWS,
+  pagesOf,
+  pageSize,
+  rowLayout,
+  settlePage,
+} from './pages'
 import './home.css'
 
 /**
@@ -21,6 +33,8 @@ export function Home() {
   const [size, setSize] = useState({ columns: 4, rows: 2, compact: false, height: 0 })
   const [page, setPage] = useState(0)
   const track = useRef<HTMLDivElement>(null)
+  // A portrait screen's pages hold more rows (pages.ts `PORTRAIT_ROWS`).
+  const portrait = isPortrait(useLive((state) => state.screenLayout))
   // A press on the pages, and once it's moved sideways, the drag: where it began, its moves (time, x), and the screen
   // pixels to a page pixel (the cab is drawn scaled to its screen).
   const press = useRef<{
@@ -41,7 +55,10 @@ export function Home() {
     const element = pagesElement.current
     if (!element) return
     const measure = () => {
-      const next = { ...pageSize(element.clientWidth, element.clientHeight, scale), height: element.clientHeight }
+      const next = {
+        ...pageSize(element.clientWidth, element.clientHeight, scale, portrait ? PORTRAIT_ROWS : MOST_ROWS),
+        height: element.clientHeight,
+      }
       setSize((current) =>
         current.columns === next.columns &&
         current.rows === next.rows &&
@@ -55,7 +72,7 @@ export function Home() {
     const resized = new ResizeObserver(measure)
     resized.observe(element)
     return () => resized.disconnect()
-  }, [scale])
+  }, [scale, portrait])
 
   // The names' lines, at the columns' width: again as the columns, the text or its size change, and once the web
   // font is in (a fallback font's names wrap elsewhere).

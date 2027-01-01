@@ -22,6 +22,9 @@ pub enum Source {
     /// A bus of the game's (the Coaches DLC's, 2026-11-12: buses its own kind of vehicle beside trucks): its
     /// definition, `def/vehicle/bus/<id>/data.sii`.
     Bus(&'static str),
+    /// A car of the game's Road Trip (Car Mode: the Road Trip: Ford DLC, 1.61, and 1.62's Dodge and Ram cars):
+    /// its definition, `def/vehicle/car/<id>/data.sii`.
+    Car(&'static str),
     /// A mod's, found by these words (all of them, in its name or file name): installed (in the game's `mod`
     /// folder or the Workshop), active in a profile or not.
     Mod(&'static [&'static str]),
@@ -186,6 +189,39 @@ pub const TRUCKS: &[Truck] = &[
 /// ATS's: the trucks whose real counterparts offer CarPlay (owner 2026-10-28; PLAN.md, ATS support), each on its own
 /// screen once WestPlay draws there (`layout` `None` until then: ATS support, phase 4), and the tablet in any other.
 pub const ATS_TRUCKS: &[Truck] = &[
+    // Road Trip's cars with a center screen of their own (owner 2027-01-01: "can the cars support WestPlay Plus
+    // too?"): the models name their own GPS scripts (or, for the Crown Victoria, the stock one: WestPlay's own copy
+    // of it, `OWN_SCREENS`). The 1967 Mustang, 1970 Charger and 2002 Viper have no screen to draw on.
+    Truck {
+        id: "ford-f150-23",
+        name: "Ford F-150 (2023)",
+        source: Source::Car("ford.f150_23"),
+        layout: Some("ford-f150-23"),
+    },
+    Truck {
+        id: "ford-bronco-24",
+        name: "Ford Bronco (2024)",
+        source: Source::Car("ford.bronco_24"),
+        layout: Some("ford-bronco-24"),
+    },
+    Truck {
+        id: "ford-victoria-06",
+        name: "Ford Crown Victoria",
+        source: Source::Car("ford.victoria_06"),
+        layout: Some("ford-victoria-06"),
+    },
+    Truck {
+        id: "dodge-challenger-23",
+        name: "Dodge Challenger (2023)",
+        source: Source::Car("dodge.challengr_23"),
+        layout: Some("dodge-challenger-23"),
+    },
+    Truck {
+        id: "ram-1500-25",
+        name: "Ram 1500 (2025)",
+        source: Source::Car("ram.1500_25"),
+        layout: Some("ram-1500-25"),
+    },
     Truck { id: "volvo-vnl-2018", name: "Volvo VNL (2018)", source: Source::Game("volvo.vnl2018"), layout: None },
     Truck { id: "volvo-vnl-2025", name: "Volvo VNL (2025)", source: Source::Game("volvo.vnl2025"), layout: None },
     Truck { id: "volvo-vnr-electric", name: "Volvo VNR Electric", source: Source::Game("volvo.vnr_e"), layout: None },
@@ -255,6 +291,7 @@ pub fn fit(
             let in_game = match truck.source {
                 Source::Game(id) => files.read(&format!("def/vehicle/truck/{id}/data.sii")).ok().flatten().is_some(),
                 Source::Bus(id) => files.read(&format!("def/vehicle/bus/{id}/data.sii")).ok().flatten().is_some(),
+                Source::Car(id) => files.read(&format!("def/vehicle/car/{id}/data.sii")).ok().flatten().is_some(),
                 Source::Mod(words) => {
                     let has = |named: &str| {
                         let named = named.to_lowercase();
@@ -378,6 +415,34 @@ mod tests {
         assert_eq!(of("any-truck-tablet"), Fit::Ready);
         // None of ETS2's.
         assert!(fits.iter().all(|(truck, _)| !truck.id.starts_with("daf-")));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn road_trip_cars_are_found_among_the_games_cars() {
+        let root = std::env::temp_dir().join(format!("westplay-trucks-cars-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        for id in ["ford.f150_23", "ford.bronco_24", "dodge.challengr_23"] {
+            let dir = root.join("def/vehicle/car").join(id);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("data.sii"), "SiiNunit\n{\n}\n").unwrap();
+        }
+        let files = GameFiles::new(vec![Mount::Folder(root.clone())]);
+        let patched = ["ford-f150-23", "ford-bronco-24", "dodge-challenger-23", "ram-1500-25", "ford-victoria-06"];
+        let fits = fit(Kind::Ats, &files, &patched, &[], &[]);
+        let of = |id: &str| fits.iter().find(|(truck, _)| truck.id == id).unwrap().1;
+        assert_eq!(of("ford-f150-23"), Fit::Ready);
+        assert_eq!(of("ford-bronco-24"), Fit::Ready);
+        assert_eq!(of("dodge-challenger-23"), Fit::Ready);
+        // Not in this game (the DLCs it doesn't have).
+        assert_eq!(of("ford-victoria-06"), Fit::NotInGame);
+        assert_eq!(of("ram-1500-25"), Fit::NotInGame);
+        // Its screen's script wasn't patched (built before the game had it): not yet.
+        let unpatched = fit(Kind::Ats, &files, &["ford-bronco-24"], &[], &[]);
+        assert_eq!(unpatched.iter().find(|(truck, _)| truck.id == "ford-f150-23").unwrap().1, Fit::NotYet);
+        // The trucks not in this game stay not in it; those with screens WestPlay doesn't draw on yet stay not
+        // yet (its stock screen scripts aren't patched for them).
+        assert_eq!(of("volvo-vnl-2018"), Fit::NotInGame);
         let _ = std::fs::remove_dir_all(&root);
     }
 

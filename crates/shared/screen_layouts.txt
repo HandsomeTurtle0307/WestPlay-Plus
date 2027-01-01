@@ -52,3 +52,14 @@ man-tg3-123       ui/dashboard/12_3_tg3_gps.sii
 man-tg3-7         ui/dashboard/7_tg3_gps.sii
 # Volvo FH 2022 (Sanax's mod): its own GPS script, the 20.4 x 11.5 cm display (1.767:1), shown whole bar a thin edge.
 sanax-volvo-fh-2022 ui/dashboard/volvo_2022_gps.sii
+
+# American Truck Simulator's Road Trip cars (Car Mode: the Road Trip: Ford DLC, 1.61, and the Dodge and Ram cars that
+# came with 1.62): each its own GPS script and center screen. The Ford Crown Victoria uses the stock square script
+# (`ui/gps.sii`), so WestPlay's mod makes a copy of it for the car's interior to name (crates/setup `OWN_SCREENS`).
+# The cars without a screen of their own (the 1967 Mustang, 1970 Charger, 2002 Viper: their dashboard and radio only)
+# aren't here.
+ford-f150-23      ui/dashboard/ford_f150_gps_23.sii
+ford-bronco-24    ui/dashboard/ford_bronco_gps_24.sii
+dodge-challenger-23 ui/dashboard/dodge_challengr_gps_23.sii
+ram-1500-25       ui/dashboard/ram_1500_25_gps.sii
+ford-victoria-06  ui/dashboard/westplay_ford_victoria_gps.sii

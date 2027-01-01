@@ -100,6 +100,15 @@ pub fn page_height(index: usize) -> u32 {
         Some("man-tg3-123") => 729,
         Some("man-tg3-7") => 1137,
         Some("sanax-volvo-fh-2022") => 1087,
+        // ATS Road Trip cars' center screens (2027-01-01), each its model's gps piece's shape: the Ford F-150
+        // (2023) 1920 x 1219 is 1.575:1, the Ford Bronco (2024) 1194 1.608, the Dodge Challenger (2023) 1406 1.366,
+        // the Ram 1500 (2025, portrait) 3082 0.623, the Ford Crown Victoria 1279 1.501 (its piece's part of the
+        // stock square screen, `SHOWN_PARTS`).
+        Some("ford-f150-23") => 1219,
+        Some("ford-bronco-24") => 1194,
+        Some("dodge-challenger-23") => 1406,
+        Some("ram-1500-25") => 3082,
+        Some("ford-victoria-06") => 1279,
         _ => SCREEN_HEIGHT,
     }
 }
@@ -1065,6 +1074,13 @@ mod tests {
         assert_eq!(page_height(index("man-tg3-123")), 729);
         assert_eq!(page_height(index("man-tg3-7")), 1137);
         assert_eq!(page_height(index("sanax-volvo-fh-2022")), 1087);
+        // ATS Road Trip cars: the Ford F-150 1.575:1, Bronco 1.608, Dodge Challenger 1.366, Ram 1500 0.623 (portrait),
+        // Ford Crown Victoria 1.501.
+        assert_eq!(page_height(index("ford-f150-23")), 1219);
+        assert_eq!(page_height(index("ford-bronco-24")), 1194);
+        assert_eq!(page_height(index("dodge-challenger-23")), 1406);
+        assert_eq!(page_height(index("ram-1500-25")), 3082);
+        assert_eq!(page_height(index("ford-victoria-06")), 1279);
         assert_eq!(page_height(index("daf-2021")), SCREEN_HEIGHT);
         assert_eq!(page_height(index("renault-t-2024")), SCREEN_HEIGHT);
         assert_eq!(page_height(screen_layouts().len()), SCREEN_HEIGHT);

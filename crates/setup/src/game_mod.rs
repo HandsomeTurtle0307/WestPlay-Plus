@@ -66,16 +66,35 @@ struct OwnScreen {
     own_screens: &'static str,
     interiors: &'static [&'static str],
     marker: &'static str,
+    /// The part of its source script's screen the display shows (`SHOWN_PARTS`), if only part of it.
+    shown: Option<ShownPart>,
 }
 
-const OWN_SCREENS: &[OwnScreen] = &[OwnScreen {
-    layout: "scania-2025-advanced",
-    source: "ui/dashboard/scania_2025_gps.sii",
-    screens: "computers_2025.sui",
-    own_screens: "westplay_computers_2025_advanced.sui",
-    interiors: &["def/vehicle/truck/scania.s_2016/interior", "def/vehicle/truck/scania.r_2016/interior"],
-    marker: "smartdash_advanced",
-}];
+const VICTORIA_SHOWN: ShownPart = ShownPart { left: 0.0076, right: 0.99, top: 0.1526, bottom: 0.8407 };
+
+const OWN_SCREENS: &[OwnScreen] = &[
+    OwnScreen {
+        layout: "scania-2025-advanced",
+        source: "ui/dashboard/scania_2025_gps.sii",
+        screens: "computers_2025.sui",
+        own_screens: "westplay_computers_2025_advanced.sui",
+        interiors: &["def/vehicle/truck/scania.s_2016/interior", "def/vehicle/truck/scania.r_2016/interior"],
+        marker: "smartdash_advanced",
+        shown: None,
+    },
+    // The Ford Crown Victoria (ATS's Road Trip cars): its screen shows the middle band of the stock square GPS
+    // screen (its model's gps piece: u 0.8%-99.0%, rows 15.3%-84.1% from the square's top), so it gets a copy of
+    // the stock script laid out for that band, named by copies of its interiors' screens files.
+    OwnScreen {
+        layout: "ford-victoria-06",
+        source: "ui/gps.sii",
+        screens: "computers.sui",
+        own_screens: "westplay_computers_car_gps.sui",
+        interiors: &["def/vehicle/car/ford.victoria_06/interior"],
+        marker: "",
+        shown: Some(VICTORIA_SHOWN),
+    },
+];
 
 /// The part of a GPS script's screen its display shows, where the display shows only part of it: fractions of
 /// the "screen on" group's width from the left and of its height from the top. WestPlay's image goes on that
@@ -116,6 +135,11 @@ const SHOWN_PARTS: &[(&str, ShownPart)] = &[
     ("man-tg3-7", ShownPart { left: 0.0038, right: 0.9961, top: 0.004, bottom: 0.996 }),
     // Volvo FH 2022 (Sanax): its own GPS script, the display showing 0.2%-99.8% of it.
     ("sanax-volvo-fh-2022", ShownPart { left: 0.002, right: 0.998, top: 0.002, bottom: 0.998 }),
+    // ATS Road Trip cars (2027-01-01): their own scripts show whole on their screens (full windows, none of them
+    // cut by the dash: the screens are plain glass, the F-150's and Bronco's as wide as their scripts). The Ford
+    // Crown Victoria's screen is its model's gps piece of the stock square screen (u 0.8%-99.0%, v 15.9%-84.7% of
+    // it, 15.3%-84.1% from its top), its copy of that script laid out for this part (`OWN_SCREENS`).
+    ("ford-victoria-06", VICTORIA_SHOWN),
 ];
 
 /// A screen of the game's own whose script is a bare window (no "screen on" group): WestPlay's image goes on the part
@@ -246,7 +270,9 @@ fn own_screen_files(
         let bytes = game.read(path).map_err(|error| error.to_string())?.ok_or(format!("no {path}"))?;
         String::from_utf8(bytes).map_err(|_| format!("{path}: not UTF-8 text"))
     };
-    let mut files = vec![(script.to_owned(), patch_gps_script(&read(own.source)?, texture, None, rows)?.into_bytes())];
+    let source = read(own.source)?;
+    let mut files =
+        vec![(script.to_owned(), patch_gps_script(&source, texture, own.shown.as_ref(), rows)?.into_bytes())];
     let replace_once = |text: &str, from: &str, to: &str, path: &str| -> Result<String, String> {
         match text.matches(from).count() {
             1 => Ok(text.replacen(from, to, 1)),

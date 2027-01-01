@@ -4,8 +4,8 @@
 .screen.home {
   left: var(--content-left, 170px);
   right: var(--edge);
-  top: var(--edge);
-  bottom: var(--edge);
+  top: var(--content-top, var(--edge));
+  bottom: var(--content-bottom, var(--edge));
 }
 
 .home-pages {

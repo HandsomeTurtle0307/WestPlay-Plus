@@ -50,6 +50,10 @@
   --sidebar-scale: 1.24;
   --sidebar-width: calc(118px + 89px * (var(--sidebar-scale) - 1));
   --content-left: calc(var(--edge) + var(--sidebar-width) + var(--tile-gap));
+  /* Where the screens start and end: right of the sidebar, inside the margin. A portrait screen has a status bar
+     across the top and a dock along the bottom instead (below), so its screens go the full width between them. */
+  --content-top: var(--edge);
+  --content-bottom: var(--edge);
   /* The gap between panels (the sidebar and the screens, the map and the widgets, widget and widget), the margin's
      (owner 2026-11-03). */
   --tile-gap: var(--edge);
@@ -594,4 +598,74 @@ body,
   .sidebar-button {
     width: calc(50px * var(--sidebar-button-scale, 1));
   }
+}
+
+/* --- Portrait screens ------------------------------------------------------------------------------ */
+
+/* A screen taller than wide (state/screen `isPortrait`: the Ram 1500's 14.5" portrait display, the page laid out
+   985 x 1580 at scale 1.3). Real cars' tall center screens put the status at the top and the apps in a dock along
+   the bottom — the Ram's own Uconnect cards, Android Automotive's portrait layout (a status bar on top, the system
+   navigation bar with the app launcher at the bottom) — not a sidebar cut to fit: the sidebar turns on its side.
+   The status bar across the top (the clock left, the signal right), the dock across the bottom (the apps left, the
+   truck and Home buttons right), and the screens the full width between them. */
+:root[data-shape='portrait'] {
+  --status-height: 80px;
+  --dock-height: 108px;
+  --sidebar-radius: calc(var(--dock-height) * 0.45);
+  --content-left: var(--edge);
+  --content-top: calc(var(--edge) + var(--status-height) + var(--tile-gap));
+  --content-bottom: calc(var(--edge) + var(--dock-height) + var(--tile-gap));
+  --keyboard-bottom: calc(var(--edge) + var(--dock-height) + var(--tile-gap) + var(--keyboard-margin));
+}
+
+.status-bar {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: var(--edge);
+  height: var(--status-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  border-radius: var(--sidebar-radius);
+  z-index: 1;
+}
+
+.status-bar .signal {
+  margin-top: 0;
+}
+
+:root[data-shape='portrait'] .sidebar {
+  left: var(--edge);
+  right: var(--edge);
+  top: auto;
+  bottom: var(--edge);
+  width: auto;
+  height: var(--dock-height);
+  border-radius: var(--sidebar-radius);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 17px;
+}
+
+:root[data-shape='portrait'] .sidebar .recent {
+  flex-direction: row;
+  align-items: center;
+  gap: 15px;
+}
+
+:root[data-shape='portrait'] .sidebar .sidebar-actions {
+  flex-direction: row;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  margin-left: auto;
+  margin-bottom: 0;
+}
+
+:root[data-shape='portrait'] .sidebar .sidebar-button {
+  width: calc(64px * var(--sidebar-button-scale, 1));
+  height: 74px;
 }

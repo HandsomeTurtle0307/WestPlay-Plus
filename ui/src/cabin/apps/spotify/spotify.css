@@ -2221,3 +2221,37 @@
     background: rgb(255 255 255 / 0.14);
   }
 }
+
+/* Portrait screens (the Ram 1500's tall display): Now Playing stacks — the cover (or the queue, the lyrics) large
+   above, the song, controls and volume beneath — instead of the landscape's cover beside the song. */
+@container carplay (aspect-ratio < 1) {
+  .spotify-app .sp-now-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 30px;
+    padding-top: 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .spotify-app .sp-now-art {
+    height: auto;
+    width: min(100%, 400px);
+    max-height: none;
+    aspect-ratio: 1;
+  }
+
+  .spotify-app .sp-now-art:has(.sp-queue, .sp-lyrics-card) {
+    width: 100%;
+    height: min(46cqh, 480px);
+    aspect-ratio: auto;
+  }
+
+  .spotify-app .sp-now-side {
+    width: 100%;
+    max-width: 680px;
+    gap: 24px;
+  }
+}

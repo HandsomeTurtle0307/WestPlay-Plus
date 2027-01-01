@@ -12,8 +12,12 @@ type Cell = typeof CELL
 export const LABEL_LINES = 2
 
 /** The most rows a page has: CarPlay's home on a car's wide screen is two rows, more apps on the next page (owner
- * 2026-11-11: the Smart Dash's taller area took three, "too crowded"). */
+ * 2026-11-11: the Smart Dash's taller area took three, "too crowded"). A portrait screen (the Ram 1500's tall
+ * display, state/screen `isPortrait`) is taller and holds more rows ([`PORTRAIT_ROWS`]). */
 export const MOST_ROWS = 2
+/** Its most rows: the 953 x 1328 content area takes five rows of three columns (the default text size), the 15
+ * apps on one page, as a phone's home screen. */
+export const PORTRAIT_ROWS = 5
 
 /** A cell's height at `textScale`, its label `lines` long. */
 export function cellHeight(cell: Cell, textScale: number, lines = 1): number {
@@ -36,12 +40,13 @@ export function pageSize(
   width: number,
   height: number,
   textScale = 1,
+  mostRows = MOST_ROWS,
 ): { columns: number; rows: number; compact: boolean } {
   const compact = rowsOf(CELL, height, 1) < 2
   const cell = compact ? COMPACT_CELL : CELL
   return {
     columns: Math.max(1, Math.floor(width / cellWidth(cell, textScale))),
-    rows: Math.max(1, Math.min(MOST_ROWS, rowsOf(cell, height, textScale))),
+    rows: Math.max(1, Math.min(mostRows, rowsOf(cell, height, textScale))),
     compact,
   }
 }

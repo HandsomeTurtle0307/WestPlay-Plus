@@ -1918,3 +1918,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Portrait screens (the Ram 1500's tall display): Now Playing stacks — the cover large above the song, its
+   controls beneath — not the landscape's cover beside the song. */
+@container carplay (aspect-ratio < 1) {
+  .shell .ytm-now-main {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 26px;
+    padding-bottom: 14px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .shell .ytm-now-art {
+    align-self: center;
+    width: min(78cqw, 440px);
+  }
+
+  .shell .ytm-now-art.video {
+    width: 100%;
+  }
+
+  .shell .ytm-now-panel {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .shell .ytm-now-song {
+    flex: none;
+    gap: 22px;
+  }
+}

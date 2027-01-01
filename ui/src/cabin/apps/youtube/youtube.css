@@ -1064,7 +1064,7 @@
 
 /* A narrow or short widget column (dashboard.css): the title one line and the controls and volume smaller, so
    they all fit in the overlay (with the volume added, the full sizes could run past a short card). */
-@container widgets (max-width: 300px) or (max-height: 520px) {
+@container widgets (max-width: 300px) or ((max-height: 520px) and (aspect-ratio < 1)) {
   .yt-widget-title {
     font-size: calc(16px * var(--text-scale, 1));
     -webkit-line-clamp: 1;

@@ -160,14 +160,18 @@ export function animateNavigation(launch: Launch | null, update: () => void): vo
  * Closing into a sidebar icon, the window shrinks over the sidebar (shell/transitions.css), so it lands on
  * its icon in front, never behind the glass. App windows reach behind the sidebar, so that strip of it is
  * cut off (`--launch-window-cut`, a share of its width): at full size it doesn't cover the sidebar, only
- * what was beside it shows. Measured on the screen as it is before the change.
+ * what was beside it shows. On a portrait screen the sidebar is the dock along the bottom, so the cut is the
+ * strip behind it (`launch-cut-corners-bottom`). Measured on the screen as it is before the change.
  */
 function intoSidebar(root: HTMLElement): void {
   // The app showing (a slot put away is none).
   const app = document.querySelector('.screen-slot:not(.away) .screen.app-window')?.getBoundingClientRect()
   const sidebar = document.querySelector('.sidebar')?.getBoundingClientRect()
   if (!app || !sidebar || app.width === 0) return
-  const cut = Math.min(0.5, Math.max(0, (sidebar.right - app.left) / app.width))
+  const portrait = root.dataset.shape === 'portrait'
+  const cut = portrait
+    ? Math.min(0.5, Math.max(0, (app.bottom - sidebar.top) / app.height))
+    : Math.min(0.5, Math.max(0, (sidebar.right - app.left) / app.width))
   root.dataset.intoSidebar = ''
   root.style.setProperty('--launch-window-cut', `${(cut * 100).toFixed(2)}%`)
 }

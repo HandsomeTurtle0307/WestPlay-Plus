@@ -15,6 +15,12 @@ update.
   that was playing resumes once the electrics come back, and keeps playing through pauses and camera cuts.
 - WestPlay on more trucks' own screens: the Mercedes-Benz Actros MP6 (diesel and eActros), the MAN TG3 2020's 12.3"
   and 7" displays, the Volvo FH 2022 (Sanax), and the Renault Trucks E-Tech T.
+- WestPlay on ATS's Road Trip cars (Car Mode): their center screens in the Ford F-150 (2023), Ford Bronco (2024),
+  Ford Crown Victoria, Dodge Challenger (2023) and Ram 1500 (2025), each laid out in its screen's shape. The Ram
+  1500's 14.5" display is portrait: a portrait layout of its own (the clock in a status bar across the top, the apps
+  and buttons in a dock along the bottom, Home five rows of three, the Dashboard's map on top with a strip of widgets
+  beneath it, the players' art above the song), as real tall car screens lay it out. The 1967 Mustang, 1970 Charger
+  and 2002 Viper have no screen to draw on.
 - A 1920 x 1080 screen, Chinese typed as pinyin, and an installer that asks which language to use.
 - The READMEs in 38 languages, refreshed.
 

@@ -2,8 +2,8 @@
 .screen.dashboard {
   left: var(--content-left, 170px);
   right: var(--edge);
-  top: var(--edge);
-  bottom: var(--edge);
+  top: var(--content-top, var(--edge));
+  bottom: var(--content-bottom, var(--edge));
   display: flex;
   gap: var(--tile-gap, 16px);
 }
@@ -304,8 +304,10 @@
   --glass: rgb(16 18 24 / 0.42);
 }
 
-/* A narrow or short column (a small screen's, its UI scaled up): the widgets compact, so all three fit. */
-@container widgets (max-width: 300px) or (max-height: 520px) {
+/* A narrow or short column (a small screen's, its UI scaled up): the widgets compact, so all three fit. Only a
+   column (aspect below 1): a portrait screen's strip is short and wide, its cards compact by their own width
+   instead (`@container widget`). */
+@container widgets (max-width: 300px) or ((max-height: 520px) and (aspect-ratio < 1)) {
   .widget {
     padding: 10px 14px;
     gap: 10px;
@@ -398,4 +400,205 @@
     width: 22px;
     height: 22px;
   }
+}
+
+/* --- Portrait screens ------------------------------------------------------------------------------- */
+
+/* A portrait screen (the Ram 1500's, shell.css `[data-shape="portrait"]`): the map fills the top, the widgets
+   sit in a strip along the bottom above the dock — the way real tall car screens arrange it (navigation large on
+   top, the media and cards in a strip beneath: Android Automotive's portrait layout, its control bar above the
+   navigation bar; the Ram's own widgets). Left alone while driving, the strip slides off below and the map grows
+   down into its room, the vertical of the landscape's growth. Each open widget gets an equal share of the strip:
+   one alone is a full-width media bar, four are four compact cards. */
+:root[data-shape='portrait'] {
+  --widgets-strip: 280px;
+}
+
+:root[data-shape='portrait'] .screen.dashboard {
+  flex-direction: column;
+}
+
+:root[data-shape='portrait'] .widgets {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: var(--widgets-strip);
+  flex-direction: row;
+}
+
+:root[data-shape='portrait'] .widget-slot {
+  display: none;
+  margin-bottom: 0;
+  container-type: inline-size;
+  container-name: widget;
+}
+
+:root[data-shape='portrait'] .widget-slot.open {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Its card one of a row: the horizontal media bar (art and words on the left, the controls on the right), which
+   stacks once the card is narrow (below). */
+:root[data-shape='portrait'] .now-playing {
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 26px;
+}
+
+:root[data-shape='portrait'] .now-playing .np-top {
+  flex: 1;
+  gap: 18px;
+}
+
+:root[data-shape='portrait'] .now-playing .controls {
+  flex: none;
+  gap: 6px;
+  padding: 0;
+}
+
+/* A card too narrow for the bar (four open: about 226 wide): stacked, at a smaller scale, as a landscape column's
+   compact widgets (the compact rules above, by the card's own width). */
+@container widget (max-width: 360px) {
+  :root[data-shape='portrait'] .widget {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  :root[data-shape='portrait'] .now-playing {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 14px;
+  }
+
+  :root[data-shape='portrait'] .now-playing .np-top {
+    gap: 10px;
+  }
+
+  :root[data-shape='portrait'] .now-playing .art {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  :root[data-shape='portrait'] .now-playing .title {
+    font-size: calc(19px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .now-playing .artist {
+    font-size: calc(16px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .now-playing .controls {
+    justify-content: space-around;
+    padding: 0;
+  }
+
+  :root[data-shape='portrait'] .now-playing .controls button {
+    width: 44px;
+    height: 44px;
+  }
+
+  :root[data-shape='portrait'] .job .kicker {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .job .destination {
+    font-size: calc(21px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .job .place,
+  :root[data-shape='portrait'] .job .deadline {
+    font-size: calc(17px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .weather .place {
+    font-size: calc(17px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .weather .condition {
+    font-size: calc(24px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .weather .weather-glyph {
+    width: 48px;
+    height: 48px;
+  }
+
+  :root[data-shape='portrait'] .guidance-widget .guidance-step {
+    gap: 10px;
+  }
+
+  :root[data-shape='portrait'] .guidance-widget .guidance-step .maneuver-glyph {
+    width: 34px;
+    height: 34px;
+  }
+
+  :root[data-shape='portrait'] .guidance-widget .guidance-distance {
+    font-size: calc(28px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .guidance-widget .guidance-instruction {
+    font-size: calc(16px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .guidance-widget .guidance-then {
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+
+  :root[data-shape='portrait'] .guidance-widget .guidance-then .maneuver-glyph {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Resting: the map's window shows the rows above the strip (shifted up by the strip's height), the trip pill and
+   the map's content laid out in just those rows, the speed stack and the zoom pair staying in sight. */
+:root[data-shape='portrait'] .has-widgets:not(.map-grown) :is(.map-window, .map-shadow-moving) {
+  transform: translateY(calc(-1 * (var(--widgets-strip) + var(--tile-gap, 16px))));
+}
+
+:root[data-shape='portrait'] .has-widgets:not(.map-grown) .map-still {
+  transform: translateY(calc(var(--widgets-strip) + var(--tile-gap, 16px)));
+}
+
+:root[data-shape='portrait'] .has-widgets:not(.map-wide) .map-content {
+  left: 0;
+  top: calc(var(--widgets-strip) + var(--tile-gap, 16px));
+}
+
+/* Just before it grows, the map made the whole tile's height, centred in what showed of it. */
+:root[data-shape='portrait'] .has-widgets.map-wide:not(.map-grown) .map-content {
+  transform: translateY(calc((var(--widgets-strip) + var(--tile-gap, 16px)) / 2));
+}
+
+/* Grown: the strip off below the screen's bottom (below the margin and the dock too, so nothing of it shows
+   in the strip of wallpaper under the dock). */
+:root[data-shape='portrait'] .map-grown .widgets {
+  transform: translateY(calc(100% + var(--content-bottom, 140px)));
+}
+
+/* A map WestPlay Plus doesn't allow: its words in the rows above the strip. */
+:root[data-shape='portrait'] .has-widgets:not(.map-grown) .map-blocked {
+  margin-right: 0;
+  margin-bottom: calc(var(--widgets-strip) + var(--tile-gap, 16px));
+}
+
+/* The tile's shadow in two parts, the top corner's from a strip standing still and the rest sliding with the
+   window, cut where the window's rounded bottom corners are (the landscape's, top for bottom). */
+:root[data-shape='portrait'] .map-shadow-left {
+  clip-path: inset(-80px -80px calc(100% - var(--panel-radius)) -80px);
+}
+
+:root[data-shape='portrait'] .map-shadow-clip {
+  clip-path: inset(var(--panel-radius) -80px -80px -80px);
 }

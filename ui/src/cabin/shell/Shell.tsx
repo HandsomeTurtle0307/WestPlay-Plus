@@ -4,7 +4,13 @@ import { cursorArea } from './cursorArea'
 import { useLook, useLookChanges, useOemStrip, useScreenProfile } from '../state/hooks'
 import { usePreparedIcons } from '../state/looks'
 import { frameInsets, NO_INSETS, OEM_STRIPS } from '../state/oem'
-import { RETURN_BUTTON_SIZE, SCREEN_SCALE, SIDEBAR_BUTTONS, returnButtonCentre } from '../state/screen'
+import {
+  RETURN_BUTTON_SIZE,
+  SCREEN_SCALE,
+  SIDEBAR_BUTTONS,
+  isPortrait,
+  returnButtonCentre,
+} from '../state/screen'
 import { textScale } from '../state/textSize'
 import { Player } from '../apps/youtube/Player'
 import { holeMask, onlyHole, usePageHole } from '../apps/safari/hole'
@@ -43,6 +49,12 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
   const stripId = useOemStrip()
   const strip = stripId && OEM_STRIPS[stripId]
   const layout = useLive((state) => state.screenLayout)
+  // A portrait screen (taller than wide: the Ram 1500's display): the shell lays out as a portrait (the status bar
+  // across the top, the dock along the bottom, the screens between them: shell.css `[data-shape="portrait"]`).
+  const portrait = isPortrait(layout)
+  useLayoutEffect(() => {
+    document.documentElement.dataset.shape = portrait ? 'portrait' : 'landscape'
+  }, [portrait])
   const insets = strip ? frameInsets(strip.insets, layout) : NO_INSETS
   // In the host the cabin page is the frame's 1920 x 1080; the companion's preview keeps the 1280 x 720 design
   // it is shown at in its iframe (`onboarding/room.css`), its own coordinates (1280-based) for the lessons.
@@ -153,7 +165,7 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
   }, [truckScreen, profile.scale, insets.left, insets.bottom, frameScale])
 
   return (
-    <main className={`shell appearance-${appearance}`} style={style}>
+    <main className={`shell appearance-${appearance}${portrait ? ' portrait' : ''}`} style={style}>
       {strip && !isInHost() && <GameStripPreview name={strip.name} />}
       <div
         ref={carplay}

@@ -137,6 +137,22 @@ html[data-transition='close'][data-into-sidebar]::view-transition-old(app-window
   }
 }
 
+/* A portrait screen: the sidebar is the dock along the bottom (shell.css), so the cut is from below. */
+@keyframes launch-cut-corners-bottom {
+  from {
+    clip-path: inset(0 0 var(--launch-window-cut, 0%) 0 round var(--panel-radius));
+  }
+  to {
+    clip-path: inset(0 0 var(--launch-window-cut, 0%) 0 round var(--launch-icon-radius));
+  }
+}
+
+html[data-shape='portrait'][data-transition='close'][data-into-sidebar]::view-transition-old(app-window) {
+  animation:
+    launch-fade-out 300ms cubic-bezier(0.37, 0, 0.63, 1) 100ms both,
+    launch-cut-corners-bottom var(--motion-spring-duration) var(--motion-ease) both;
+}
+
 /* Closing: the app blends into the icon as it comes to touch it, half blended at 250 ms (the window 90% of
    the way there on its curve), slowly: from 100 ms to 400 ms, on a sine's gentle ease in and out (not the
    spring, whose quick start would make the change all at once). */

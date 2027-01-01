@@ -697,8 +697,9 @@
   margin-bottom: 10px;
 }
 
-/* Narrow screens (the cab's smaller layouts): the mark above the words, centred. */
-@container carplay (max-width: 860px) {
+/* Narrow screens (the cab's smaller layouts) and portrait ones (the Ram 1500's tall display): the mark above the
+   words, centred. */
+@container carplay (max-width: 860px) or (aspect-ratio < 1) {
   .rd-regions {
     grid-template-columns: 1fr;
   }
@@ -742,5 +743,88 @@
 
   .rd-network {
     justify-self: center;
+  }
+}
+
+/* Portrait screens: the station large down the middle of the tall page — the mark, then the words, the network and
+   the controls, spaced for a display held upright (real portrait players put the art above the controls). */
+@container carplay (aspect-ratio < 1) {
+  .rd-now-body {
+    align-content: center;
+    row-gap: 22px;
+    padding: 24px 48px 40px;
+  }
+
+  .rd-now-body > .rd-mark-big {
+    width: 300px;
+    height: 300px;
+    border-radius: 60px;
+  }
+
+  .rd-now-title {
+    font-size: calc(40px * var(--text-scale, 1));
+    -webkit-line-clamp: 3;
+  }
+
+  .rd-now-facts {
+    font-size: calc(22px * var(--text-scale, 1));
+  }
+
+  .rd-tag {
+    padding: 4px 14px;
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+
+  .rd-network {
+    width: min(100%, 560px);
+    gap: 14px;
+  }
+
+  .rd-stat {
+    padding: 16px 22px;
+    border-radius: 18px;
+  }
+
+  .rd-stat-label {
+    font-size: calc(16px * var(--text-scale, 1));
+  }
+
+  .rd-stat-value {
+    font-size: calc(30px * var(--text-scale, 1));
+  }
+
+  .rd-button {
+    width: 72px;
+    height: 72px;
+  }
+
+  .rd-button-main {
+    width: 92px;
+    height: 92px;
+  }
+
+  .rd-now-controls {
+    justify-self: center;
+  }
+
+  .rd-resume {
+    justify-self: center;
+    padding: 14px 30px;
+    font-size: calc(20px * var(--text-scale, 1));
+  }
+
+  .rd-now-note,
+  .rd-now-said {
+    font-size: calc(19px * var(--text-scale, 1));
+  }
+
+  .rd-now-said .rd-retry {
+    padding: 10px 22px;
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+
+  .rd-volume {
+    width: min(100%, 560px);
+    font-size: calc(17px * var(--text-scale, 1));
   }
 }

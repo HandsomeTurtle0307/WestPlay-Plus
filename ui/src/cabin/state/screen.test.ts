@@ -5,6 +5,7 @@ import {
   FALLBACK_PROFILE,
   findProfile,
   returnButtonCentre,
+  isPortrait,
   isScreenLayoutId,
   pageHeight,
   pageRows,
@@ -36,6 +37,8 @@ describe('screenProfile', () => {
     expect(screenProfile('generic', scaniaS).scale).toBe(1.7)
     expect(screenProfile('generic', truck('mercedes', 'vehicle.mercedes.actros'))).toBe(FALLBACK_PROFILE)
     expect(screenProfile('daf-2021', dafXg).oemStrip).toBe('daf-2021')
+    // The Ram 1500's portrait display: at 1.3 the page is laid out 985 x 1580 design units, the shell portrait.
+    expect(screenProfile('ram-1500-25', truck('ram', 'vehicle.ram.1500_25'))).toMatchObject({ scale: 1.3, recents: 4 })
   })
 
   it('accepts model ids with or without the vehicle prefix', () => {
@@ -98,6 +101,14 @@ describe('pageHeight', () => {
     expect(rust.size).toBeGreaterThan(5)
     for (const layout of SCREEN_LAYOUT_IDS) expect(pageHeight(layout), layout).toBe(rust.get(layout) ?? 1080)
     expect(pageHeight(null)).toBe(1080)
+  })
+
+  it('is portrait only where the page is taller than wide: the Ram 1500\'s center display', () => {
+    expect(isPortrait('ram-1500-25')).toBe(true)
+    for (const layout of SCREEN_LAYOUT_IDS) {
+      if (layout !== 'ram-1500-25') expect(isPortrait(layout), layout).toBe(false)
+    }
+    expect(isPortrait(null)).toBe(false)
   })
 
   it('turns frame rows into the page rows that show where they do', () => {

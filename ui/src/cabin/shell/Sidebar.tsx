@@ -3,6 +3,7 @@ import { useAppIcon, useClockStyle, useScreenProfile } from '../state/hooks'
 import { type AppId, APPS } from '../state/apps'
 import { LAUNCH_STYLE, useCarriesLaunch } from '../state/launch'
 import { homeButtonTarget, sidebarApps } from '../state/navigation'
+import { isPortrait } from '../state/screen'
 import { go, useCabin, useLive } from '../state/store'
 import { useText } from '../state/text'
 import { cabClock } from '../../shared/host'
@@ -19,46 +20,77 @@ export function Sidebar() {
   const gameTime = useLive((state) => (state.telemetry ? cabClock(state.telemetry, state.clockShift) : null))
   const apps = sidebarApps(recents, useScreenProfile().recents ?? 3)
   const clock = useClockStyle(false)
-  const tablet = useLive((state) => state.screenLayout === 'tablet')
+  const layout = useLive((state) => state.screenLayout)
+  const tablet = layout === 'tablet'
+  // A portrait screen (the Ram 1500's): the clock and signal go in a status bar across the top, the apps and the
+  // two buttons in a dock along the bottom, as real cars' portrait displays lay them out (shell.css).
+  const portrait = isPortrait(layout)
+
+  const time = <div className="time">{gameTime === null ? '--:--' : formatGameTime(gameTime, clock)}</div>
+  // Placeholder until the phone remote (planned) reports the real phone.
+  const signal = (
+    <div className="signal">
+      <SignalBars /> 5G
+    </div>
+  )
+  const recent = (
+    <nav className="recent" aria-label="Apps">
+      {apps.map((app) => (
+        <RecentApp key={app} app={app} current={route.kind === 'app' && route.app === app} />
+      ))}
+    </nav>
+  )
+  const actions = (
+    <div className="sidebar-actions">
+      {/* Not on WestPlay Plus's tablet: it's no truck's screen, nothing to hand back to (owner 2026-11-11). */}
+      {!tablet && (
+        <button
+          type="button"
+          className="sidebar-button truck-button"
+          aria-label="Truck screen"
+          onClick={() => useCabin.getState().setTruckScreen(true)}
+        >
+          <TruckGlyph />
+        </button>
+      )}
+      {/* Its icon is where it goes: the app grid (Home) or the Dashboard. */}
+      <button
+        type="button"
+        className="sidebar-button home-button"
+        aria-label={homeTarget === 'home' ? 'Home' : 'Dashboard'}
+        onClick={() => go({ type: 'pressHome' })}
+      >
+        <GridGlyph shown={homeTarget === 'home'} />
+        <DashboardGlyph shown={homeTarget === 'dashboard'} />
+      </button>
+    </div>
+  )
+
+  if (portrait) {
+    return (
+      <>
+        <header className="status-bar glass lg-system">
+          {time}
+          {signal}
+        </header>
+        {/* Its own transition name: it stays put while screens change (shell/transitions.css). */}
+        <aside className="sidebar glass lg-system" style={{ viewTransitionName: 'sidebar' }}>
+          {recent}
+          {actions}
+        </aside>
+      </>
+    )
+  }
 
   return (
     // Its own transition name: it stays put while screens change (shell/transitions.css).
     <aside className="sidebar glass lg-system" style={{ viewTransitionName: 'sidebar' }}>
       <div className="status">
-        <div className="time">{gameTime === null ? '--:--' : formatGameTime(gameTime, clock)}</div>
-        {/* Placeholder until the phone remote (planned) reports the real phone. */}
-        <div className="signal">
-          <SignalBars /> 5G
-        </div>
+        {time}
+        {signal}
       </div>
-      <nav className="recent" aria-label="Apps">
-        {apps.map((app) => (
-          <RecentApp key={app} app={app} current={route.kind === 'app' && route.app === app} />
-        ))}
-      </nav>
-      <div className="sidebar-actions">
-        {/* Not on WestPlay Plus's tablet: it's no truck's screen, nothing to hand back to (owner 2026-11-11). */}
-        {!tablet && (
-          <button
-            type="button"
-            className="sidebar-button truck-button"
-            aria-label="Truck screen"
-            onClick={() => useCabin.getState().setTruckScreen(true)}
-          >
-            <TruckGlyph />
-          </button>
-        )}
-        {/* Its icon is where it goes: the app grid (Home) or the Dashboard. */}
-        <button
-          type="button"
-          className="sidebar-button home-button"
-          aria-label={homeTarget === 'home' ? 'Home' : 'Dashboard'}
-          onClick={() => go({ type: 'pressHome' })}
-        >
-          <GridGlyph shown={homeTarget === 'home'} />
-          <DashboardGlyph shown={homeTarget === 'dashboard'} />
-        </button>
-      </div>
+      {recent}
+      {actions}
     </aside>
   )
 }

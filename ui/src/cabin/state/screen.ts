@@ -23,6 +23,12 @@ export const SCREEN_LAYOUT_IDS = [
   'man-tg3-123',
   'man-tg3-7',
   'sanax-volvo-fh-2022',
+  // ATS Road Trip cars (Car Mode, 1.61 and 1.62): each its own GPS script on its center screen.
+  'ford-f150-23',
+  'ford-bronco-24',
+  'dodge-challenger-23',
+  'ram-1500-25',
+  'ford-victoria-06',
 ] as const
 
 export type ScreenLayoutId = (typeof SCREEN_LAYOUT_IDS)[number]
@@ -51,6 +57,15 @@ export function pageHeight(layout: ScreenLayoutId | null): number {
   return (layout && PAGE_HEIGHTS[layout]) ?? SCREEN_HEIGHT
 }
 
+/**
+ * The screen stands taller than it is wide: the page is laid out taller than its SCREEN_WIDTH (the Ram 1500's
+ * portrait center display). Such a screen doesn't get the landscape shell cut to fit: its layout changes — the
+ * status bar across the top, the dock along the bottom, the screens between them (shell.css).
+ */
+export function isPortrait(layout: ScreenLayoutId | null): boolean {
+  return pageHeight(layout) > SCREEN_WIDTH
+}
+
 const PAGE_HEIGHTS: Partial<Record<ScreenLayoutId, number>> = {
   generic: 1190,
   'scania-2025': 1176,
@@ -66,6 +81,13 @@ const PAGE_HEIGHTS: Partial<Record<ScreenLayoutId, number>> = {
   'man-tg3-123': 729,
   'man-tg3-7': 1137,
   'sanax-volvo-fh-2022': 1087,
+  // ATS Road Trip cars: the F-150's and Bronco's wide center screens, the Challenger's squarer one, the Crown
+  // Victoria's band of the stock square, and the Ram 1500's portrait one.
+  'ford-f150-23': 1219,
+  'ford-bronco-24': 1194,
+  'dodge-challenger-23': 1406,
+  'ram-1500-25': 3082,
+  'ford-victoria-06': 1279,
 }
 
 /** Frame pixels (SCREEN_WIDTH x SCREEN_HEIGHT, as a screen's script and the truck's strip are measured) as the
@@ -240,6 +262,16 @@ const PROFILES: readonly ProfileEntry[] = [
   { layout: 'man-tg3-123', profile: { name: 'MAN TG3 12.3"', oemStrip: null, scale: 0.66 } },
   { layout: 'man-tg3-7', profile: { name: 'MAN TG3 7"', oemStrip: null, scale: 1.6 } },
   { layout: 'sanax-volvo-fh-2022', profile: { name: 'Volvo FH 2022 (Sanax)', oemStrip: null, scale: 1 } },
+  // ATS's Road Trip cars (2027-01-01), each on its own center screen: at ~50 design units a centimetre, as the
+  // trucks' (the DAF's 1, the 7" Scania's 1.7). The F-150's and Bronco's 12" (25.8 cm across) 1; the Challenger's
+  // 8.4" (18.1 cm) 1.3; the Crown Victoria's 1.3. The Ram 1500's 14.5" portrait display (19.4 x 31.3 cm) is taller
+  // than wide: 1.3 lays the page out 985 x 1580 design units, a portrait shell (status bar top, dock bottom) with
+  // room for four sidebar apps and four rows of Home apps.
+  { layout: 'ford-f150-23', profile: { name: 'Ford F-150', oemStrip: null, scale: 1 } },
+  { layout: 'ford-bronco-24', profile: { name: 'Ford Bronco', oemStrip: null, scale: 1 } },
+  { layout: 'dodge-challenger-23', profile: { name: 'Dodge Challenger', oemStrip: null, scale: 1.3 } },
+  { layout: 'ram-1500-25', profile: { name: 'Ram 1500', oemStrip: null, scale: 1.3, recents: 4 } },
+  { layout: 'ford-victoria-06', profile: { name: 'Ford Crown Victoria', oemStrip: null, scale: 1.3 } },
 ]
 
 /** The sidebar's buttons on every screen: the tablet's twice their first size (owner 2026-11-11: smaller than a finger
